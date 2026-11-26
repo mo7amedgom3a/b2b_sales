@@ -84,9 +84,10 @@ export function Booking() {
   }, [status])
 
   const update = (field: Field, value: string) => {
-    let next = value
-    if (field === 'phone' || field === 'salesEmployees') next = toLatinDigits(value)
-    if (field === 'salesEmployees') next = next.replace(/[^\d]/g, '')
+    // Normalise Arabic-Indic digits as they are typed; everything else is
+    // validated on submit so a decimal ("1.5") is rejected instead of silently
+    // becoming another number.
+    const next = field === 'phone' || field === 'salesEmployees' ? toLatinDigits(value) : value
 
     setForm((current) => ({ ...current, [field]: next }))
     setSubmitError(null)

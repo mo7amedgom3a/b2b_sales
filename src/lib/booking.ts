@@ -159,7 +159,7 @@ export function toBookingPayload(form: BookingForm, countryName?: string): Booki
     phone: normalizePhoneNumber(form.phone),
     email: form.email.trim(),
     employees: form.employees,
-    salesEmployees: Number(toLatinDigits(form.salesEmployees).replace(/[^\d]/g, '')),
+    salesEmployees: Number(toLatinDigits(form.salesEmployees).trim()),
     country: form.country.trim().toUpperCase(),
     countryName: (countryName?.trim() || form.country.trim()).slice(0, 120),
     website: normalizeWebsite(form.website) || undefined,
