@@ -1,0 +1,4 @@
+# Copy to `.dev.vars` when running the real Pages Functions with `wrangler pages dev`.
+# `.dev.vars` is gitignored.
+BITRIX24_WEBHOOK_URL=https://crm.example.com/rest/1/your-webhook-code
+REST_COUNTRY_TOKEN=rc_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

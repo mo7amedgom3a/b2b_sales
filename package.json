@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler pages deploy"
+    "deploy": "npm run build && wrangler pages deploy",
+    "sync:countries": "node scripts/sync-countries.mjs"
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",
