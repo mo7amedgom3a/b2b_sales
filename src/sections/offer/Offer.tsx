@@ -206,7 +206,6 @@ export function Offer({ sectionIndex = '03' }: { sectionIndex?: string } = {}) {
                   <span className="offer-node__orb" aria-hidden="true">
                     <span className="offer-node__ring" />
                     <Icon />
-                    <span className="offer-node__num">{index + 1}</span>
                   </span>
                   <div className="offer-node__card">
                     <h3 className="offer-node__title">{pillar.title}</h3>
