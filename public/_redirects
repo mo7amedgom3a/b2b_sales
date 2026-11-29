@@ -1,4 +1,6 @@
-/minimal    /index.html   200
-/direct     /index.html   200
-/minimal/*  /index.html   200
-/direct/*   /index.html   200
+# Client-side routes (`/minimal`, `/direct`) are served by the Pages SPA fallback:
+# unmatched paths return the root `index.html`, which lets `src/App.tsx` route.
+#
+# Do not add `200` rewrites to `/index.html` here. Pages canonicalizes `/index.html`
+# to `/` with a 308, so `/minimal /index.html 200` ends up redirecting to `/`
+# instead of serving the SPA route.
