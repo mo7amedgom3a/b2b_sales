@@ -38,7 +38,7 @@ type MockProps = { paused: boolean; onCycle: () => void; onProgress: (value: num
 /* ───────────── shared: the agent rhythm (type → tasks → answer) ───────────── */
 
 function useMock(prompts: readonly string[], { paused, onCycle, onProgress }: MockProps, showMs: number) {
-  const demo = useDemoSequence(prompts, { paused, onCycle, showMs, typeMs: 40, jitterMs: [26, 58], workingMs: 700, clearMs: 260 })
+  const demo = useDemoSequence(prompts, { paused, onCycle, showMs, typeMs: 26, jitterMs: [12, 26], workingMs: 420, clearMs: 160 })
   useEffect(() => onProgress(demo.progress), [demo.progress, onProgress])
   return demo
 }
@@ -125,7 +125,7 @@ function ScoreRing({ value }: { value: number }) {
 }
 
 function SimMock(props: MockProps) {
-  const demo = useMock(['درّب أحمد على اعتراض السعر، وقيّم ردوده فوراً'], props, 5600)
+  const demo = useMock(['درّب أحمد على اعتراض السعر، وقيّم ردوده فوراً'], props, 4200)
   return (
     <>
       <Prompt demo={demo} placeholder="اطلب محاكاة…" />
@@ -172,7 +172,7 @@ function SimMock(props: MockProps) {
 
 
 function LessonMock(props: MockProps) {
-  const demo = useMock(['اشرح اعتراض السعر بمثال من خدمة العملاء'], props, 5400)
+  const demo = useMock(['اشرح اعتراض السعر بمثال من خدمة العملاء'], props, 4000)
   return (
     <>
       <Prompt demo={demo} placeholder="اسأل عن الدرس…" />
@@ -408,7 +408,7 @@ function ConnectHub({ active, onPick }: { active: number; onPick: (index: number
 }
 
 function McpMock(props: MockProps & { onModel: (id: ModelId) => void }) {
-  const demo = useMock(mcpPrompts, props, 6200)
+  const demo = useMock(mcpPrompts, props, 4600)
   const index = demo.step
   const model = promptModel[index] ?? 'claude'
   const { onModel } = props
@@ -543,7 +543,7 @@ export function AI() {
                     <motion.span
                       layoutId="aix-rail-glider"
                       className="demo-rail__glider"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}
                       aria-hidden="true"
                     >
                       {!reduce ? <span className="aix-rail__timer" style={{ transform: `scaleX(${progress})` }} /> : null}

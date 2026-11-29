@@ -71,7 +71,7 @@ export function useDemoSequence(prompts: readonly string[], options: Options = {
   useEffect(() => {
     if (reduce || paused || phase !== 'typing') return
     if (typePhase !== 'holding' || text !== prompt) return
-    const timer = window.setTimeout(() => setPhase('working'), 240)
+    const timer = window.setTimeout(() => setPhase('working'), 120)
     return () => window.clearTimeout(timer)
   }, [reduce, paused, phase, typePhase, text, prompt])
 
