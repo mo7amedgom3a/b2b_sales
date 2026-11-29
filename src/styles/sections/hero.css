@@ -108,9 +108,48 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  width: 100%;
   gap: 12px;
   margin-block-start: clamp(18px, 2.4vw, 26px);
 }
+
+/* Hero email capture: the work email is handed to the booking form below. */
+.hero__email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 540px);
+}
+.hero__email-input {
+  flex: 1 1 250px;
+  width: auto;
+  min-width: 0;
+  min-height: 52px;
+  text-align: start;
+}
+.hero__email-btn {
+  flex: none;
+  min-height: 52px;
+  padding-inline: var(--space-6);
+}
+.hero__email-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+}
+
+@media (max-width: 520px) {
+  .hero__email { flex-direction: column; align-items: stretch; }
+  .hero__email-input { flex: 0 0 auto; }
+  .hero__email-btn { width: 100%; }
+  .hero__email-error { text-align: center; }
+}
+
 .hero__note {
   display: inline-flex;
   align-items: center;

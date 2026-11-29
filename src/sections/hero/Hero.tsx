@@ -1,9 +1,9 @@
-import { ArrowRight, Clock3 } from 'lucide-react'
+import { Clock3 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { hero, video } from '../../content/ar'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { loadGsap } from '../../motion/gsap'
-import { Button } from '../../ui/Button'
+import { HeroEmailCta } from './HeroEmailCta'
 import { HeroRotator } from './HeroRotator'
 import { HeroVideoFrame, HeroVideoSpeakers } from './HeroVideo'
 import { HeroVisual } from './HeroVisual'
@@ -122,10 +122,7 @@ export function Hero() {
               <HeroRotator phrases={hero.rotator} />
             </h1>
             <div className="hero__ctas">
-              <Button href="#booking" variant="primary" size="lg">
-                {hero.primary}
-                <ArrowRight className="btn-arrow icon-inline" size={20} aria-hidden="true" />
-              </Button>
+              <HeroEmailCta />
             </div>
             <p className="hero__note">
               <Clock3 aria-hidden="true" />

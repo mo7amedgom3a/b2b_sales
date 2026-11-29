@@ -21,6 +21,8 @@ import type { FormEvent, ReactNode } from 'react'
 import { booking, site } from '../content/ar'
 import { EMPLOYEE_RANGES, toBookingPayload, validateBooking } from '../lib/booking'
 import type { BookingField, BookingForm } from '../lib/booking'
+import { onBookingEmail, takePendingBookingEmail } from '../lib/bookingIntent'
+import { scrollToElement } from '../lib/scroll'
 import { fallbackCountries, loadCountries } from '../lib/countries'
 import type { Country } from '../lib/countries'
 import { cn } from '../lib/cx'
@@ -75,6 +77,34 @@ export function Booking() {
     return () => {
       active = false
     }
+  }, [])
+
+  // The hero email capture hands its value over here; the form may mount after
+  // the click (deferred chunk), so `bookingIntent` also keeps it until then.
+  useEffect(() => {
+    const apply = (email: string) => {
+      const value = email.trim()
+      if (!value) return
+      setForm((current) => ({ ...current, email: value }))
+      setStatus((current) => (current === 'success' ? 'idle' : current))
+      setSubmitError(null)
+      setErrors((current) => {
+        if (!('email' in current)) return current
+        const copy = { ...current }
+        delete copy.email
+        return copy
+      })
+      window.setTimeout(() => {
+        if (cardRef.current) scrollToElement(cardRef.current)
+      }, 80)
+    }
+
+    const pending = takePendingBookingEmail()
+    if (pending) apply(pending)
+    return onBookingEmail((email) => {
+      takePendingBookingEmail()
+      apply(email)
+    })
   }, [])
 
   // The form collapses to a short success card; keep it in view instead of

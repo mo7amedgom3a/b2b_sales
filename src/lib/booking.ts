@@ -54,7 +54,7 @@ const CRM_COUNTRY_ENUM: Record<string, string> = {
   QA: '326',
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const WEBSITE_PATTERN = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([/?#][^\s]*)?$/i
 
 export function normalizePhoneNumber(input: string): string {
