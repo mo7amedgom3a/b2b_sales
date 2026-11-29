@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/sections/hero.css";
+@import "./styles/sections/hero-visual.css";
 @import "./styles/sections/video.css";
 @import "./styles/sections/demo.css";
 @import "./styles/sections/proof.css";
@@ -2950,6 +2951,12 @@ tbody .ma-table__row { animation: ma-row-in .45s var(--ease-out) both; }
 .builder__live { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent); animation: ma-live 1.8s ease-out infinite; }
 @keyframes ma-live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .builder__loading, .path-courses { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; min-height: 196px; }
+.builder__skeleton-row { display: flex; align-items: center; gap: 10px; padding: 6px; }
+.builder__skeleton-thumb { display: block; width: 48px; height: 36px; flex: none; border-radius: var(--radius-tag); }
+.builder__skeleton-lines { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.builder__skeleton-line { display: block; width: 72%; height: 9px; border-radius: 4px; }
+.builder__skeleton-line.is-short { width: 46%; height: 7px; }
+
 .path-course { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--radius-soft); transition: background-color .15s var(--ease-out); }
 .path-course:hover { background: var(--fill-soft); }
 .path-course--ghost { pointer-events: none; }

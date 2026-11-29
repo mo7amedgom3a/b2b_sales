@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { useScrollFx } from './motion/useScrollFx'
-import { Demo } from './sections/demo/Demo'
 import { Proof } from './sections/proof/Proof'
 import { Gaps } from './sections/gaps/Gaps'
+import { Demo } from './sections/demo/Demo'
 import { Offer } from './sections/offer/Offer'
 import { HowWeWork } from './sections/HowWeWork'
 import { Paths } from './sections/Paths'
@@ -21,9 +21,9 @@ export default function Below() {
 
   return (
     <div className="below" ref={rootRef}>
-      <Demo />
       <Proof />
       <Gaps />
+      <Demo />
       <Offer />
       <HowWeWork />
       <Paths />

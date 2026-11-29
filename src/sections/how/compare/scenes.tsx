@@ -3,9 +3,7 @@ import {
   BarChart3,
   Bot,
   Clock,
-  Gauge,
   LayoutDashboard,
-  MessageSquareText,
   Play,
   RotateCcw,
   Sparkles,
@@ -17,12 +15,10 @@ import {
 import { animate, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AppleActivityCard from '@/components/kokonutui/apple-activity-card'
-import type { ToolCallItem } from '@/components/kokonutui/ai-tool-calls'
 import ProgressTracker from '@/components/kokonutui/currency-transfer'
 import MetricCard from '@/components/kokonutui/metric-card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { TypewriterChars } from '../../../motion/TypewriterText'
-import { AgentRun } from '../../../ui/AgentRun'
 import { cn } from '../../../lib/cx'
 import {
   avatar,
@@ -181,12 +177,6 @@ export function FitScene() {
 }
 
 /* ───────────── 2 · التطبيق العملي ───────────── */
-const ic = (Icon: LucideIcon) => <Icon aria-hidden="true" />
-const coachCalls: ToolCallItem[] = [
-  { id: 'read', tool: 'read_reply', icon: ic(MessageSquareText), tone: 'sky', running: 'يحلل الرد', done: 'حلل الرد', detail: 'اعتراض السعر', duration: 700 },
-  { id: 'score', tool: 'score', icon: ic(Gauge), tone: 'lilac', running: 'يقيس أسلوب الإقناع', done: 'قاس أسلوب الإقناع', result: 'سؤال قيمة', duration: 800 },
-  { id: 'tip', tool: 'suggest', icon: ic(Sparkles), tone: 'coral', running: 'يقترح صياغة أقوى', done: 'اقترح صياغة أقوى', duration: 700 },
-]
 const REP_AT = 1300
 
 export function PracticeScene() {
@@ -224,14 +214,30 @@ export function PracticeScene() {
         <span className="cmp-bubble__me">أنت</span>
       </motion.div>
 
-      <AgentRun active={coach} runKey="coach" calls={coachCalls} className="cmp-chat__agent">
-        <div className="cmp-coach">
-          <span className="cmp-coach__score" dir="ltr">
-            <NumberFlow value={coachChat.score} suffix="/100" locales="en-US" />
-          </span>
-          <p>{coachChat.tip}</p>
-        </div>
-      </AgentRun>
+      <div className="cmp-chat__agent">
+        {coach ? (
+          <motion.div
+            className="cmp-coach"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: EASE }}
+          >
+            <div className="cmp-coach__aside">
+              <span className="cmp-coach__score" dir="ltr">
+                <NumberFlow value={coachChat.score} suffix="/100" locales="en-US" />
+              </span>
+              <small>{coachChat.verdict}</small>
+            </div>
+            <div className="cmp-coach__body">
+              <span className="cmp-coach__label">
+                <Bot aria-hidden="true" />
+                {coachChat.label}
+              </span>
+              <p>{coachChat.tip}</p>
+            </div>
+          </motion.div>
+        ) : null}
+      </div>
     </div>
   )
 }

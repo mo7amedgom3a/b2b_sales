@@ -94,7 +94,9 @@
 /* Inline flow (not flex), so a wrapped claim gives the marker one stroke per line. */
 .cmp-claim p { line-height: 1.8; }
 .cmp-claim svg { display: inline-block; width: 15px; height: 15px; margin-inline-end: 6px; vertical-align: -.15em; }
-.cmp-claim__old { color: var(--text-muted); font-size: 14px; }
+.cmp-claim__old { color: color-mix(in srgb, var(--pink) 45%, var(--text)); font-size: 15px; font-weight: 500; }
+.cmp-claim__old > svg { color: var(--pink); }
+.cmp-claim__old .cmp-claim__tag { background: color-mix(in srgb, var(--pink) 14%, transparent); color: var(--text); }
 .cmp-claim__new { color: var(--text); font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; }
 .cmp-claim__new > svg { color: var(--coral); }
 :root[data-theme="dark"] .cmp .cmp-claim__new > svg { color: var(--coral); }
@@ -231,16 +233,32 @@
 .cmp-bubble__placeholder { opacity: .5; }
 .cmp-bubble__me { flex: none; color: var(--text-muted); font-size: 11px; font-weight: 700; }
 .cmp-chat__agent { min-height: 28px; padding: 0; }
-.cmp-coach { display: flex; align-items: flex-start; gap: 12px; }
+.cmp-coach {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--pink) 22%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--pink) 6%, transparent);
+}
+.cmp-coach__aside { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.cmp-coach__aside small { max-width: 86px; color: var(--text-muted); font-size: 9.5px; line-height: 1.5; }
 .cmp-coach__score {
   flex: none;
   padding: 4px 10px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--green) 22%, transparent);
+  background: color-mix(in srgb, var(--pink) 18%, transparent);
+  color: var(--text);
   font-size: 15px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.cmp-coach p { font-size: 13.5px; line-height: 1.8; }
+.cmp-coach__body { display: flex; flex-direction: column; gap: 3px; }
+.cmp-coach__label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; }
+.cmp-coach__label svg { width: 13px; height: 13px; color: var(--pink); }
+.cmp-coach p { color: var(--text); font-size: 13px; line-height: 1.8; }
 
 /* 3 · Scale: the people, scrolling */
 .cmp-scale { gap: 10px; }

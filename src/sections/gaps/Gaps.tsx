@@ -1,4 +1,4 @@
-import { Briefcase, Lightbulb, TrendingDown, UserRoundMinus, UsersRound } from 'lucide-react'
+import { Briefcase, Headset, Lightbulb, TrendingDown, UserRoundMinus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { gaps } from '../../content/ar'
@@ -9,7 +9,7 @@ import { GapCard } from './GapCard'
 
 type GroupKey = (typeof gaps.groups)[number]['key']
 
-const groupIcons = { sales: Briefcase, hr: UsersRound } as const
+const groupIcons = { sales: Briefcase, service: Headset } as const
 
 /**
  * Sales + HR gaps, then turnover (the cost both teams share).

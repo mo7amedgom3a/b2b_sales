@@ -1,14 +1,13 @@
-import { Award, Hourglass, Map, Percent, PhoneMissed, Shuffle, UserCog, UserSearch } from 'lucide-react'
+import { Headset, Hourglass, MessagesSquare, Percent, PhoneMissed, Repeat2, Shuffle } from 'lucide-react'
 
 const icons = {
   percent: Percent,
   phone: PhoneMissed,
   shuffle: Shuffle,
   hourglass: Hourglass,
-  userSearch: UserSearch,
-  award: Award,
-  userCog: UserCog,
-  map: Map,
+  headset: Headset,
+  message: MessagesSquare,
+  repeat: Repeat2,
 } as const
 
 export type GapIcon = keyof typeof icons
@@ -22,7 +21,7 @@ export function GapCard({
   icon: GapIcon
   title: string
   body: string
-  tone: 'sales' | 'hr'
+  tone: 'sales' | 'service'
 }) {
   const Icon = icons[icon]
   return (

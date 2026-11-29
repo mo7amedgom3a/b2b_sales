@@ -45,6 +45,7 @@ export function HeroVideoFrame({ activate }: { activate: boolean }) {
           alt="مشهد من الفيديو التعريفي لماستري"
           width="960"
           height="540"
+          loading="lazy"
           fetchPriority="low"
         />
         {activate && video.youtubeId ? (

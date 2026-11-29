@@ -1,8 +1,37 @@
-/* ---------- Hero: centered eyebrow → title → rotating claim → CTA ---------- */
-/* ---------- Hero: one pinned stage — copy on top, the video window peeking under the CTA ---------- */
+/* ---------- Hero: one pinned stage — claim + product picture, then the film ---------- */
 .hero {
-  background: var(--surface-alt);
+  position: relative;
+  isolation: isolate;
   overflow: clip;
+  background: var(--surface-alt);
+}
+/* A faint plot grid ties the copy and the dashboard together without a hard edge. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: .45;
+  mask-image: radial-gradient(ellipse 74% 58% at 50% 16%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 74% 58% at 50% 16%, #000 18%, transparent 78%);
+  pointer-events: none;
+}
+.hero__glow {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  z-index: -1;
+  width: min(1300px, 140vw);
+  height: min(700px, 90vw);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--coral) 26%, transparent), color-mix(in srgb, var(--lilac) 15%, transparent) 58%, transparent);
+  filter: blur(46px);
+  translate: -50% -50%;
+  pointer-events: none;
 }
 .hero__track { position: relative; }
 .hero__stage {
@@ -10,58 +39,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-block-start: clamp(32px, 6vh, 72px);
-  isolation: isolate;
-}
-.hero__glow {
-  position: absolute;
-  top: 62%;
-  left: 50%;
-  z-index: -1;
-  width: min(1200px, 130vw);
-  height: min(640px, 80vw);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--coral) 24%, transparent), color-mix(in srgb, var(--lilac) 14%, transparent) 55%, transparent);
-  filter: blur(40px);
-  translate: -50% -50%;
-  pointer-events: none;
-}
-.hero__window { position: relative; z-index: 2; margin-block-start: 24px; transform-origin: 50% 0; }
-.hero__swap { text-align: center; padding-inline: 16px; margin-block-start: 40px; }
-.hero__speakers { display: flex; justify-content: center; padding-block: 20px 48px; }
-.hero__speakers .hero-video__speakers { margin: 0; }
-
-/* Motion allowed: the stage pins for a scroll's worth and GSAP scrubs it.
-   These are also the start values, so nothing jumps when GSAP arrives. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero__track { height: 220svh; }
-  .hero__stage {
-    position: sticky;
-    top: var(--header-h);
-    height: calc(100svh - var(--header-h));
-    overflow: hidden;
-  }
-  .hero__copy { position: relative; z-index: 1; will-change: opacity, transform, filter; }
-  .hero__window { transform: scale(.78); will-change: transform; }
-  /* Headline above and speakers below the expanded window; GSAP sets their y. */
-  .hero__swap,
-  .hero__speakers {
-    position: absolute;
-    top: 0;
-    inset-inline: 0;
-    z-index: 3;
-    margin: 0;
-    padding-block: 0;
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
-  .hero__track { height: 180svh; }
-  .hero__window { transform: scale(.9); }
+  justify-content: center;
 }
 
 .hero__copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -87,9 +70,9 @@
   flex-direction: column;
   align-items: center;
   gap: .12em;
-  margin-block-start: clamp(18px, 2.4vw, 28px);
+  margin-block-start: clamp(14px, 2vw, 22px);
   font-family: var(--font-arabic);
-  font-size: clamp(38px, 6.4vw, 88px);
+  font-size: clamp(38px, 5vw, 64px);
   line-height: 1.16;
   font-weight: 700;
   letter-spacing: -.02em;
@@ -126,18 +109,38 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-block-start: clamp(24px, 3vw, 36px);
+  margin-block-start: clamp(18px, 2.4vw, 26px);
 }
 .hero__note {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-block-start: 12px;
+  margin-block-start: 8px;
   color: var(--text-muted);
   font-size: 13px;
   line-height: 20px;
 }
 .hero__note svg { width: 14px; height: 14px; flex: none; }
+
+/* ---------- The film, waiting behind the product picture ---------- */
+.hero__cinema {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-inline: var(--space-4);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hero__window { position: relative; flex: none; transform-origin: 50% 50%; will-change: transform; pointer-events: auto; }
+.hero__swap { text-align: center; }
+.hero__speakers { display: flex; justify-content: center; pointer-events: auto; }
+.hero__speakers .hero-video__speakers { margin: 0; }
 
 /* Entrance: one orchestrated rise (transform only, the h1 stays paintable for LCP). */
 .hero__copy > * { animation: ma-hero-rise .8s var(--ease-out) both; }
@@ -146,10 +149,51 @@
 .hero__copy > :nth-child(4) { animation-delay: .2s; }
 @keyframes ma-hero-rise { from { transform: translateY(18px); } to { transform: none; } }
 
+/* Motion allowed: the stage pins for a scroll's worth and GSAP scrubs the reveal. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__track { height: 220svh; }
+  .hero__stage {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
+    overflow: hidden;
+    padding-block: clamp(10px, 2.2svh, 26px) 0;
+  }
+  .hero__copy { will-change: opacity, transform, filter; }
+  .hero-visual { will-change: opacity, transform, filter; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .hero__track { height: 200svh; }
+  .hero__cinema { gap: 14px; }
+}
+/* Motion off: no pin, and the film simply follows the product picture in flow. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__stage { padding-block: clamp(24px, 4svh, 48px) clamp(36px, 6svh, 64px); }
+  .hero__cinema {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    gap: 18px;
+    margin-block-start: clamp(28px, 4vw, 44px);
+  }
+}
+
+/* Short desktop viewports: squeeze the type so the whole first screen still fits. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .hero__stage { padding-block-start: 8px; }
+  .hero__eyebrow { padding: 4px 12px; }
+  .hero__title { font-size: clamp(34px, 4.6vw, 58px); }
+  .hero__ctas { margin-block-start: 18px; }
+  .hero__note { margin-block-start: 6px; }
+}
+
+@media (max-width: 767px) {
+  .hero__stage { padding-block-start: 12px; }
+  .hero__title { font-size: clamp(32px, 9.2vw, 44px); }
+  .hero__ctas { margin-block-start: 16px; }
+  .hero__note { margin-block-start: 6px; }
+}
 @media (max-width: 599px) {
-  .hero__stage { padding-block-start: 20px; }
-  .hero__window { margin-block-start: 16px; }
-  .hero__title { font-size: clamp(32px, 9.6vw, 44px); }
   .hero__ctas { width: 100%; }
   /* Never clip a long claim on a narrow phone: let it wrap, balanced. */
   .hero-rotator__sizer, .hero-rotator__live { white-space: normal; text-wrap: balance; }
@@ -157,4 +201,20 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero__copy > * { animation: none; }
+}
+
+/* If GSAP never arrives, keep the film: stack it under the product picture. */
+.hero__track.is-cinema-fallback { height: auto; }
+.hero__track.is-cinema-fallback .hero__stage {
+  position: static;
+  height: auto;
+  overflow: visible;
+  padding-block: clamp(24px, 4svh, 48px) clamp(36px, 6svh, 64px);
+}
+.hero__track.is-cinema-fallback .hero__cinema {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  gap: 18px;
+  margin-block-start: clamp(28px, 4vw, 44px);
 }

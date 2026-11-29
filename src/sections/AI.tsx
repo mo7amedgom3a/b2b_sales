@@ -4,17 +4,13 @@ import {
   BookOpenCheck,
   Bot,
   Check,
-  Gauge,
   GraduationCap,
   ListChecks,
   Network,
   Play,
   Quote,
-  Radio,
   ShieldCheck,
   Sparkles,
-  Target,
-  Timer,
   UsersRound,
   Wand2,
   type LucideIcon,
@@ -22,19 +18,16 @@ import {
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ToolCallItem } from '@/components/kokonutui/ai-tool-calls'
 import { ai, demoPeople } from '../content/ar'
 import { formatNumber } from '../lib/format'
 import { cn } from '../lib/cx'
 import { useDemoSequence } from '../motion/useDemoSequence'
 import { useInViewAutoplay } from '../motion/useInViewAutoplay'
 import { TypewriterChars } from '../motion/TypewriterText'
-import { AgentRun, agentRunMs } from '../ui/AgentRun'
 import { Avatar } from '../ui/Avatar'
 import { SecHead } from '../ui/SecHead'
 
 const EASE = [0.22, 1, 0.36, 1] as const
-const ic = (Icon: LucideIcon) => <Icon aria-hidden="true" />
 const face = (n: number) => `/assets/avatars/a${String(n).padStart(2, '0')}.webp`
 
 type TabId = (typeof ai.tabs)[number]['id']
@@ -45,7 +38,7 @@ type MockProps = { paused: boolean; onCycle: () => void; onProgress: (value: num
 /* ───────────── shared: the agent rhythm (type → tasks → answer) ───────────── */
 
 function useMock(prompts: readonly string[], { paused, onCycle, onProgress }: MockProps, showMs: number) {
-  const demo = useDemoSequence(prompts, { paused, onCycle, showMs, typeMs: 40, jitterMs: [26, 58], workingMs: 120, clearMs: 260 })
+  const demo = useDemoSequence(prompts, { paused, onCycle, showMs, typeMs: 40, jitterMs: [26, 58], workingMs: 700, clearMs: 260 })
   useEffect(() => onProgress(demo.progress), [demo.progress, onProgress])
   return demo
 }
@@ -68,14 +61,9 @@ function Prompt({ demo, placeholder, lead }: { demo: Sequence; placeholder: stri
   )
 }
 
-function Stage({ demo, calls, children }: { demo: Sequence; calls: readonly ToolCallItem[]; children: ReactNode }) {
-  return (
-    <div className="aix-result">
-      <AgentRun active={demo.phase === 'working' || demo.phase === 'showing'} runKey={demo.resultKey} calls={calls}>
-        {children}
-      </AgentRun>
-    </div>
-  )
+/** The answer area: the prompt types, a short pause, then the result appears. */
+function Stage({ demo, children }: { demo: Sequence; children: ReactNode }) {
+  return <div className="aix-result">{demo.phase === 'showing' ? children : null}</div>
 }
 
 const pop = (delay: number) => ({
@@ -98,11 +86,6 @@ function useCountUp(value: number, delay = 150) {
 
 /* ───────────── 01 · simulation ───────────── */
 
-const simCalls: ToolCallItem[] = [
-  { id: 'scenario', tool: 'load_scenario', icon: ic(Bot), tone: 'sky', running: 'يجهّز العميل الافتراضي', done: 'جهّز العميل الافتراضي', detail: 'اعتراض السعر', duration: 800 },
-  { id: 'run', tool: 'run', icon: ic(Radio), tone: 'lilac', running: 'يدير الحوار', done: 'أدار الحوار', result: '4 ردود', duration: 900 },
-  { id: 'score', tool: 'score', icon: ic(Gauge), tone: 'green', running: 'يقيّم الأداء', done: 'قيّم الأداء', result: '82 من 100', duration: 700 },
-]
 const simChat = [
   { who: 'them', text: 'السعر أعلى من الميزانية… لماذا أدفع أكثر؟' },
   { who: 'me', text: 'أتفهم ذلك. كم يكلّفكم كل شهر تأخير في حل المشكلة؟' },
@@ -142,11 +125,11 @@ function ScoreRing({ value }: { value: number }) {
 }
 
 function SimMock(props: MockProps) {
-  const demo = useMock(['درّب أحمد على اعتراض السعر، وقيّم ردوده فوراً'], props, agentRunMs(simCalls) + 5600)
+  const demo = useMock(['درّب أحمد على اعتراض السعر، وقيّم ردوده فوراً'], props, 5600)
   return (
     <>
       <Prompt demo={demo} placeholder="اطلب محاكاة…" />
-      <Stage demo={demo} calls={simCalls}>
+      <Stage demo={demo}>
         <div className="aix-split">
           <div className="aix-chat">
             {simChat.map((line, i) => (
@@ -187,18 +170,13 @@ function SimMock(props: MockProps) {
 
 /* ───────────── 02 · lesson coach ───────────── */
 
-const lessonCalls: ToolCallItem[] = [
-  { id: 'lesson', tool: 'read_lesson', icon: ic(BookOpenCheck), tone: 'sky', running: 'يقرأ الدرس', done: 'قرأ الدرس', detail: 'إدارة الاعتراضات', duration: 800 },
-  { id: 'context', tool: 'read_context', icon: ic(UsersRound), tone: 'lilac', running: 'يربطه ببيئة عملك', done: 'ربطه ببيئة عملك', result: '3 أمثلة', duration: 850 },
-  { id: 'quiz', tool: 'quiz', icon: ic(ListChecks), tone: 'coral', running: 'يجهّز سؤال تحقق', done: 'جهّز سؤال تحقق', duration: 650 },
-]
 
 function LessonMock(props: MockProps) {
-  const demo = useMock(['اشرح اعتراض السعر بمثال من خدمة العملاء'], props, agentRunMs(lessonCalls) + 5400)
+  const demo = useMock(['اشرح اعتراض السعر بمثال من خدمة العملاء'], props, 5400)
   return (
     <>
       <Prompt demo={demo} placeholder="اسأل عن الدرس…" />
-      <Stage demo={demo} calls={lessonCalls}>
+      <Stage demo={demo}>
         <div className="aix-split">
           <motion.div className="aix-lesson" {...pop(0.1)}>
             <div className="aix-lesson__thumb">
@@ -264,19 +242,6 @@ const mcpPrompts = [
 ] as const
 /** Which assistant asks each prompt, so all three take a turn. */
 const promptModel: ModelId[] = ['claude', 'chatgpt', 'gemini']
-
-const connect = (name: string): ToolCallItem => ({
-  id: 'conn', tool: 'mcp_connect', icon: ic(Network), tone: 'sky', running: `${name} يتصل بماستري`, done: `${name} اتصل بماستري`, detail: 'MCP', result: 'آمن', duration: 700,
-})
-const mcpCalls: ToolCallItem[][] = [
-  [connect('Claude'), { id: 'hours', tool: 'query_hours', icon: ic(Timer), tone: 'lilac', running: 'يجمع ساعات التدريب', done: 'جمع ساعات التدريب', result: '5 موظفين', duration: 850 }],
-  [connect('ChatGPT'), { id: 'groups', tool: 'query_groups', icon: ic(BarChart3), tone: 'lilac', running: 'يقارن المجموعات', done: 'قارن المجموعات', result: '4 مجموعات', duration: 850 }],
-  [
-    connect('Gemini'),
-    { id: 'gap', tool: 'read_gap', icon: ic(Target), tone: 'lilac', running: 'يقرأ فجوة التفاوض', done: 'قرأ فجوة التفاوض', duration: 750 },
-    { id: 'build', tool: 'build_scenario', icon: ic(Wand2), tone: 'coral', running: 'يبني السيناريو', done: 'بنى السيناريو', result: '3 مراحل', duration: 850 },
-  ],
-]
 
 const mcpTop = [...demoPeople].sort((a, b) => b.hours - a.hours).slice(0, 5)
 const groupRows = [
@@ -443,7 +408,7 @@ function ConnectHub({ active, onPick }: { active: number; onPick: (index: number
 }
 
 function McpMock(props: MockProps & { onModel: (id: ModelId) => void }) {
-  const demo = useMock(mcpPrompts, props, Math.max(...mcpCalls.map(agentRunMs)) + 5000)
+  const demo = useMock(mcpPrompts, props, 6200)
   const index = demo.step
   const model = promptModel[index] ?? 'claude'
   const { onModel } = props
@@ -454,7 +419,7 @@ function McpMock(props: MockProps & { onModel: (id: ModelId) => void }) {
     <>
       <ConnectHub active={index} onPick={(i) => demo.goTo(i)} />
       <Prompt demo={demo} placeholder={`اسأل ${name}…`} lead={<ModelLogo id={model} size={20} />} />
-      <Stage demo={demo} calls={mcpCalls[index] ?? mcpCalls[0]}>
+      <Stage demo={demo}>
         {index === 0 ? (
           <ul className="aix-people">
             {mcpTop.map((person, i) => (

@@ -115,7 +115,7 @@ export function CompareProcess() {
             <p className="cmp-claim__old">
               <X aria-hidden="true" />
               <span className="cmp-claim__tag">التقليدي</span>
-              <Mark type="strike" color="color-mix(in srgb, var(--text) 55%, transparent)">
+              <Mark type="strike" color="color-mix(in srgb, var(--pink) 62%, transparent)">
                 {traditional}
               </Mark>
             </p>

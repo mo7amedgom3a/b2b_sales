@@ -23,7 +23,6 @@ import {
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import AIToolCalls, { type ToolCallItem } from '@/components/kokonutui/ai-tool-calls'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { paths } from '../content/ar'
 import { SITE_URL } from '../lib/api'
@@ -185,47 +184,8 @@ export function Paths() {
     Math.round((Array.from(typedPath).length / Math.max(1, Array.from(composed).length)) * 100),
   )
 
-  // Controlled task states, driven by the typed path and the live course request.
-  const searching = status === 'loading'
-  const trainerCount = new Set(courses.map((course) => course.instructor).filter(Boolean)).size
-  const pathCalls: ToolCallItem[] = [
-    {
-      id: 'compose',
-      tool: 'compose_path',
-      icon: <Wand2 aria-hidden="true" />,
-      tone: 'sky',
-      running: 'يصوغ المسار',
-      done: 'صاغ المسار',
-      detail: `${optionOf('level')} · ${optionOf('sector')}`,
-      result: `${paths.groups.length} أبعاد`,
-      state: typed ? 'output-available' : 'input-available',
-    },
-    ...(typed
-      ? ([
-          {
-            id: 'search',
-            tool: 'search_library',
-            icon: <BookOpen aria-hidden="true" />,
-            tone: 'lilac',
-            running: 'يبحث في مكتبة الأعمال',
-            done: 'بحث في مكتبة الأعمال',
-            detail: competencyTerm,
-            result: `${courses.length} دورات`,
-            state: searching ? 'input-available' : 'output-available',
-          },
-          {
-            id: 'trainers',
-            tool: 'match_trainers',
-            icon: <UsersRound aria-hidden="true" />,
-            tone: 'coral',
-            running: 'يطابق الخبراء',
-            done: 'طابق الخبراء',
-            result: trainerCount ? `${trainerCount} خبراء` : 'جاهز',
-            state: searching ? 'input-available' : 'output-available',
-          },
-        ] satisfies ToolCallItem[])
-      : []),
-  ]
+  // The typed path must finish and the live course request must settle before the list shows.
+  const ready = typed && status !== 'loading'
 
   const shuffle = () => {
     setSelection(
@@ -356,24 +316,31 @@ export function Paths() {
                         {track.categories.length} مجالات · {track.program_count} برنامج
                       </span>
                     ) : null}
-                    {/* Real work, shown as the agent's tasks: compose → search the library → match trainers. */}
                     <div className="builder__agent">
-                      <AIToolCalls
-                        key={composed}
-                        calls={pathCalls}
-                        answer={
-                          <>
-                            <ul className="path-courses" key={courses.map((course) => course.slug).join()}>
-                              <AnimatePresence initial>
-                                {courses.map((course, index) => (
-                                  <CourseRow course={course} index={index} key={course.slug} />
-                                ))}
-                              </AnimatePresence>
-                            </ul>
-                            <TrainerStack courses={courses} />
-                          </>
-                        }
-                      />
+                      {ready ? (
+                        <>
+                          <ul className="path-courses" key={courses.map((course) => course.slug).join()}>
+                            <AnimatePresence initial>
+                              {courses.map((course, index) => (
+                                <CourseRow course={course} index={index} key={course.slug} />
+                              ))}
+                            </AnimatePresence>
+                          </ul>
+                          <TrainerStack courses={courses} />
+                        </>
+                      ) : (
+                        <ul className="builder__loading" aria-hidden="true">
+                          {[0, 1, 2].map((row) => (
+                            <li className="builder__skeleton-row" key={row}>
+                              <span className="ma-skeleton builder__skeleton-thumb" />
+                              <span className="builder__skeleton-lines">
+                                <span className="ma-skeleton builder__skeleton-line" />
+                                <span className="ma-skeleton builder__skeleton-line is-short" />
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   </div>
 

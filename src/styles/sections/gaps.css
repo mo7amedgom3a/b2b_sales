@@ -21,7 +21,7 @@
 }
 .gaps__group-title svg { width: 18px; height: 18px; flex: none; }
 .gaps__group[data-group="sales"] .gaps__group-title svg { color: var(--coral); }
-.gaps__group[data-group="hr"] .gaps__group-title svg { color: var(--purple); }
+.gaps__group[data-group="service"] .gaps__group-title svg { color: var(--sky); }
 .gaps__count {
   display: inline-grid;
   place-items: center;
@@ -59,7 +59,7 @@
   color: var(--ink);
 }
 .gap-card--sales .gap-card__icon { background: color-mix(in srgb, var(--coral) 85%, white); }
-.gap-card--hr .gap-card__icon { background: color-mix(in srgb, var(--lilac) 85%, white); }
+.gap-card--service .gap-card__icon { background: color-mix(in srgb, var(--sky) 85%, white); }
 .gap-card__icon svg { width: 18px; height: 18px; transition: transform .3s var(--ease-out); }
 .gap-card:hover .gap-card__icon svg { transform: rotate(-10deg) scale(1.1); }
 .gap-card__title { font-size: 16px; line-height: 1.5; font-weight: 700; color: var(--text); }
@@ -96,9 +96,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 8px;
-  margin-block-start: clamp(24px, 3vw, 32px);
-  padding-block-start: 20px;
-  border-block-start: 1px solid var(--line-strong);
+  margin-block-start: clamp(18px, 2.4vw, 26px);
   font-family: var(--font-arabic);
   font-size: clamp(18px, 1.8vw, 24px);
   line-height: 1.65;
