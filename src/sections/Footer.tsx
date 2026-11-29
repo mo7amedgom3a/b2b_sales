@@ -11,7 +11,19 @@ import {
 } from 'lucide-react'
 import { accreditations, footer, navLinks, site } from '../content/ar'
 
-export function Footer() {
+export type FooterLink = { label: string; href: string }
+
+type FooterProps = {
+  links?: readonly FooterLink[]
+  ctaHref?: string
+  ctaLabel?: string
+}
+
+export function Footer({
+  links = navLinks,
+  ctaHref = '#booking',
+  ctaLabel = 'احجز جلسة تشخيص',
+}: FooterProps = {}) {
   return (
     <footer className="footer">
       <div className="ma-container">
@@ -38,7 +50,7 @@ export function Footer() {
               {footer.linksTitle}
             </h4>
             <ul>
-              {navLinks.map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <a href={link.href} className="footer__link">
                     <ChevronLeft aria-hidden="true" />
@@ -47,9 +59,9 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <a href="#booking" className="footer__link footer__link--cta">
+                <a href={ctaHref} className="footer__link footer__link--cta">
                   <CalendarCheck aria-hidden="true" />
-                  احجز جلسة تشخيص
+                  {ctaLabel}
                 </a>
               </li>
             </ul>

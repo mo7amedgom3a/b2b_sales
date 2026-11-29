@@ -601,3 +601,58 @@ export function AI() {
     </section>
   )
 }
+
+/**
+ * «أدر أكاديميتك من خلال» — the MCP tab extracted as a standalone section for
+ * the campaign routes. Same head, model pills and stage as the tab, without the
+ * rail and the other two demos.
+ */
+export function ManageAcademy() {
+  const { ref, paused } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.3 })
+  const [model, setModel] = useState<ModelId>('claude')
+  const [onProgress] = useState(() => (_value: number) => {})
+  const onCycle = useCallback(() => {}, [])
+  const onModel = useCallback((id: ModelId) => setModel(id), [])
+  const mcp = ai.tabs.find((tab) => tab.id === 'mcp') ?? ai.tabs[2]
+
+  return (
+    <section className="section ai aix" id="ai" aria-labelledby="manage-academy-title">
+      <div className="ma-container" ref={ref}>
+        <div className="aix-head">
+          <h3 id="manage-academy-title">
+            {mcp.title}
+            <span className="aix-models">
+              {ai.models.map((entry) => (
+                <span className={cn('aix-models__item', entry.id === model && 'is-active')} key={entry.id}>
+                  <ModelLogo id={entry.id} size={20} />
+                  {entry.name}
+                </span>
+              ))}
+            </span>
+          </h3>
+          <p>{mcp.short}</p>
+          <ul className="aix-chips">
+            {mcp.chips.map((chip) => (
+              <li key={chip}>
+                {chip === 'صلاحيات الشركة' ? <ShieldCheck aria-hidden="true" /> : <Check aria-hidden="true" />}
+                {chip}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="aix-stage-wrap focus-glow">
+          <div className="aix-stage" aria-live="polite">
+            <McpMock paused={paused} onCycle={onCycle} onProgress={onProgress} onModel={onModel} />
+            <span className="aix-stage__note">مثال توضيحي</span>
+          </div>
+        </div>
+
+        <p className="ai__extra">
+          <Quote size={14} aria-hidden="true" className="ai__extra-icon" />
+          {ai.extra}
+        </p>
+      </div>
+    </section>
+  )
+}

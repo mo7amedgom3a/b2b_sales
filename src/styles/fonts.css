@@ -61,14 +61,13 @@
   font-display: optional;
 }
 
-/* English (Latin) digits.
-   Swissra draws 0-9 as Arabic-Indic glyphs (١٢٣), and a same-family unicode-range
-   face does not reliably win the weight match. So digits get their own family that
-   sits first in every Arabic stack: the browser uses it only for 0-9 and falls
-   through to Swissra for everything else. */
+/* Western digits, drawn in IBM Plex Sans Arabic so the figures sit in the
+   same voice as the Arabic face. Swissra would draw 0-9 as Arabic-Indic glyphs
+   (١٢٣), and a same-family unicode-range face does not reliably win the weight
+   match, so digits keep their own family first in every Arabic stack. */
 @font-face {
   font-family: "MA Digits";
-  src: url("/fonts/Raleway-400.woff2") format("woff2");
+  src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
   font-weight: 100 449;
   font-style: normal;
   font-display: swap;
@@ -76,7 +75,7 @@
 }
 @font-face {
   font-family: "MA Digits";
-  src: url("/fonts/Raleway-500.woff2") format("woff2");
+  src: url("/fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");
   font-weight: 450 599;
   font-style: normal;
   font-display: swap;
@@ -84,7 +83,7 @@
 }
 @font-face {
   font-family: "MA Digits";
-  src: url("/fonts/Raleway-700.woff2") format("woff2");
+  src: url("/fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");
   font-weight: 600 900;
   font-style: normal;
   font-display: swap;

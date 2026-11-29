@@ -6,6 +6,8 @@ import { Sprite } from './ui/Sprite'
 import { WhatsAppFab } from './ui/WhatsAppFab'
 
 const Below = lazy(() => import('./Below'))
+const MinimalLanding = lazy(() => import('./landings/MinimalLanding'))
+const DirectLanding = lazy(() => import('./landings/DirectLanding'))
 
 function BelowFallback() {
   return (
@@ -18,7 +20,8 @@ function BelowFallback() {
   )
 }
 
-export default function App() {
+/** The current main landing page. */
+function HomePage() {
   const [showBelow, setShowBelow] = useState(false)
 
   useEffect(() => {
@@ -52,4 +55,41 @@ export default function App() {
       <WhatsAppFab />
     </>
   )
+}
+
+function LandingFallback() {
+  return (
+    <div className="section section--tight">
+      <div className="ma-container">
+        <div className="boot-skeleton" style={{ minHeight: '60svh' }} aria-hidden="true" />
+        <span className="sr-only">جارٍ تحميل الصفحة…</span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Lightweight path router. Vite serves index.html for /minimal and /direct in
+ * development; `public/_redirects` rewrites them to index.html on Pages.
+ */
+export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+
+  if (path === '/minimal' || path.startsWith('/minimal/')) {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <MinimalLanding />
+      </Suspense>
+    )
+  }
+
+  if (path === '/direct' || path.startsWith('/direct/')) {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <DirectLanding />
+      </Suspense>
+    )
+  }
+
+  return <HomePage />
 }

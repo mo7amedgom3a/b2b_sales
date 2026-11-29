@@ -41,8 +41,8 @@ export function useDemoCourses(limit = 6) {
   useEffect(() => {
     let cancelled = false
     const timer = window.setTimeout(() => {
-      // Programs carry their trainer; standalone B2B courses don't, so ask for programs.
-      fetchB2BCourses({ track: 'sales-growth', kind: 'program', limit })
+      // The track already restricts to categorized (program) records, which carry trainers.
+      fetchB2BCourses({ track: 'sales-growth', limit })
         .then((page) => {
           if (cancelled) return
           const items = page.items

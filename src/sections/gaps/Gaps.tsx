@@ -16,7 +16,7 @@ const groupIcons = { sales: Briefcase, service: Headset } as const
  * Desktop: two columns side by side. Mobile: a segmented control switches
  * the group, the cards become a compact list, and turnover stays visible.
  */
-export function Gaps() {
+export function Gaps({ sectionIndex = '02' }: { sectionIndex?: string } = {}) {
   const [active, setActive] = useState<GroupKey>('sales')
   const rootRef = useRef<HTMLDivElement>(null)
   const reduce = usePrefersReducedMotion()
@@ -59,7 +59,7 @@ export function Gaps() {
   return (
     <section className="section gaps" id="problem">
       <div className="ma-container" ref={rootRef}>
-        <SecHead index="02" title={gaps.title} lead={gaps.body} icon={TrendingDown} />
+        <SecHead index={sectionIndex} title={gaps.title} lead={gaps.body} icon={TrendingDown} />
 
         <ToggleGroup
           type="single"

@@ -1,114 +1,187 @@
 import type { ApiB2BProgram, B2BTrainer } from '../lib/api'
 
 /**
- * Offline fallback: the first B2B programs of the «المبيعات والنمو» track
- * (`/api/v1/b2b/courses?track=sales-growth`, captured 2026-11-25). Only used
+ * Offline fallback: one B2B library course per program from the «المبيعات والنمو»
+ * track (`/api/v1/b2b/courses?track=sales-growth`, captured 2026-11-29). Only used
  * when the public B2B API is unreachable, so every course shown is B2B.
  */
 export const b2bSnapshot: ApiB2BProgram[] = [
   {
-    "program_id": "course-297",
+    "program_id": "b2b-11822",
     "kind": "program",
-    "title": "محترف تسويق عبر Google Ads",
-    "slug": "Professional_Marketing_Through_Google_Ads",
+    "title": "المعالجه المحاسبيه للديون",
+    "slug": "Debt_Collection_Skills",
     "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/qpo7ban5i3ctxfyaw2ksvfsue73ejiw141ijr5pdj6ao7oddwp.png",
+    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/idmw81k8malz9awgs6g9bkgu4rohnc1jhuy22tkhmxddirdv7z.png",
     "is_diploma": false,
-    "lesson_count": 12,
-    "duration_seconds": 30901.0,
+    "lesson_count": 1,
+    "duration_seconds": 1479.0,
+    "original_course_id": 272,
     "category": {
-      "category_id": 27,
-      "name": "التسويق المتكامل",
-      "code": "legacy-category-27"
+      "category_id": 3,
+      "name": "المبيعات وخدمة العملاء",
+      "code": "legacy-category-3"
     },
     "categories": [
       {
-        "category_id": 27,
-        "name": "التسويق المتكامل",
-        "code": "legacy-category-27"
+        "category_id": 3,
+        "name": "المبيعات وخدمة العملاء",
+        "code": "legacy-category-3"
+      },
+      {
+        "category_id": 29,
+        "name": "المالية والمحاسبة",
+        "code": "legacy-category-29"
       }
     ],
     "trainers": [
       {
-        "trainer_id": 117,
-        "name": "أ. الأمير أحمد",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/9trxn4u2zb.png",
-        "expert_key": "117"
+        "trainer_id": 128,
+        "name": "أ. براءه الزعبي",
+        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/sca186uo2e.png",
+        "expert_key": "128"
       }
     ]
   },
   {
-    "program_id": "course-174",
+    "program_id": "b2b-11691",
     "kind": "program",
-    "title": "الدروب شيبينغ",
-    "slug": "Dropshipping",
+    "title": "Business English: THE GLOBAL ECONOMY & INTERCULTURAL ISSUES",
+    "slug": "Business_English_Advanced_Level",
     "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/0huod0zdx0oz2fnhoc1y9cse4guey2rkng8lij5o0t9km2tbb7.png",
+    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/3wow08yvhhktk08lrn2p8zan8nkec94ua5b8jedqx4gidscwi0.png",
     "is_diploma": false,
-    "lesson_count": 11,
-    "duration_seconds": 24577.0,
+    "lesson_count": 1,
+    "duration_seconds": 2270.0,
+    "original_course_id": 315,
     "category": {
-      "category_id": 27,
-      "name": "التسويق المتكامل",
-      "code": "legacy-category-27"
+      "category_id": 4,
+      "name": "الفاعلية الشخصية",
+      "code": "legacy-category-4"
     },
     "categories": [
       {
-        "category_id": 27,
-        "name": "التسويق المتكامل",
-        "code": "legacy-category-27"
+        "category_id": 4,
+        "name": "الفاعلية الشخصية",
+        "code": "legacy-category-4"
       }
     ],
     "trainers": [
       {
-        "trainer_id": 82,
-        "name": "أ. عبدالرحمن زيدان",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/b2r2wl4x56.png",
-        "expert_key": "82"
+        "trainer_id": 145,
+        "name": "أ. عمر عبدالرحيم",
+        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png",
+        "expert_key": "145"
       }
     ]
   },
   {
-    "program_id": "course-233",
+    "program_id": "b2b-11685",
     "kind": "program",
-    "title": "التسويق من خلال محركات البحث SEO",
-    "slug": "Search_Engine_Optimization_SEO",
+    "title": "BUSINESS WRITING & PRESENTATIONS & MEETINGS",
+    "slug": "Business_English_Intermediate_Level",
     "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/2z1i9ywyf7pdbha22ugielfsiheglue3cqe6t8r0ufaxv02hlp.png",
+    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/yewaww13sbput7r2w05swoxka3z1h9rerbr56wx19j2cx0xr7r.png",
     "is_diploma": false,
-    "lesson_count": 10,
-    "duration_seconds": 34583.0,
+    "lesson_count": 1,
+    "duration_seconds": 4153.0,
+    "original_course_id": 314,
     "category": {
-      "category_id": 27,
-      "name": "التسويق المتكامل",
-      "code": "legacy-category-27"
+      "category_id": 4,
+      "name": "الفاعلية الشخصية",
+      "code": "legacy-category-4"
     },
     "categories": [
       {
-        "category_id": 27,
-        "name": "التسويق المتكامل",
-        "code": "legacy-category-27"
+        "category_id": 4,
+        "name": "الفاعلية الشخصية",
+        "code": "legacy-category-4"
       }
     ],
     "trainers": [
       {
-        "trainer_id": 111,
-        "name": "أ. مصطفى صبحي",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/ns3jaw3csy.png",
-        "expert_key": "111"
+        "trainer_id": 145,
+        "name": "أ. عمر عبدالرحيم",
+        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png",
+        "expert_key": "145"
       }
     ]
   },
   {
-    "program_id": "course-165",
+    "program_id": "b2b-11679",
     "kind": "program",
-    "title": "إدارة الضغوط والتوتر",
+    "title": "Common English Mistakes",
+    "slug": "Business_English_Elementary_Level",
+    "short_description": null,
+    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/fjo5m7uu7g1q9aqllm7rt6dphaq1xa2qobcogoayhj074hw8ch.png",
+    "is_diploma": false,
+    "lesson_count": 1,
+    "duration_seconds": 1504.0,
+    "original_course_id": 313,
+    "category": {
+      "category_id": 4,
+      "name": "الفاعلية الشخصية",
+      "code": "legacy-category-4"
+    },
+    "categories": [
+      {
+        "category_id": 4,
+        "name": "الفاعلية الشخصية",
+        "code": "legacy-category-4"
+      }
+    ],
+    "trainers": [
+      {
+        "trainer_id": 145,
+        "name": "أ. عمر عبدالرحيم",
+        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png",
+        "expert_key": "145"
+      }
+    ]
+  },
+  {
+    "program_id": "b2b-11664",
+    "kind": "program",
+    "title": "التفكير أساس النجاح",
+    "slug": "Thinking_Methodologies",
+    "short_description": null,
+    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/t0libmvdnt52dsgmlwrwdek71y4gsovkj5lzf592pje71uxdw1.png",
+    "is_diploma": false,
+    "lesson_count": 1,
+    "duration_seconds": 2903.0,
+    "original_course_id": 234,
+    "category": {
+      "category_id": 4,
+      "name": "الفاعلية الشخصية",
+      "code": "legacy-category-4"
+    },
+    "categories": [
+      {
+        "category_id": 4,
+        "name": "الفاعلية الشخصية",
+        "code": "legacy-category-4"
+      }
+    ],
+    "trainers": [
+      {
+        "trainer_id": 78,
+        "name": "أ. عماد أديب",
+        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/z66zyhjt88.png",
+        "expert_key": "78"
+      }
+    ]
+  },
+  {
+    "program_id": "b2b-11656",
+    "kind": "program",
+    "title": "اللياقة الذهنية في التعامل مع الضغوط والتوتر",
     "slug": "Pressures_&_Stress_Management_",
     "short_description": null,
     "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/r1cs99u71i4s326fdy6duorpmsxlqnbyft1mz42vmvek7lkeb8.png",
     "is_diploma": false,
-    "lesson_count": 9,
-    "duration_seconds": 16152.0,
+    "lesson_count": 1,
+    "duration_seconds": 2001.0,
+    "original_course_id": 165,
     "category": {
       "category_id": 4,
       "name": "الفاعلية الشخصية",
@@ -127,130 +200,6 @@ export const b2bSnapshot: ApiB2BProgram[] = [
         "name": "أ. علياء العنبر",
         "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/qhnvl66r6q.png",
         "expert_key": "79"
-      }
-    ]
-  },
-  {
-    "program_id": "course-120",
-    "kind": "program",
-    "title": "أساسيات التسويق الإلكتروني",
-    "slug": "Basics_of_E-marketing",
-    "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/sdf33uikbig7xiz7rl52i9t7xs9ssdk325c9sjy24gg47kev1d.png",
-    "is_diploma": false,
-    "lesson_count": 9,
-    "duration_seconds": 19563.0,
-    "category": {
-      "category_id": 27,
-      "name": "التسويق المتكامل",
-      "code": "legacy-category-27"
-    },
-    "categories": [
-      {
-        "category_id": 27,
-        "name": "التسويق المتكامل",
-        "code": "legacy-category-27"
-      }
-    ],
-    "trainers": [
-      {
-        "trainer_id": 82,
-        "name": "أ. عبدالرحمن زيدان",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/b2r2wl4x56.png",
-        "expert_key": "82"
-      }
-    ]
-  },
-  {
-    "program_id": "course-319",
-    "kind": "program",
-    "title": "التسويق في قطاع الاغذية والمشروبات",
-    "slug": "Marketing_at_F&B_Sector",
-    "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/y2r9rgrqyyhael5np6z04wiwsqd8ilcoh5x44984gjpm04zz7x.png",
-    "is_diploma": false,
-    "lesson_count": 9,
-    "duration_seconds": 34715.0,
-    "category": {
-      "category_id": 27,
-      "name": "التسويق المتكامل",
-      "code": "legacy-category-27"
-    },
-    "categories": [
-      {
-        "category_id": 27,
-        "name": "التسويق المتكامل",
-        "code": "legacy-category-27"
-      }
-    ],
-    "trainers": [
-      {
-        "trainer_id": 150,
-        "name": "أ. حسين غريب",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/98mtbt5jxu.png",
-        "expert_key": "150"
-      }
-    ]
-  },
-  {
-    "program_id": "course-156",
-    "kind": "program",
-    "title": "الذكاء العاطفي",
-    "slug": "Emotional_Intelligence",
-    "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/wbxjaruutfymyllzhtlxa3vcm1sy54qnl5gtqjy4ag4v5vbjnn.png",
-    "is_diploma": false,
-    "lesson_count": 9,
-    "duration_seconds": 28307.0,
-    "category": {
-      "category_id": 4,
-      "name": "الفاعلية الشخصية",
-      "code": "legacy-category-4"
-    },
-    "categories": [
-      {
-        "category_id": 4,
-        "name": "الفاعلية الشخصية",
-        "code": "legacy-category-4"
-      }
-    ],
-    "trainers": [
-      {
-        "trainer_id": 86,
-        "name": "د. طارق رشيد",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/0y0c5prhh2.png",
-        "expert_key": "86"
-      }
-    ]
-  },
-  {
-    "program_id": "course-346",
-    "kind": "program",
-    "title": "إدارة المبيعات",
-    "slug": "Sales_Management",
-    "short_description": null,
-    "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/k7qw75b6ezzh3s1z2msrgo20mv4syq3tj0to6k3u9mlgotvjd1.jpg",
-    "is_diploma": false,
-    "lesson_count": 8,
-    "duration_seconds": 0.0,
-    "category": {
-      "category_id": 3,
-      "name": "المبيعات وخدمة العملاء",
-      "code": "legacy-category-3"
-    },
-    "categories": [
-      {
-        "category_id": 3,
-        "name": "المبيعات وخدمة العملاء",
-        "code": "legacy-category-3"
-      }
-    ],
-    "trainers": [
-      {
-        "trainer_id": 162,
-        "name": "أ. أحمد قطقاطة",
-        "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/dcc1tiwopj.jpg",
-        "expert_key": "162"
       }
     ]
   }

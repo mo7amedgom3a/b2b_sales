@@ -16,6 +16,14 @@ npm run deploy     # build + wrangler pages deploy
 npm run sync:countries   # regenerate src/content/countries.ts from REST Countries
 ```
 
+## Landing routes
+
+- `/` — the main landing page.
+- `/minimal` — value-proposition cut: hero, proof, gaps, the Offer curve, the HowOrbit, the AI stage, the success story and the full booking form.
+- `/direct` — form-first cut: the booking card in the hero, the Offer curve, the orbit, the AI stage, proof, the success story and a closing CTA.
+
+The path switch lives in `src/App.tsx`; `public/_redirects` rewrites the two routes to `index.html` on Cloudflare Pages. The pages live in `src/landings/` and reuse the main sections' animations (Offer, HowOrbit, AI, SuccessStory patterns) and the existing Mastery tokens/fonts.
+
 ## Booking form
 
 `src/sections/Booking.tsx` renders the B2B lead form. It posts to `/api/leads`

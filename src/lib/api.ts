@@ -100,6 +100,8 @@ export type ApiB2BProgram = {
   is_diploma: boolean
   lesson_count: number
   duration_seconds: number | null
+  /** Parent course of a program record; null for a standalone B2B course. */
+  original_course_id: number | null
   category: ApiB2BCategoryRef | null
   categories: ApiB2BCategoryRef[]
   trainers: ApiB2BTrainer[]
@@ -129,13 +131,13 @@ export type B2BCoursesQuery = {
   /** `any`: in at least one category (default); `all`: in every one. */
   match?: 'any' | 'all'
   q?: string
-  /** `program` for grouped programs (these carry trainers), `course` for standalone B2B courses. */
+  /** `program` for records of grouped programs, `course` for standalone B2B courses. */
   kind?: 'program' | 'course'
   limit?: number
   offset?: number
 }
 
-/** B2B library programs, filterable by combined categories (track ∪ ids). */
+/** B2B library courses (one item per B2B record), filterable by combined categories. */
 export function fetchB2BCourses(query: B2BCoursesQuery = {}): Promise<ApiB2BProgramPage> {
   const params = new URLSearchParams({ limit: String(query.limit ?? 8) })
   if (query.offset) params.set('offset', String(query.offset))
@@ -152,62 +154,53 @@ export function fetchB2BTracks(): Promise<{ items: ApiB2BTrack[] }> {
   return getJson<{ items: ApiB2BTrack[] }>('/api/v1/b2b/tracks')
 }
 
-/** A trainer of the B2B library, with how many B2B programs they teach. */
+/** A trainer of the B2B library, with how many B2B courses they teach. */
 export type B2BTrainer = {
   id: number
   name: string
   avatar: string | null
   programs: number
-  /** Programs in the «المبيعات والنمو» track. */
+  /** Courses in the «المبيعات والنمو» track. */
   salesPrograms: number
   /** The field they teach most in. */
   topCategory: string | null
 }
 
+type ApiB2BTrainerSummary = {
+  trainer_id: number
+  name: string
+  avatar_url: string | null
+  expert_key: string | null
+  course_count: number
+  track_course_count: number
+  top_category: string | null
+}
+
 const SALES_TRACK = 'sales-growth'
-const PAGE = 48
 let trainersRequest: Promise<B2BTrainer[]> | null = null
 
 /**
- * Every trainer of the B2B library, built from the programs that carry them
- * (`/b2b/courses?kind=program`, paged). Sales-track trainers come first, then by
- * program count. One shared request per page load.
+ * Every trainer of the B2B library, aggregated server-side
+ * (`/b2b/trainers?track=sales-growth`). Sales-track trainers come first, then by
+ * course count. One shared request per page load.
  */
 export function fetchB2BTrainers(): Promise<B2BTrainer[]> {
   if (trainersRequest) return trainersRequest
-  trainersRequest = (async () => {
-    const [first, tracks] = await Promise.all([
-      fetchB2BCourses({ kind: 'program', limit: PAGE }),
-      fetchB2BTracks().catch(() => ({ items: [] as ApiB2BTrack[] })),
-    ])
-    const offsets: number[] = []
-    for (let offset = PAGE; offset < first.total; offset += PAGE) offsets.push(offset)
-    const rest = await Promise.all(offsets.map((offset) => fetchB2BCourses({ kind: 'program', limit: PAGE, offset })))
-    const programs = [first, ...rest].flatMap((page) => page.items)
-    const salesIds = new Set(tracks.items.find((track) => track.key === SALES_TRACK)?.category_ids ?? [])
-
-    const byId = new Map<number, B2BTrainer & { fields: Map<string, number> }>()
-    for (const program of programs) {
-      const inSales = program.categories.some((category) => salesIds.has(category.category_id))
-      for (const trainer of program.trainers) {
-        const entry =
-          byId.get(trainer.trainer_id) ??
-          { id: trainer.trainer_id, name: trainer.name.trim(), avatar: trainer.avatar_url, programs: 0, salesPrograms: 0, topCategory: null, fields: new Map() }
-        entry.programs += 1
-        if (inSales) entry.salesPrograms += 1
-        if (!entry.avatar && trainer.avatar_url) entry.avatar = trainer.avatar_url
-        const field = program.category?.name
-        if (field) entry.fields.set(field, (entry.fields.get(field) ?? 0) + 1)
-        byId.set(trainer.trainer_id, entry)
-      }
-    }
-    return [...byId.values()]
-      .map(({ fields, ...trainer }) => ({
-        ...trainer,
-        topCategory: [...fields.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+  trainersRequest = getJson<{ items: ApiB2BTrainerSummary[] }>(
+    `/api/v1/b2b/trainers?${new URLSearchParams({ track: SALES_TRACK, limit: '50' })}`,
+  ).then((page) =>
+    page.items
+      .map((trainer) => ({
+        id: trainer.trainer_id,
+        name: trainer.name.trim(),
+        avatar: trainer.avatar_url,
+        programs: trainer.course_count,
+        salesPrograms: trainer.track_course_count,
+        topCategory: trainer.top_category,
       }))
-      .sort((a, b) => b.salesPrograms - a.salesPrograms || b.programs - a.programs)
-  })()
+      .filter((trainer) => trainer.name.length > 0)
+      .sort((a, b) => b.salesPrograms - a.salesPrograms || b.programs - a.programs),
+  )
   trainersRequest.catch(() => {
     trainersRequest = null
   })

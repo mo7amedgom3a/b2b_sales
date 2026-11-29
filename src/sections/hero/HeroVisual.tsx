@@ -1,4 +1,4 @@
-import { BarChart3, Home, Sparkles, TrendingUp, Trophy, UserRound } from 'lucide-react'
+import { Award, BarChart3, Home, Sparkles, TrendingUp, Trophy, UserRound } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { demoPeople, heroVisual } from '../../content/ar'
 import { Avatar } from '../../ui/Avatar'
@@ -26,7 +26,7 @@ function seriesPoints(values: readonly number[], max: number = CHART.max, box: B
   return values.map((value, index) => [index * step, box.top + (1 - value / max) * span])
 }
 
-export function HeroVisual() {
+export function HeroVisual({ priority = true }: { priority?: boolean } = {}) {
   const { dashboard, phone } = heroVisual
   const chartPoints = seriesPoints(dashboard.chart.series)
   const targetPoints = seriesPoints(dashboard.chart.goal, CHART.max)
@@ -40,14 +40,24 @@ export function HeroVisual() {
   const sparkArea = `${sparkPath} L${SPARK.w},${SPARK.h - SPARK.bottom} L0,${SPARK.h - SPARK.bottom} Z`
   const topPeople = demoPeople.slice(0, 3)
   const topDelta = dashboard.kpis[0]?.delta ?? '+20%'
+  const winKpi = dashboard.kpis[1] ?? dashboard.kpis[0]
 
   return (
     <figure className="hero-visual">
       <div className="hero-visual__stage">
         <div className="hero-visual__halo" aria-hidden="true" />
+        <div className="hero-visual__grid" aria-hidden="true" />
 
         <div className="hero-visual__dash" aria-hidden="true">
           <div className="hv-dash">
+            <div className="hv-dash__chrome">
+              <span className="hv-dash__dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="hv-dash__url">ماستري · لوحة تحكم الشركة</span>
+            </div>
             <header className="hv-dash__head">
               <span className="hv-dash__brand">
                 <svg className="hv-dash__mark" viewBox="594.56 246.95 140.9 58.71" aria-hidden="true">
@@ -192,7 +202,8 @@ export function HeroVisual() {
             alt={heroVisual.alt}
             width="1241"
             height="634"
-            fetchPriority="high"
+            fetchPriority={priority ? 'high' : 'auto'}
+            loading={priority ? undefined : 'lazy'}
             decoding="async"
           />
         </div>
@@ -288,6 +299,59 @@ export function HeroVisual() {
               </nav>
             </div>
           </div>
+        </div>
+
+        <div className="hv-float hv-float--learners" aria-hidden="true">
+          <span className="hv-float__avatars">
+            {topPeople.map((person) => (
+              <Avatar key={person.id} initial={person.initial} tone={person.tone} size={24} />
+            ))}
+            <span className="hv-float__more">{dashboard.top.extra}</span>
+          </span>
+          <span className="hv-float__copy">
+            <b dir="ltr">+10,000</b>
+            <span>مؤهل مع ماستري</span>
+          </span>
+        </div>
+
+        <div className="hv-float hv-float--win" aria-hidden="true">
+          <span className="hv-float__label">معدل إغلاق الصفقات</span>
+          <span className="hv-float__figure">
+            <b dir="ltr">
+              {winKpi.value}
+              {winKpi.unit}
+            </b>
+            <span className="hv-float__delta">
+              <TrendingUp aria-hidden="true" />
+              <span dir="ltr">{winKpi.delta}</span>
+            </span>
+          </span>
+          <svg className="hv-float__spark" viewBox={`0 0 ${SPARK.w} ${SPARK.h}`} role="presentation" focusable="false">
+            <path d={sparkPath} />
+          </svg>
+          <span className="hv-float__note">هذا الشهر</span>
+        </div>
+
+        <div className="hv-float hv-float--skills" aria-hidden="true">
+          <span className="hv-float__label">تقدّم مهارات الفريق</span>
+          <ul>
+            {dashboard.gaps.items.map((item) => (
+              <li key={item.label}>
+                <span>{item.label}</span>
+                <span className="hv-float__bar">
+                  <i style={{ '--v': `${item.value}%` } as CSSProperties} />
+                </span>
+                <b dir="ltr">{item.value}%</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="hv-float hv-float--cert" aria-hidden="true">
+          <span className="hv-float__cert-icon">
+            <Award aria-hidden="true" />
+          </span>
+          <span>شهادات معتمدة من CPD</span>
         </div>
       </div>
 

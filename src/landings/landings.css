@@ -1,0 +1,317 @@
+/* ---------------------------------------------------------------
+   Landing pages — /minimal and /direct.
+   Built from the same tokens, type styles and flat rules as the main
+   site; no new colours, no shadow recipes beyond the existing product art.
+   --------------------------------------------------------------- */
+
+/* Nav cross-link between the two cuts. */
+.lp-nav__cross {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lp-nav__cross:hover {
+  border-color: var(--line-strong);
+}
+.lp-nav__cross svg {
+  width: 14px;
+  height: 14px;
+}
+@media (min-width: 1024px) {
+  .lp-nav__cross {
+    display: inline-flex;
+  }
+}
+
+/* ---------- Value hero ---------- */
+.lp-hero {
+  position: relative;
+  padding-block: clamp(24px, 4svh, 48px) clamp(36px, 5svh, 64px);
+}
+.lp-hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lp-hero .hero__copy {
+  max-width: 980px;
+}
+.lp-hero .hero__title-main {
+  max-width: 18em;
+}
+.lp-accent {
+  color: var(--coral);
+}
+.lp-hero .hero__copy > :nth-child(5) {
+  animation-delay: 0.26s;
+}
+.lp-hero .hero-visual {
+  margin-block-start: clamp(18px, 3vw, 36px);
+}
+
+.lp-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(760px, 100%);
+  margin: clamp(18px, 2.4vw, 26px) 0 0;
+  padding: clamp(16px, 2vw, 22px) 0 0;
+  border-block-start: 1px solid var(--line-strong);
+  list-style: none;
+  text-align: center;
+}
+.lp-results li {
+  min-width: 0;
+}
+.lp-result__value {
+  display: block;
+  font-family: var(--font-arabic);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.lp-result__label {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---------- Direct hero ---------- */
+.lp-direct-hero {
+  background: var(--surface-alt);
+  padding-block: clamp(24px, 4svh, 48px) clamp(40px, 6svh, 72px);
+}
+.lp-direct-hero__inner {
+  display: grid;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+.lp-direct-hero__copy {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+.lp-h1 {
+  font-family: var(--font-arabic);
+  font-size: clamp(36px, 4.8vw, 60px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lp-lead {
+  max-width: 34em;
+  color: var(--text-muted);
+  font-size: clamp(16px, 1.5vw, 18px);
+  line-height: 1.85;
+}
+.lp-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.lp-facts svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--coral);
+}
+.lp-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+.lp-note svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.lp-direct-hero__switch {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+.lp-direct-hero__switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  border-block-end: 2px solid var(--coral);
+  padding-block-end: 1px;
+}
+.lp-direct-hero__switch svg {
+  width: 14px;
+  height: 14px;
+}
+.lp-direct-hero__form {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .lp-direct-hero__inner {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+}
+
+/* ---------- Direct form card (the booking card, compact) ---------- */
+.lp-form-card {
+  border-color: var(--line);
+}
+.lp-form-card .form-card__head h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.lp-form-card .form-grid {
+  gap: 14px;
+}
+.lp-form-card .span-2 {
+  grid-column: 1 / -1;
+}
+.lp-success__mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--coral);
+  color: var(--ink);
+}
+.lp-success__mark svg {
+  width: 22px;
+  height: 22px;
+}
+.lp-success__again {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+@media (max-width: 640px) {
+  .lp-form-card .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- How (orbit) ---------- */
+.lp-how .orbit-wrap {
+  margin-block-start: clamp(16px, 2.4vw, 28px);
+}
+
+/* ---------- Success band ---------- */
+.lp-success .story__grid {
+  align-items: start;
+}
+.lp-quote {
+  display: grid;
+  gap: 12px;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--coral);
+  border-radius: var(--radius-card);
+  background: var(--surface-alt);
+}
+.lp-quote > svg {
+  width: 24px;
+  height: 24px;
+  color: var(--coral);
+}
+.lp-quote blockquote {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.85;
+  color: var(--text);
+}
+.lp-quote figcaption {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ---------- Closing band ---------- */
+.lp-close {
+  padding-block: clamp(56px, 7vw, 88px);
+}
+.lp-close__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.lp-close h2 {
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.2;
+}
+.lp-close p {
+  margin-block-start: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+@media (max-width: 767px) {
+  .lp-results {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    text-align: start;
+  }
+  .lp-results li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 10px;
+    border-block-start: 1px solid var(--line);
+  }
+  .lp-results li:first-child {
+    border-block-start: 0;
+  }
+  .lp-result__value {
+    font-size: 26px;
+  }
+  .lp-result__label {
+    margin: 0;
+    max-width: 18em;
+    text-align: end;
+  }
+}
+
+/* The Framer-style proof figure on the form-first page. */
+.lp-figure {
+  background: var(--surface);
+}
+.lp-figure .hero-visual {
+  margin-inline: auto;
+}

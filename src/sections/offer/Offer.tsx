@@ -45,7 +45,7 @@ function buildCurve(points: Point[], vertical: boolean): string {
  * through them), drawn by scroll, coloured by a flowing gradient, and a light
  * particle travels along it. Each node carries the value it delivers.
  */
-export function Offer() {
+export function Offer({ sectionIndex = '03' }: { sectionIndex?: string } = {}) {
   const stageRef = useRef<HTMLDivElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const reduce = usePrefersReducedMotion()
@@ -142,7 +142,7 @@ export function Offer() {
     <section className="section offer" id="offer">
       <div className="offer__aurora" aria-hidden="true" />
       <div className="ma-container">
-        <SecHead index="03" title={offer.title} lead={offer.lead} icon={Layers} />
+        <SecHead index={sectionIndex} title={offer.title} lead={offer.lead} icon={Layers} />
 
         <div className="offer__stage" ref={stageRef}>
           {curve ? (

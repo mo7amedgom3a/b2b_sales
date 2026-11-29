@@ -1,0 +1,4 @@
+/minimal    /index.html   200
+/direct     /index.html   200
+/minimal/*  /index.html   200
+/direct/*   /index.html   200

@@ -155,10 +155,12 @@ function localApi(mode: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   // https://vite.dev/config/
-  // VITE_API_TARGET=http://127.0.0.1:8010 points the proxy at a local backend.
+  // VITE_API_TARGET=http://127.0.0.1:8010 points the proxy at a local backend
+  // (shell env or `.env.local`, so a fresh `npm run dev` picks it up).
+  const env = loadEnv(mode, process.cwd(), '')
   const apiProxy = {
     '/api': {
-      target: process.env.VITE_API_TARGET ?? 'https://api.v3.emasteryacademy.com',
+      target: env.VITE_API_TARGET || process.env.VITE_API_TARGET || 'https://api.v3.emasteryacademy.com',
       changeOrigin: true,
       secure: true,
     },
