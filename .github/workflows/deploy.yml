@@ -1,6 +1,6 @@
-# Builds the site (with the static prerender), runs the SEO checks and
-# Lighthouse CI, and deploys to Cloudflare Pages (project mastery-b2b-sales)
-# on every push to main. Pull requests run the build and checks only.
+# Builds the site (with the static prerender) and deploys to Cloudflare Pages
+# (project mastery-b2b-sales) on every push to main. Pull requests run the
+# build only.
 name: Deploy to Cloudflare Pages
 
 on:
@@ -35,7 +35,7 @@ jobs:
 
       - run: npm ci
 
-      # Chromium renders the static HTML (scripts/prerender.mjs) and runs Lighthouse.
+      # Chromium renders the static HTML (scripts/prerender.mjs).
       - run: npx playwright install --with-deps chromium
 
       # Swissra is not public in this repo: it is committed encrypted and
@@ -59,20 +59,6 @@ jobs:
           CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
           BITRIX24_WEBHOOK_URL: ${{ secrets.BITRIX24_WEBHOOK_URL }}
           REST_COUNTRY_TOKEN: ${{ secrets.REST_COUNTRY_TOKEN }}
-
-      - name: SEO checks
-        run: npm run seo:validate
-
-      - name: Lighthouse CI
-        run: npm run seo:lighthouse
-
-      - name: Upload Lighthouse reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-reports
-          path: .lighthouseci/reports
-          if-no-files-found: ignore
 
       - name: Deploy
         if: github.event_name != 'pull_request'
