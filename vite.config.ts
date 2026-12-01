@@ -143,7 +143,7 @@ function localApi(mode: string): Plugin {
       if (config.command !== 'serve') return
       if (!(leadEnv.BACKEND_URL && leadEnv.CRM_INTAKE_KEY) && !leadEnv.BITRIX24_WEBHOOK_URL) {
         console.warn(
-          '[local-api] Neither BACKEND_URL + CRM_INTAKE_KEY nor BITRIX24_WEBHOOK_URL is set; /api/leads will return 503. Add them to .env.local.',
+          '[local-api] CRM intake is not configured (BACKEND_URL + CRM_INTAKE_KEY, or BITRIX24_WEBHOOK_URL); /api/leads will return 503. Set it in .env.local or the build environment.',
         )
       }
       if (!token) {

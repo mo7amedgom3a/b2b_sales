@@ -83,7 +83,12 @@ async function snapshot(browser, origin, entry) {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
-  await page.goto(origin + entry.route, { waitUntil: 'networkidle', timeout: 60_000 })
+  // The snapshot only needs the static shell; the app hydrates the live
+  // catalog later. Aborting catalog/form API calls keeps a slow or unreachable
+  // backend from blocking the render (and avoids loading production data in CI).
+  await page.route('**/api/**', (route) => route.abort())
+
+  await page.goto(origin + entry.route, { waitUntil: 'domcontentloaded', timeout: 60_000 })
   await page.waitForSelector(entry.ready, { timeout: 30_000 })
 
   // Walk down the page so in-view hooks, lazy images and lazy sections mount.
@@ -95,7 +100,6 @@ async function snapshot(browser, origin, entry) {
     }
     window.scrollTo(0, 0)
   })
-  await page.waitForLoadState('networkidle')
   await page.waitForFunction(() => !document.querySelector('#root .boot-skeleton'), null, { timeout: 30_000 })
   await page.waitForTimeout(800)
 

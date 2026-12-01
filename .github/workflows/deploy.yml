@@ -51,6 +51,14 @@ jobs:
           ls -l public/fonts/swissra-*
 
       - run: npm run build
+        env:
+          # Feed the local Vite API middleware used by the prerender. The
+          # deployed Pages Functions read the same names from the Pages project
+          # environment (Settings → Environment variables / wrangler secrets).
+          BACKEND_URL: ${{ vars.BACKEND_URL || 'https://api.v3.emasteryacademy.com' }}
+          CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
+          BITRIX24_WEBHOOK_URL: ${{ secrets.BITRIX24_WEBHOOK_URL }}
+          REST_COUNTRY_TOKEN: ${{ secrets.REST_COUNTRY_TOKEN }}
 
       - name: SEO checks
         run: npm run seo:validate

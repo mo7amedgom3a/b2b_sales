@@ -2,3 +2,9 @@
 name = "mastery-b2b-sales"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"
+
+# Public runtime config for Pages Functions. The API base is the origin only —
+# the /docs page is documentation, not an endpoint. Secrets (CRM_INTAKE_KEY,
+# REST_COUNTRY_TOKEN, BITRIX24_WEBHOOK_URL) belong in Pages secrets, not here.
+[vars]
+BACKEND_URL = "https://api.v3.emasteryacademy.com"

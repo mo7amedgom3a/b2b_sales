@@ -18,7 +18,12 @@ export type LeadResult =
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9-]{8,100}$/
 
 async function sendToBackend(env: LeadEnv, payload: BookingPayload, idempotencyKey: string | null) {
-  const base = (env.BACKEND_URL ?? '').replace(/\/+$/, '')
+  // Accept either the API origin or the copied docs URL (…/docs); the intake
+  // endpoint itself is always under /api/v1/crm/leads.
+  const base = (env.BACKEND_URL ?? '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/docs$/i, '')
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 10000)
   try {
