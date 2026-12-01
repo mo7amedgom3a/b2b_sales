@@ -28,8 +28,55 @@ export type BookingPayload = {
   /** English country name, used for `ADDRESS_COUNTRY`. */
   countryName: string
   website?: string
+  /** Which landing form sent it (CRM source label). */
+  source?: BookingSource
+  /** First-touch UTM / click ids / referrer (see `attribution.ts`). */
+  attribution?: Attribution
   /** Honeypot: must stay empty. */
   hp?: string
+}
+
+export type BookingSource = 'booking_form' | 'direct_form'
+
+/** First-touch campaign attribution, captured in the browser by `attribution.ts`. */
+export type Attribution = {
+  utm_source?: string
+  utm_medium?: string
+  utm_campaign?: string
+  utm_content?: string
+  utm_term?: string
+  gclid?: string
+  fbclid?: string
+  referrer?: string
+  landing_path?: string
+}
+
+const SOURCE_LABELS: Record<BookingSource, string> = {
+  booking_form: 'B2B Sales Academy — booking form',
+  direct_form: 'B2B Sales Academy — direct landing',
+}
+
+const ATTRIBUTION_LIMITS: Record<keyof Attribution, number> = {
+  utm_source: 200,
+  utm_medium: 200,
+  utm_campaign: 200,
+  utm_content: 200,
+  utm_term: 200,
+  gclid: 300,
+  fbclid: 300,
+  referrer: 1000,
+  landing_path: 500,
+}
+
+function parseAttribution(raw: unknown): Attribution | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const record = raw as Record<string, unknown>
+  const out: Attribution = {}
+  for (const [key, max] of Object.entries(ATTRIBUTION_LIMITS) as [keyof Attribution, number][]) {
+    const value = record[key]
+    if (typeof value === 'string' && value.trim()) out[key] = value.trim().slice(0, max)
+  }
+  return Object.keys(out).length > 0 ? out : undefined
 }
 
 /**
@@ -193,7 +240,13 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
 
   const payload = toBookingPayload(form, asString(record.countryName))
   if (payload.countryName.length < 2) throw new Error('INVALID_BOOKING')
-  return { ...payload, hp: asString(record.hp).slice(0, 200) }
+  const source: BookingSource = record.source === 'direct_form' ? 'direct_form' : 'booking_form'
+  return {
+    ...payload,
+    source,
+    attribution: parseAttribution(record.attribution),
+    hp: asString(record.hp).slice(0, 200),
+  }
 }
 
 /**
@@ -209,7 +262,10 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
  * - ADDRESS_COUNTRY[_CODE] ← every country
  * - COMMENTS               ← sales-team size (no dedicated lead field exists)
  */
-export function buildLeadFields(payload: BookingPayload): Record<string, unknown> {
+export function buildLeadFields(
+  payload: BookingPayload,
+  options: { fallback?: boolean } = {},
+): Record<string, unknown> {
   const { first, last } = splitFullName(payload.fullName)
   const range = employeesRange(payload.employees)
 
@@ -220,7 +276,8 @@ export function buildLeadFields(payload: BookingPayload): Record<string, unknown
     PHONE: [{ VALUE: payload.phone, VALUE_TYPE: 'WORK' }],
     EMAIL: [{ VALUE: payload.email, VALUE_TYPE: 'WORK' }],
     SOURCE_ID: 'WEB',
-    SOURCE_DESCRIPTION: 'B2B Sales Academy — booking form',
+    // The backend adopts fallback leads by this "B2B Sales Academy" prefix + "(fallback)".
+    SOURCE_DESCRIPTION: `${SOURCE_LABELS[payload.source ?? 'booking_form']}${options.fallback ? ' (fallback)' : ''}`,
     ADDRESS_COUNTRY: payload.countryName,
     ADDRESS_COUNTRY_CODE: payload.country,
     UF_CRM_1763654826992: range?.label ?? '',
@@ -232,6 +289,12 @@ export function buildLeadFields(payload: BookingPayload): Record<string, unknown
   const crmCountry = CRM_COUNTRY_ENUM[payload.country]
   if (crmCountry) fields.UF_CRM_1762887230142 = crmCountry
   if (payload.website) fields.WEB = [{ VALUE: payload.website, VALUE_TYPE: 'OTHER' }]
+  const utm = payload.attribution
+  if (utm?.utm_source) fields.UTM_SOURCE = utm.utm_source
+  if (utm?.utm_medium) fields.UTM_MEDIUM = utm.utm_medium
+  if (utm?.utm_campaign) fields.UTM_CAMPAIGN = utm.utm_campaign
+  if (utm?.utm_content) fields.UTM_CONTENT = utm.utm_content
+  if (utm?.utm_term) fields.UTM_TERM = utm.utm_term
 
   return fields
 }

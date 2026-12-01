@@ -6,25 +6,16 @@ import { Reveal } from '../motion/Reveal'
 import { Button } from '../ui/Button'
 import { SecHead } from '../ui/SecHead'
 import { Todo } from '../ui/Todo'
+import { isPrerender } from '../lib/prerender'
 
-export function Faq() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.items.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
-    })),
-  }
-
+export function Faq({ sectionIndex = '12' }: { sectionIndex?: string } = {}) {
+  // The FAQPage JSON-LD is built from the same `faq` content at build time (scripts/seo-plugin.ts).
   return (
     <section className="section faq" id="faq">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <div className="ma-container">
         <div className="faq__grid">
           <Reveal className="faq__aside">
-            <SecHead index="12" title={faq.title} icon={CircleHelp} />
+            <SecHead index={sectionIndex} title={faq.title} icon={CircleHelp} />
             <p className="faq__aside-note">
               <MessageCircleQuestion aria-hidden="true" />
               لم تجد سؤالك؟ تحدث مع مستشار مبيعات وسنوضح لك كيف يُبنى المسار على فريقك وقطاعك.
@@ -51,7 +42,8 @@ export function Faq() {
                       {item.q}
                     </span>
                   </AccordionTrigger>
-                  <AccordionContent>
+                  {/* Closed answers stay in the static HTML (as `hidden`) for crawlers. */}
+                  <AccordionContent forceMount={isPrerender || undefined}>
                     {item.a}
                     {'todo' in item && item.todo ? <Todo>{item.todo}</Todo> : null}
                   </AccordionContent>

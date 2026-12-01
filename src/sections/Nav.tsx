@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpLeft, Bot, CircleHelp, Library, Package, Route, Trophy } from 'lucide-react'
+import { ArrowUpLeft, Bot, CircleHelp, Package, Route, Trophy } from 'lucide-react'
 import { navLinks, site } from '../content/ar'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { useTheme } from '../hooks/useTheme'
@@ -10,7 +10,6 @@ const SECTION_IDS = ['paths', 'ai', 'stories', 'pricing', 'faq'] as const
 
 const linkIcons = {
   '#paths': Route,
-  '#library': Library,
   '#ai': Bot,
   '#stories': Trophy,
   '#pricing': Package,

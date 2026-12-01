@@ -1,20 +1,24 @@
 import { Check, Clock, Gauge, HeartHandshake, Hammer, RotateCcw, SlidersHorizontal, Users, Wallet, X } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Mark, MarkerText } from '@/components/kokonutui/marker-text'
 import { how } from '../../../content/ar'
 import { useInViewAutoplay } from '../../../motion/useInViewAutoplay'
+import { TabRail } from '../../../ui/TabRail'
 import { scenes } from './registry'
 
 const icons = [Clock, SlidersHorizontal, Hammer, Users, RotateCcw, Gauge, HeartHandshake, Wallet] as const
 /** A real click inside a scene holds the step this long before it moves on. */
 const HOLD_MS = 9000
 
+const tabs = how.compare.map(([dim], index) => ({ key: dim, label: dim, Icon: icons[index] ?? Clock }))
+
 /**
  * «مع ماستري مقابل التقليدي» as a process: one dimension at a time, the old
  * way struck through, the Mastery way underlined, then a live scene that
  * proves it. Plays only on screen, loops, and replays the current step when
- * scrolled back to.
+ * scrolled back to. Tile tabs sit above the card (4 × 2 on desktop, a
+ * scrolling row on phones); the active tile shows the time left on the step.
  */
 export function CompareProcess() {
   const { ref, paused } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.35 })
@@ -55,62 +59,37 @@ export function CompareProcess() {
   }, [])
   useEffect(() => () => window.clearTimeout(holdTimer.current), [])
 
-  // Phones: keep the active chip in view inside the scrolling rail.
-  const railRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const rail = railRef.current
-    const item = rail?.children[step] as HTMLElement | undefined
-    if (!rail || !item || rail.scrollWidth <= rail.clientWidth) return
-    rail.scrollTo({ left: item.offsetLeft - (rail.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' })
-  }, [step])
-
   const [label, traditional, mastery] = how.compare[step]
+  const StepIcon = icons[step] ?? Clock
+  const pad = (n: number) => String(n).padStart(2, '0')
   const { Scene } = scenes[step]
   const runKey = `${step}-${run}`
 
   return (
     <div className="cmp" ref={ref}>
-      <div className="cmp-rail" role="tablist" aria-label="أبعاد المقارنة" ref={railRef}>
-        {how.compare.map(([dim], index) => {
-          const Icon = icons[index] ?? Clock
-          const active = index === step
-          return (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls="cmp-stage"
-              className={active ? 'cmp-rail__item is-active' : 'cmp-rail__item'}
-              key={dim}
-              onClick={() => goTo(index)}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="cmp-rail-glider"
-                  className="cmp-rail__glider"
-                  transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                  aria-hidden="true"
-                >
-                  {!reduce ? (
-                    <span
-                      className="cmp-rail__timer"
-                      key={runKey}
-                      style={{ animationDuration: `${sceneMs}ms`, animationPlayState: paused || held ? 'paused' : 'running' }}
-                    />
-                  ) : null}
-                </motion.span>
-              ) : null}
-              <span className="cmp-rail__icon">
-                <Icon aria-hidden="true" />
-              </span>
-              <span className="cmp-rail__label">{dim}</span>
-            </button>
-          )
-        })}
-      </div>
+      <TabRail
+        className="cmp-tabs"
+        id="cmp"
+        label="أبعاد المقارنة"
+        controls="cmp-stage"
+        items={tabs}
+        active={step}
+        onSelect={goTo}
+        timer={{ ms: sceneMs, runKey, paused: paused || held }}
+      />
 
       <div className="focus-glow cmp-stage-wrap">
-        <div className="cmp-stage" id="cmp-stage" role="tabpanel" aria-label={label}>
+        <div className="cmp-stage" id="cmp-stage" role="tabpanel" aria-labelledby={`cmp-tab-${step}`}>
+          <div className="tcard-head">
+            <h3 className="tcard-head__title">
+              <StepIcon className="cmp-stage__icon" aria-hidden="true" />
+              {label}
+            </h3>
+            <span className="tcard-badge" dir="ltr">
+              {pad(step + 1)} / {pad(how.compare.length)}
+            </span>
+          </div>
+
           <MarkerText className="cmp-claim" key={`claim-${runKey}`} show={!paused} gap={180}>
             <p className="cmp-claim__old">
               <X aria-hidden="true" />
@@ -128,7 +107,7 @@ export function CompareProcess() {
             </p>
           </MarkerText>
 
-          <div className="cmp-stage__scene">
+          <div className="cmp-stage__scene tcard-dots">
             <Scene key={runKey} onHold={hold} />
           </div>
         </div>

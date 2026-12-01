@@ -288,7 +288,7 @@ const CLEAR_MS = 160
 /** How long the answer stays readable after it appears. */
 const READ_MS = 4200
 
-export function Reports() {
+export function Reports({ sectionIndex = '08' }: { sectionIndex?: string } = {}) {
   const reduce = useReducedMotion()
   const { ref, paused, hoverProps } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.25 })
   // Same snappy rhythm as the demo section.
@@ -308,7 +308,7 @@ export function Reports() {
   return (
     <section className="section section--band reports" id="reports">
       <div className="ma-container" ref={ref}>
-        <SecHead index="08" title={reports.title} lead={reports.lead} icon={BarChart3} />
+        <SecHead index={sectionIndex} title={reports.title} lead={reports.lead} icon={BarChart3} />
 
         <div className="rep-grid">
           <Reveal delay={0.04}>

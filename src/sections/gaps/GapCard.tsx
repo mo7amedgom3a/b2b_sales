@@ -1,38 +1,20 @@
-import { Headset, Hourglass, MessagesSquare, Percent, PhoneMissed, Repeat2, Shuffle } from 'lucide-react'
-
-const icons = {
-  percent: Percent,
-  phone: PhoneMissed,
-  shuffle: Shuffle,
-  hourglass: Hourglass,
-  headset: Headset,
-  message: MessagesSquare,
-  repeat: Repeat2,
-} as const
-
-export type GapIcon = keyof typeof icons
-
-export function GapCard({
-  icon,
-  title,
-  body,
-  tone,
-}: {
-  icon: GapIcon
-  title: string
-  body: string
-  tone: 'sales' | 'service'
-}) {
-  const Icon = icons[icon]
+/**
+ * One station on the gaps pipeline: a numbered node (with the "leak" drop that
+ * falls when the traveler passes) and the card describing the gap.
+ * The old per-card icons (`card.icon` in content) are kept in the data but no
+ * longer rendered — the station number carries the sequence instead.
+ */
+export function GapCard({ step, title, body }: { step: number; title: string; body: string }) {
   return (
-    <article className={`gap-card gap-card--${tone}`} data-gap-card>
-      <span className="gap-card__icon" aria-hidden="true">
-        <Icon />
+    <>
+      <span className="gaps-station__node" aria-hidden="true">
+        {String(step).padStart(2, '0')}
+        <span className="gaps-station__drop" />
       </span>
-      <div className="gap-card__body">
-        <h4 className="gap-card__title">{title}</h4>
-        <p className="gap-card__text">{body}</p>
-      </div>
-    </article>
+      <article className="gaps-station__card">
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </article>
+    </>
   )
 }

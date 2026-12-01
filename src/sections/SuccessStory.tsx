@@ -17,7 +17,7 @@ import { Tag } from '../ui/Tag'
 import { Todo } from '../ui/Todo'
 import { InlineVideo } from '../ui/InlineVideo'
 
-export function SuccessStory() {
+export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } = {}) {
   const [playing, setPlaying] = useState(false)
   const frameRef = useRef<HTMLDivElement>(null)
 
@@ -30,7 +30,7 @@ export function SuccessStory() {
   return (
     <section className="section story" id="stories">
       <div className="ma-container">
-        <SecHead index="09" title={story.title} lead={story.challenge} icon={Trophy} />
+        <SecHead index={sectionIndex} title={story.title} lead={story.challenge} icon={Trophy} />
 
         <div className="story__grid">
           <Reveal>
@@ -104,8 +104,11 @@ export function SuccessStory() {
               <p className="story-quote" style={{ marginBlockStart: 14 }}>
                 {story.quote}
               </p>
-             
-              
+              <ul className="story-quotes">
+                {story.quotes.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             </div>
           </Reveal>
         </div>

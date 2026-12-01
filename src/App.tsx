@@ -4,6 +4,7 @@ import { Hero } from './sections/hero/Hero'
 import { Footer } from './sections/Footer'
 import { Sprite } from './ui/Sprite'
 import { WhatsAppFab } from './ui/WhatsAppFab'
+import { isPrerender } from './lib/prerender'
 
 const Below = lazy(() => import('./Below'))
 const MinimalLanding = lazy(() => import('./landings/MinimalLanding'))
@@ -22,9 +23,11 @@ function BelowFallback() {
 
 /** The current main landing page. */
 function HomePage() {
-  const [showBelow, setShowBelow] = useState(false)
+  // The prerender snapshot renders every section at once.
+  const [showBelow, setShowBelow] = useState(isPrerender)
 
   useEffect(() => {
+    if (isPrerender) return
     // Let the hero's JS and headline font win the first bandwidth window.
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(() => setShowBelow(true), { timeout: 1500 })

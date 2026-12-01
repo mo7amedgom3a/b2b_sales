@@ -97,11 +97,11 @@ function PlanCard({ plan }: { plan: Plan }) {
   )
 }
 
-export function Pricing() {
+export function Pricing({ sectionIndex = '11' }: { sectionIndex?: string } = {}) {
   return (
     <section className="section section--band pricing" id="pricing">
       <div className="ma-container">
-        <SecHead index="11" title={pricing.title} lead={pricing.lead} icon={Package} />
+        <SecHead index={sectionIndex} title={pricing.title} lead={pricing.lead} icon={Package} />
 
         <Stagger className="plans">
           {pricing.plans.map((plan) => (
@@ -131,60 +131,48 @@ export function Pricing() {
               <Plus aria-hidden="true" />
             </summary>
 
-            <table className="matrix__table">
-              <thead>
-                <tr>
-                  <th scope="col">الميزة</th>
-                  {pricing.plans.map((plan) => (
-                    <th scope="col" key={plan.id}>
-                      {plan.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {pricing.matrix.map((row) => (
-                  <tr key={row.label}>
-                    <td>{row.label}</td>
-                    {row.values.map((value, index) => (
-                      <td
-                        className={value === '—' ? 'is-muted' : 'is-included'}
-                        key={`${row.label}-${pricing.plans[index]?.id ?? index}`}
+            {/* One list for every width: a sticky row of plan names, then a card row per feature. */}
+            <div className="fmatrix" role="table" aria-label="مقارنة مزايا الباقات">
+              <div className="fmatrix__head" role="row">
+                <span className="fmatrix__label" role="columnheader">
+                  الميزة
+                </span>
+                {pricing.plans.map((plan) => (
+                  <span className={cn('fmatrix__plan', plan.featured && 'is-featured')} role="columnheader" key={plan.id}>
+                    {plan.featured ? <Crown aria-hidden="true" /> : null}
+                    {plan.name}
+                  </span>
+                ))}
+              </div>
+
+              {pricing.matrix.map((row) => (
+                <div className="fmatrix__row" role="row" key={row.label}>
+                  <span className="fmatrix__label" role="rowheader">
+                    {row.label}
+                  </span>
+                  {row.values.map((value, index) => {
+                    const plan = pricing.plans[index]
+                    return (
+                      <span
+                        role="cell"
+                        className={cn(
+                          'fmatrix__cell',
+                          value === '—' ? 'is-muted' : value === '✓' ? 'is-included' : 'is-value',
+                          plan?.featured && 'is-featured',
+                        )}
+                        key={`${row.label}-${plan?.id ?? index}`}
                       >
                         {value === '✓' ? (
-                          <Check size={14} aria-label="مشمولة" />
+                          <Check aria-label="مشمولة" />
                         ) : value === '—' ? (
-                          <Minus size={14} aria-label="غير مشمولة" />
+                          <Minus aria-label="غير مشمولة" />
                         ) : (
-                          value
+                          <span className="fmatrix__pill">{value}</span>
                         )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="matrix__mobile">
-              {pricing.plans.map((plan, index) => (
-                <details className="matrix__plan" key={plan.id}>
-                  <summary>{plan.name}</summary>
-                  <ul>
-                    {pricing.matrix.map((row) => {
-                      const value = row.values[index]
-                      if (!value || value === '—') return null
-                      return (
-                        <li key={row.label}>
-                          <Check aria-hidden="true" />
-                          <span>
-                            {row.label}
-                            {value === '✓' ? '' : `: ${value}`}
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </details>
+                      </span>
+                    )
+                  })}
+                </div>
               ))}
             </div>
           </details>

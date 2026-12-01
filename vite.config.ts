@@ -4,9 +4,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
-import { createBitrixLead } from './functions/_lib/bitrix.ts'
+import { submitLead } from './functions/_lib/leads.ts'
 import { fetchCountries } from './functions/_lib/countries.ts'
 import type { CountryRecord } from './functions/_lib/countries.ts'
+import { seo } from './scripts/seo-plugin.ts'
 
 type Next = (error?: unknown) => void
 
@@ -59,7 +60,11 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
  */
 function localApi(mode: string): Plugin {
   const env = loadEnv(mode, process.cwd(), '')
-  const webhook = env.BITRIX24_WEBHOOK_URL
+  const leadEnv = {
+    BACKEND_URL: env.BACKEND_URL,
+    CRM_INTAKE_KEY: env.CRM_INTAKE_KEY,
+    BITRIX24_WEBHOOK_URL: env.BITRIX24_WEBHOOK_URL,
+  }
   const token = env.REST_COUNTRY_TOKEN
   let countriesRequest: Promise<CountryRecord[]> | null = null
 
@@ -73,11 +78,6 @@ function localApi(mode: string): Plugin {
         sendJson(res, 403, { error: 'forbidden' })
         return
       }
-      if (!webhook) {
-        sendJson(res, 503, { error: 'not_configured' })
-        return
-      }
-
       let body: unknown
       try {
         body = await readJson(req)
@@ -87,16 +87,14 @@ function localApi(mode: string): Plugin {
         return
       }
 
-      try {
-        const lead = await createBitrixLead(webhook, body)
-        sendJson(res, 200, { ok: true, ...(lead.id ? { id: lead.id } : {}) })
-      } catch (error) {
-        if (error instanceof Error && error.message === 'INVALID_BOOKING') {
-          sendJson(res, 400, { error: 'bad_request' })
-          return
-        }
-        console.error('[local-api] Bitrix24 lead creation failed:', error)
-        sendJson(res, 502, { error: 'crm_unavailable' })
+      const header = req.headers['idempotency-key']
+      const result = await submitLead(leadEnv, body, typeof header === 'string' ? header : null)
+      if (result.ok) {
+        if (result.via !== 'skipped') console.info(`[local-api] lead accepted via ${result.via}`)
+        sendJson(res, 200, { ok: true })
+      } else {
+        const status = result.error === 'bad_request' ? 400 : result.error === 'not_configured' ? 503 : 502
+        sendJson(res, status, { error: result.error })
       }
       return
     }
@@ -143,8 +141,10 @@ function localApi(mode: string): Plugin {
     },
     configResolved(config) {
       if (config.command !== 'serve') return
-      if (!webhook) {
-        console.warn('[local-api] BITRIX24_WEBHOOK_URL is missing; /api/leads will return 503. Add it to .env.local.')
+      if (!(leadEnv.BACKEND_URL && leadEnv.CRM_INTAKE_KEY) && !leadEnv.BITRIX24_WEBHOOK_URL) {
+        console.warn(
+          '[local-api] Neither BACKEND_URL + CRM_INTAKE_KEY nor BITRIX24_WEBHOOK_URL is set; /api/leads will return 503. Add them to .env.local.',
+        )
       }
       if (!token) {
         console.warn('[local-api] REST_COUNTRY_TOKEN is missing; /api/countries will return 503 (the bundled list is used).')
@@ -171,7 +171,8 @@ export default defineConfig(({ mode }) => {
   const allowedHosts = ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.app']
 
   return {
-    plugins: [react(), tailwindcss(), localApi(mode)],
+    // SITE_URL is the canonical origin used in meta tags, JSON-LD, robots and sitemap.
+    plugins: [react(), tailwindcss(), localApi(mode), seo(env.SITE_URL || process.env.SITE_URL)],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { proxy: apiProxy, allowedHosts },
     preview: { proxy: apiProxy, allowedHosts },

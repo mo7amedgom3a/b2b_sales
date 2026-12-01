@@ -1,4 +1,5 @@
-import { buildLeadFields, parseBookingPayload } from '../../src/lib/booking.ts'
+import { buildLeadFields } from '../../src/lib/booking.ts'
+import type { BookingPayload } from '../../src/lib/booking.ts'
 
 type BitrixResponse = {
   result?: number | string
@@ -7,22 +8,23 @@ type BitrixResponse = {
 }
 
 export type CreatedLead = {
-  /** Bitrix lead id, or 0 when the honeypot skipped the CRM call. */
+  /** Bitrix lead id. */
   id: number
-  skipped?: boolean
 }
 
 /**
- * Creates a Bitrix24 lead through an incoming webhook.
+ * Creates a Bitrix24 lead directly through an incoming webhook.
  *
- * The webhook is an environment secret; this module only runs on the server
- * (Pages Function / Vite dev middleware).
+ * This is the fallback path: normally the backend owns intake (see `leads.ts`).
+ * A fallback lead is tagged "(fallback)" so the backend adopts it into the CRM
+ * journey when its outbound webhook reports the new lead.
  */
-export async function createBitrixLead(webhook: string, raw: unknown): Promise<CreatedLead> {
-  const payload = parseBookingPayload(raw)
-  if (payload.hp) return { id: 0, skipped: true }
-
-  const fields = buildLeadFields(payload)
+export async function createBitrixLead(
+  webhook: string,
+  payload: BookingPayload,
+  options: { fallback?: boolean } = {},
+): Promise<CreatedLead> {
+  const fields = buildLeadFields(payload, options)
   const url = `${webhook.replace(/\/+$/, '')}/crm.lead.add.json`
 
   const controller = new AbortController()

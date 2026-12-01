@@ -29,55 +29,46 @@ export const hero = {
 export const heroVisual = {
   alt: 'فريق مبيعات ماستري الميداني',
   caption: 'لوحة توضيحية من منصة ماستري',
+  /** Live company dashboard (laptop + phone share one clock). Illustrative numbers only. */
   dashboard: {
-    title: 'لوحة مبيعات الفريق',
-    live: 'مباشر',
-    period: 'هذا الشهر',
+    url: 'ماستري · لوحة تحكم الشركة',
+    screens: ['نظرة عامة', 'المتدربون', 'المسارات التدريبية'],
     kpis: [
-      { key: 'sales', label: 'إجمالي المبيعات', value: '1.24', unit: 'مليون ر.س', delta: '+20%', tone: 'coral' },
-      { key: 'win', label: 'معدل الإغلاق', value: '34', unit: '%', delta: '+6.2', tone: 'green' },
-      { key: 'completion', label: 'نسب الإكمال', value: '78', unit: '%', delta: '+12', tone: 'sky' },
+      { key: 'active', label: 'المتعلّمون النشطون', base: 157, delta: '12%' },
+      { key: 'assigned', label: 'الدورات المسندة', base: 272, delta: '8%' },
+      { key: 'certs', label: 'الشهادات', base: 140, delta: '21%' },
+      { key: 'completion', label: 'نسبة الإكمال', base: 87, delta: '5%', unit: '%' },
     ],
-    chart: {
-      title: 'المبيعات مقابل المستهدف',
-      sub: 'آخر 12 أسبوعاً',
-      actual: 'المبيعات',
-      target: 'المستهدف',
-      labels: ['أسبوع 1', 'أسبوع 4', 'أسبوع 7', 'أسبوع 10'],
-      /** Relative weekly sales (0-130) — illustrative only. */
-      series: [32, 45, 38, 58, 52, 70, 66, 88, 82, 102, 96, 118],
-      goal: [40, 44, 50, 56, 62, 66, 72, 76, 84, 88, 94, 100],
+    gauge: { label: 'ساعات التعلّم', base: 4918 },
+    chart: { label: 'نشاط التعلّم الشهري', badge: '34%', ticks: ['01', '04', '07', '10', '12'] },
+    departments: {
+      label: 'التقدّم حسب الإدارة',
+      items: ['المبيعات', 'خدمة العملاء', 'تطوير الأعمال', 'الحسابات الكبرى', 'الدعم الفني'],
     },
-    gaps: {
-      title: 'فجوات المهارات',
-      sub: 'بحاجة لمتابعة',
-      coach: 'تمرين مقترح: اعتراض السعر',
+    activity: { label: 'آخر النشاطات', done: 'مكتمل', late: 'متأخر' },
+    users: { label: 'المتدربون', active: 'نشط', pending: 'بانتظار التفعيل' },
+    paths: {
+      label: 'المسارات التدريبية',
+      statuses: { done: 'مكتمل', progress: 'قيد التقدّم', late: 'متأخر' },
+    },
+  },
+  badges: {
+    /** Faces come from `trainers.people` by name (same spelling). */
+    experts: {
+      value: 'نخبة من الخبراء',
+      names: ['د. ثابت حجازي', 'د. سهل مهدي', 'إبراهيم سلامة'],
+      label: 'ثابت حجازي · سهل مهدي · إبراهيم سلامة',
+    },
+    close: { label: 'معدل إغلاق الصفقات', value: '+32%', note: 'خلال أول 3 أشهر من التدريب' },
+    skills: {
+      label: 'تقدّم مهارات الفريق',
       items: [
-        { label: 'الإقناع', value: 72 },
-        { label: 'الاعتراضات', value: 58 },
-        { label: 'الإغلاق', value: 66 },
+        { label: 'التفاوض', value: 82 },
+        { label: 'التعامل مع الاعتراضات', value: 68 },
+        { label: 'إغلاق الصفقات', value: 74 },
       ],
     },
-    top: { label: 'أكثر البائعين نشاطاً', extra: '+2' },
-  },
-  phone: {
-    app: 'تطبيق ماستري',
-    title: 'أدائي اليوم',
-    time: '9:41',
-    salesLabel: 'مبيعات اليوم',
-    salesValue: '12,400',
-    currency: 'ر.س',
-    delta: '+12%',
-    goalLabel: 'هدف الشهر',
-    goalValue: 78,
-    metrics: [
-      { label: 'مكالمات', value: '24' },
-      { label: 'اجتماعات', value: '6' },
-      { label: 'صفقات', value: '3' },
-    ],
-    task: { label: 'تمرين اليوم', title: 'اعتراض السعر', meta: '10 دقائق' },
-    /** Seven-day shape for the phone sparkline. */
-    spark: [18, 26, 22, 34, 30, 44, 56],
+    cert: 'شهادات معتمدة من CPD',
   },
 } as const
 
@@ -179,13 +170,18 @@ export const stats = [
 ] as const
 
 export const gaps = {
-  title: 'الفرصة تصل إلى فريقك… ثم تخرج بدون صفقة',
+  title: 'الفرصة تصل إلى فريقك…',
+  /** Second, coral line of the heading. */
+  titleMark: 'ثم تخرج بدون صفقة',
   body: 'كثير من الشركات تستثمر في جلب العملاء أكثر بكثير مما تستثمر في الفريق الذي يقابلهم. والفجوة لا تقف عند المبيعات، بل تمتد إلى كل محادثة خدمة عملاء.',
   groups: [
     {
       key: 'sales',
       label: 'فجوات المبيعات',
       short: 'المبيعات',
+      /** The pill that travels the pipeline and fades at every gap. */
+      traveler: 'فرصة جديدة',
+      outcome: 'خرجت الفرصة بدون صفقة',
       cards: [
         {
           icon: 'percent',
@@ -213,6 +209,8 @@ export const gaps = {
       key: 'service',
       label: 'فجوات خدمة العملاء',
       short: 'خدمة العملاء',
+      traveler: 'محادثة عميل',
+      outcome: 'خرج العميل بدون رضا',
       cards: [
         {
           icon: 'headset',
@@ -244,6 +242,8 @@ export const gaps = {
   },
   transitionLead: 'هذه ليست مشكلة أشخاص، بل غياب نظام تطوير مستمر.',
   transitionMark: 'وهذا بالضبط ما تبنيه ماستري لفريقك.',
+  closeLead: 'قبل أن تجلب عملاء أكثر…',
+  closeMark: 'جهّز من يقابلهم.',
 } as const
 
 export const offer = {
@@ -303,7 +303,10 @@ export const video = {
   title: 'ثلاث دقائق مع خبراء ماستري',
   line: 'ثلاث دقائق عن نقطة الحسم التي تتجاهلها معظم الشركات.',
   cta: 'شاهد الفيديو',
-  youtubeId: '1xNjiL8OELY',
+  /** Adaptive HLS ladder (1080p → 240p) on Cloudflare R2. */
+  hls: 'https://pub-cd38dfb84aa94a64addbefba6d34f340.r2.dev/videos/b2b-sales-academy/intro/v1/master.m3u8',
+  /** Small progressive file for browsers without MSE / HLS support. */
+  mp4: 'https://pub-cd38dfb84aa94a64addbefba6d34f340.r2.dev/videos/b2b-sales-academy/intro/v1/fallback-360p.mp4',
   poster: '/assets/video/academy-video-poster.jpg',
   /** Names match `trainers.people` so the avatars come from the same expert data. */
   speakers: ['د. ثابت حجازي', 'د. سهل مهدي'],
@@ -540,7 +543,16 @@ export const story = {
   /** «تجربة شركة عقارية تحولت لتكون رائدة في مجالها…» — the client story used on the previous homepage. */
   youtubeId: '3djOhQNEtnw',
   youtubeStart: 10,
-  quote: '«الاقتباس الكامل من فيديو الأصول العقارية»',
+  /** Lead quote from the client video (transcript, lightly cleaned; dialect kept). */
+  quote:
+    '«استفدنا من رفع كفاءة الموظف، وقلّلنا الهدر بشكل كبير… صار الموظف اللي يدخل عندك في المنظومة فعلاً مؤهل.»',
+  /** Supporting lines from the same video. */
+  quotes: [
+    '«كنت أعطّل موظف بتدريب موظف جديد. اليوم المشكلة هذه شبه انعدمت: يدخل على كورسات ماستري ويخلّصها قبل ما يباشر العمل.»',
+    '«الموظف الجديد إذا أعطيته عميل وهو مو متمكّن من الإجراء، قد تخسر العميل.»',
+    '«المبتدئ بيلقى ضالّته، والمتخصص بيلقى اللي في تخصصه… ميزة فعلاً صعب تلقاها في أي مكان ثاني.»',
+    '«اليوم أعتبر ماستري شريك نجاح لي: من التدريب، إلى التوظيف، إلى تأسيس شركتي.»',
+  ],
   quoteBy: 'يُضاف مع الفيديو قبل النشر',
   testimonialsTitle: 'آراء عملاء آخرين',
   testimonials: [

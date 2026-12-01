@@ -1,0 +1,14 @@
+{
+  "name": "ماستري أكاديمي | الأعمال",
+  "short_name": "ماستري",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#17161b",
+  "theme_color": "#ff6555",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

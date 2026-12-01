@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Globe } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, KeyboardEvent } from 'react'
 import { cn } from '../lib/cx'
@@ -17,6 +17,29 @@ type CountrySelectProps = {
 }
 
 const DIACRITICS = /[\u064B-\u0652\u0670\u0640]/g
+
+function flagUrl(code: string, width: 40 | 80 = 40) {
+  return `https://flagcdn.com/w${width}/${code.toLowerCase()}.png`
+}
+
+/** Small decorative flag; the country name/code next to it carries the meaning. */
+function CountryFlag({ code }: { code: string }) {
+  return (
+    <img
+      className="country-select__flag"
+      src={flagUrl(code)}
+      srcSet={`${flagUrl(code, 80)} 2x`}
+      width={20}
+      height={15}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={(event) => {
+        event.currentTarget.style.visibility = 'hidden'
+      }}
+    />
+  )
+}
 
 /** Arabic-aware search key: ignores hamza/marks and matches Arabic, English, code and dial. */
 function searchKey(value: string): string {
@@ -68,6 +91,9 @@ export function CountrySelect({
 
   const activeCountry = filtered[active]
   const displayValue = open ? query : (selected?.ar ?? '')
+  // While searching, preview the highlighted match's flag; otherwise show the
+  // committed country (or the globe when nothing is selected yet).
+  const flagCountry = open && query.trim() ? activeCountry : selected
 
   // Click outside closes without selecting.
   useEffect(() => {
@@ -185,6 +211,10 @@ export function CountrySelect({
         }}
       />
       <ChevronDown className="country-select__chevron" aria-hidden="true" />
+      <span className="country-select__flag-slot" aria-hidden="true">
+        <Globe className="country-select__globe" />
+        {flagCountry ? <CountryFlag code={flagCountry.code} /> : null}
+      </span>
 
       {open ? (
         <ul className="country-select__list" id={listId} role="listbox" aria-label="قائمة الدول" ref={listRef}>
@@ -207,6 +237,7 @@ export function CountrySelect({
                 }}
                 onMouseEnter={() => setActive(index)}
               >
+                <CountryFlag code={country.code} />
                 <span className="country-select__code" dir="ltr">
                   {country.code}
                 </span>

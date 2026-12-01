@@ -1,39 +1,30 @@
 import { useRef } from 'react'
+import { homeSections } from './config/sections'
 import { useScrollFx } from './motion/useScrollFx'
-import { Proof } from './sections/proof/Proof'
-import { Gaps } from './sections/gaps/Gaps'
-import { Demo } from './sections/demo/Demo'
-import { Offer } from './sections/offer/Offer'
-import { HowWeWork } from './sections/HowWeWork'
-import { Paths } from './sections/Paths'
-import { AI } from './sections/AI'
-import { Reports } from './sections/Reports'
-import { SuccessStory } from './sections/SuccessStory'
-import { Trainers } from './sections/Trainers'
-import { Pricing } from './sections/Pricing'
-import { Faq } from './sections/Faq'
-import { Booking } from './sections/Booking'
 
-/** Everything below the hero is one deferred chunk, so the first paint only pays for the hero. */
+/** Visible sections with their running SecHead number ('01', '02', …), fixed at load. */
+const visible = homeSections
+  .filter((section) => section.visible)
+  .map((section, _, list) => {
+    const position = list.filter((item) => item.numbered).indexOf(section)
+    return { ...section, sectionIndex: position >= 0 ? String(position + 1).padStart(2, '0') : undefined }
+  })
+
+/**
+ * Everything below the hero is one deferred chunk, so the first paint only pays for the hero.
+ * Each section is its own lazy chunk; there is deliberately no Suspense here, so the page
+ * commits all visible sections at once (App's boundary shows the skeleton meanwhile) and the
+ * scroll layer and #anchors always see the full page.
+ */
 export default function Below() {
   const rootRef = useRef<HTMLDivElement>(null)
   useScrollFx(rootRef)
 
   return (
     <div className="below" ref={rootRef}>
-      <Proof />
-      <Gaps />
-      <Demo />
-      <Offer />
-      <HowWeWork />
-      <Paths />
-      <AI />
-      <Reports />
-      <SuccessStory />
-      <Trainers />
-      <Pricing />
-      <Faq />
-      <Booking />
+      {visible.map(({ key, sectionIndex, Component }) => (
+        <Component key={key} sectionIndex={sectionIndex} />
+      ))}
     </div>
   )
 }

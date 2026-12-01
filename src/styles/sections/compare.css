@@ -1,80 +1,24 @@
 /* ---------- «مع ماستري مقابل التقليدي»: one dimension at a time, each with a live scene ---------- */
-.cmp {
-  display: grid;
-  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
-  gap: clamp(16px, 2.4vw, 28px);
-  align-items: start;
-}
+.cmp { display: grid; gap: clamp(16px, 2vw, 22px); }
 /* Icons inherit their text colour here (the dark theme otherwise paints every icon coral). */
 :root[data-theme="dark"] .cmp svg.lucide { color: currentColor; }
 
-/* Step rail: a vertical list on desktop, a scrolling pill row on phones. */
-.cmp-rail {
-  position: sticky;
-  top: calc(var(--header-h) + 24px);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--text) 4%, var(--surface));
-  scrollbar-width: none;
+/* Tile tabs (TabRail): 4 × 2 on desktop, one scrolling row on phones. */
+.cmp-tabs { --trail-cols: 4; }
+.cmp-tabs .trail__tab { min-height: 54px; font-size: 15px; }
+@media (max-width: 767px) {
+  .trail.cmp-tabs {
+    display: flex;
+    margin-inline: calc(-1 * var(--space-4));
+    padding: 2px var(--space-4) 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .cmp-tabs::-webkit-scrollbar { display: none; }
+  .cmp-tabs .trail__tab { flex: none; min-height: 48px; padding-inline: 16px; scroll-snap-align: center; white-space: nowrap; }
 }
-.cmp-rail::-webkit-scrollbar { display: none; }
-.cmp-rail__item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 16px;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: start;
-  cursor: pointer;
-  isolation: isolate;
-  transition: color .15s var(--ease-out);
-}
-.cmp-rail__item:hover { color: var(--text); }
-.cmp-rail__item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.cmp-rail__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text);
-  transition: background-color .3s var(--ease-out);
-}
-.cmp-rail__icon svg { width: 17px; height: 17px; }
-.cmp-rail__glider {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  border-radius: inherit;
-  background: linear-gradient(110deg, var(--coral), color-mix(in srgb, var(--coral) 55%, var(--yellow)) 60%, var(--yellow));
-}
-.cmp-rail__item.is-active { color: var(--ink); }
-.cmp-rail__item.is-active .cmp-rail__icon { background: rgba(255, 255, 255, .55); color: var(--ink); }
-.cmp-rail__timer {
-  position: absolute;
-  inset-inline: 14px;
-  inset-block-end: 5px;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(23, 22, 27, .4);
-  transform-origin: 100% 50%;
-  animation: ma-step-progress 7s linear both;
-}
+.cmp-stage__icon { width: 20px; height: 20px; color: var(--coral) !important; }
 
 /* Stage: claim on top, scene underneath. */
 .cmp-stage-wrap { min-width: 0; }
@@ -113,7 +57,7 @@
   vertical-align: .12em;
 }
 .cmp-claim__tag--new { background: color-mix(in srgb, var(--coral) 16%, transparent); color: var(--text); }
-.cmp-stage__scene { display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: 0; }
+.cmp-stage__scene { display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: 0; margin-inline: -8px; padding: 12px 8px; border-radius: 14px; }
 
 /* Shared scene bits */
 .cmp-scene { display: flex; flex-direction: column; gap: 14px; min-width: 0; animation: cmp-in .36s var(--ease-out) both; }
@@ -449,21 +393,8 @@
 .cmp-cost__tile span { color: var(--text-muted); font-size: 12px; }
 .cmp-cost__tile.is-after { border-color: color-mix(in srgb, var(--coral) 50%, var(--line)); background: color-mix(in srgb, var(--coral) 6%, transparent); }
 
-@media (max-width: 1023px) {
-  .cmp { grid-template-columns: minmax(0, 1fr); }
-  .cmp-rail {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-    border-radius: 999px;
-    scroll-snap-type: x proximity;
-  }
-  .cmp-rail__item { flex: none; padding-inline: 6px 14px; border-radius: 999px; scroll-snap-align: center; }
-}
 @media (max-width: 599px) {
   .cmp-stage { min-height: 640px; padding: 16px 14px; gap: 16px; }
-  .cmp-rail__item { min-height: 42px; font-size: 13px; }
-  .cmp-rail__icon { width: 30px; height: 30px; }
   .cmp-fit__cols { gap: 6px; }
   .cmp-fit__node { padding: 6px 7px; font-size: 11.5px; }
   .cmp-fit__team b { font-size: 12.5px; }

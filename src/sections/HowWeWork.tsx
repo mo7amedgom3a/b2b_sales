@@ -4,16 +4,19 @@ import { useCardStack } from '../motion/useCardStack'
 import { Reveal } from '../motion/Reveal'
 import { SecHead } from '../ui/SecHead'
 import { HowOrbit } from './how/HowOrbit'
+import { HowPillars } from './how/HowPillars'
 import { CompareProcess } from './how/compare/CompareProcess'
 
 const deliveryIcons = { clock: Clock, live: Radio, spark: Sparkles } as const
-export function HowWeWork() {
+export function HowWeWork({ sectionIndex = '04' }: { sectionIndex?: string } = {}) {
   const deliveryRef = useCardStack<HTMLDivElement>({ breakpoint: 767 })
 
   return (
     <section className="section how" id="how">
       <div className="ma-container">
-        <SecHead index="04" title={how.title} lead={how.lead} icon={Workflow} />
+        <SecHead index={sectionIndex} title={how.title} lead={how.lead} icon={Workflow} />
+
+        <HowPillars />
 
         <HowOrbit />
 

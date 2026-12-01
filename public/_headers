@@ -1,0 +1,47 @@
+# Cloudflare Pages response headers.
+
+# Preview and *.pages.dev copies must never compete with the real domain in search.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+# Ad landing routes: crawlable links, not indexed (canonical points to /).
+/minimal
+  X-Robots-Tag: noindex, follow
+/minimal.html
+  X-Robots-Tag: noindex, follow
+/direct
+  X-Robots-Tag: noindex, follow
+/direct.html
+  X-Robots-Tag: noindex, follow
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Hashed build output: cache for a year.
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Unhashed media under /assets: a week at the edge and in the browser.
+/assets/*.webp
+  Cache-Control: public, max-age=604800
+/assets/*.png
+  Cache-Control: public, max-age=604800
+/assets/*.svg
+  Cache-Control: public, max-age=604800
+/assets/*.jpg
+  Cache-Control: public, max-age=604800
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+/.well-known/ard.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *

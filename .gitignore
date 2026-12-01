@@ -30,3 +30,4 @@ public/fonts/swissra-*.woff2
 
 # Wrangler local state
 .wrangler/
+.lighthouseci/

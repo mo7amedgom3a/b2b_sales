@@ -131,7 +131,7 @@ function TrainerStack({ courses }: { courses: PathCourse[] }) {
   )
 }
 
-export function Paths() {
+export function Paths({ sectionIndex = '05' }: { sectionIndex?: string } = {}) {
   const reduce = useReducedMotion()
   const { ref, paused, hoverProps } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.25 })
   /** Expanded option groups: «الفجوات والجدارات» starts open, the rest show only their pick. */
@@ -198,7 +198,7 @@ export function Paths() {
   return (
     <section className="section section--band paths" id="paths">
       <div className="ma-container">
-        <SecHead index="05" title={paths.title} lead={paths.lead} icon={Route} />
+        <SecHead index={sectionIndex} title={paths.title} lead={paths.lead} icon={Route} />
 
         <div className="paths__grid">
           <div className="dim">
@@ -306,7 +306,7 @@ export function Paths() {
                     <span className="builder__courses-title">
                       <BookOpen aria-hidden="true" />
                       {paths.coursesTitle}
-                      {status === 'live' ? <span className="builder__live" aria-label="بيانات مباشرة" /> : null}
+                      {status === 'live' ? <span className="builder__live" role="img" aria-label="بيانات مباشرة" /> : null}
                     </span>
                     {track ? (
                       <span className="builder__track" title={track.categories.map((item) => item.name).join(' · ')}>

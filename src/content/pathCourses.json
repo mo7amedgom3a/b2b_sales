@@ -1,0 +1,452 @@
+{
+  "syncedAt": "2026-12-01T09:48:19.457Z",
+  "source": "https://api.v3.emasteryacademy.com",
+  "tracks": [
+    {
+      "key": "sales-growth",
+      "name": "المبيعات والنمو",
+      "categories": [
+        {
+          "category_id": 3,
+          "name": "المبيعات وخدمة العملاء",
+          "code": "legacy-category-3"
+        },
+        {
+          "category_id": 27,
+          "name": "التسويق المتكامل",
+          "code": "legacy-category-27"
+        },
+        {
+          "category_id": 4,
+          "name": "الفاعلية الشخصية",
+          "code": "legacy-category-4"
+        }
+      ],
+      "program_count": 39
+    },
+    {
+      "key": "leadership-people",
+      "name": "القيادة والإدارة",
+      "categories": [
+        {
+          "category_id": 20,
+          "name": "الادارة والأعمال",
+          "code": "legacy-category-20"
+        },
+        {
+          "category_id": 5,
+          "name": "الموارد البشرية والتدريب",
+          "code": "legacy-category-5"
+        },
+        {
+          "category_id": 35,
+          "name": "الحوكمة",
+          "code": "legacy-category-35"
+        }
+      ],
+      "program_count": 70
+    }
+  ],
+  "courses": {
+    "التنقيب": [
+      {
+        "program_id": "b2b-4522",
+        "title": "استراتيجيات البحث و التنقيب في البيع الحديث",
+        "slug": "Sales_Modern_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/vjyu3cik0ffcpykl8992hohloyv5rxh02mr69mme8ilj9r5x1k.png",
+        "lesson_count": 1,
+        "duration_seconds": 3449,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-4471",
+        "title": "مهارات التنقيب و اكتشاف عملاء الشركات B2B",
+        "slug": "B2B_Sales",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/7ox2alc1oqz62h4tf2m0qrws0ph2nhqq26vdhql7wfibvlcx3h.png",
+        "lesson_count": 1,
+        "duration_seconds": 1929,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-4356",
+        "title": "مهارات التنقيب المتقدم والإلكتروني",
+        "slug": "Advanced_Selling_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/0p5c4wzfzd6s8r9w290b7xsjm9ydakcxatnkyms67u1dl8wld4.png",
+        "lesson_count": 1,
+        "duration_seconds": 5787,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-11822",
+        "title": "المعالجه المحاسبيه للديون",
+        "slug": "Debt_Collection_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/idmw81k8malz9awgs6g9bkgu4rohnc1jhuy22tkhmxddirdv7z.png",
+        "lesson_count": 1,
+        "duration_seconds": 1479,
+        "trainers": [
+          {
+            "name": "أ. براءه الزعبي",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/sca186uo2e.png"
+          }
+        ]
+      }
+    ],
+    "المحادثات": [
+      {
+        "program_id": "b2b-11691",
+        "title": "Business English: THE GLOBAL ECONOMY & INTERCULTURAL ISSUES",
+        "slug": "Business_English_Advanced_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/3wow08yvhhktk08lrn2p8zan8nkec94ua5b8jedqx4gidscwi0.png",
+        "lesson_count": 1,
+        "duration_seconds": 2270,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11685",
+        "title": "BUSINESS WRITING & PRESENTATIONS & MEETINGS",
+        "slug": "Business_English_Intermediate_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/yewaww13sbput7r2w05swoxka3z1h9rerbr56wx19j2cx0xr7r.png",
+        "lesson_count": 1,
+        "duration_seconds": 4153,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11822",
+        "title": "المعالجه المحاسبيه للديون",
+        "slug": "Debt_Collection_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/idmw81k8malz9awgs6g9bkgu4rohnc1jhuy22tkhmxddirdv7z.png",
+        "lesson_count": 1,
+        "duration_seconds": 1479,
+        "trainers": [
+          {
+            "name": "أ. براءه الزعبي",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/sca186uo2e.png"
+          }
+        ]
+      }
+    ],
+    "الاعتراضات": [
+      {
+        "program_id": "b2b-4465",
+        "title": "سيكولوجية التعامل مع الاعتراضات",
+        "slug": "Sales_Psychology",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/wzifyfdbluxg8q2sojo0ug3s1mqgwrlw70dchnazewdlemvlvh.png",
+        "lesson_count": 1,
+        "duration_seconds": 2419,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-4377",
+        "title": "مهارة التعامل مع الاعتراضات عملاء التجزئة",
+        "slug": "Certified_Retail_Sales_Professional",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/2zu97a13637j631dqq7kdixytx4ydxrzznvt8xss5esinyyy49.png",
+        "lesson_count": 1,
+        "duration_seconds": 3415,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-11687",
+        "title": "Business English: COMPETITIVE STRATEGY",
+        "slug": "Business_English_Advanced_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/3wow08yvhhktk08lrn2p8zan8nkec94ua5b8jedqx4gidscwi0.png",
+        "lesson_count": 1,
+        "duration_seconds": 2620,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11685",
+        "title": "BUSINESS WRITING & PRESENTATIONS & MEETINGS",
+        "slug": "Business_English_Intermediate_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/yewaww13sbput7r2w05swoxka3z1h9rerbr56wx19j2cx0xr7r.png",
+        "lesson_count": 1,
+        "duration_seconds": 4153,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      }
+    ],
+    "التفاوض": [
+      {
+        "program_id": "b2b-4511",
+        "title": "اساليب مهارية اثناء التفاوض",
+        "slug": "Principles_of_Negotiation",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/bfjgi6e6cwu9wjspu8oggxhol3i02eqbjgkbnethufhezj4dss.png",
+        "lesson_count": 1,
+        "duration_seconds": 1610,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-11691",
+        "title": "Business English: THE GLOBAL ECONOMY & INTERCULTURAL ISSUES",
+        "slug": "Business_English_Advanced_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/3wow08yvhhktk08lrn2p8zan8nkec94ua5b8jedqx4gidscwi0.png",
+        "lesson_count": 1,
+        "duration_seconds": 2270,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11685",
+        "title": "BUSINESS WRITING & PRESENTATIONS & MEETINGS",
+        "slug": "Business_English_Intermediate_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/yewaww13sbput7r2w05swoxka3z1h9rerbr56wx19j2cx0xr7r.png",
+        "lesson_count": 1,
+        "duration_seconds": 4153,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11822",
+        "title": "المعالجه المحاسبيه للديون",
+        "slug": "Debt_Collection_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/idmw81k8malz9awgs6g9bkgu4rohnc1jhuy22tkhmxddirdv7z.png",
+        "lesson_count": 1,
+        "duration_seconds": 1479,
+        "trainers": [
+          {
+            "name": "أ. براءه الزعبي",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/sca186uo2e.png"
+          }
+        ]
+      }
+    ],
+    "الإغلاق": [
+      {
+        "program_id": "b2b-4372",
+        "title": "تطبيق تقنيات الإغلاق في قطاع محلات بيع الملابس",
+        "slug": "Sales_Closing_Techniques",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/ee5qoftt2k4dh0wefy4g9wk6vbmaug3te620vfbcro96aawevg.png",
+        "lesson_count": 1,
+        "duration_seconds": 1949,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-11691",
+        "title": "Business English: THE GLOBAL ECONOMY & INTERCULTURAL ISSUES",
+        "slug": "Business_English_Advanced_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/3wow08yvhhktk08lrn2p8zan8nkec94ua5b8jedqx4gidscwi0.png",
+        "lesson_count": 1,
+        "duration_seconds": 2270,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11685",
+        "title": "BUSINESS WRITING & PRESENTATIONS & MEETINGS",
+        "slug": "Business_English_Intermediate_Level",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/yewaww13sbput7r2w05swoxka3z1h9rerbr56wx19j2cx0xr7r.png",
+        "lesson_count": 1,
+        "duration_seconds": 4153,
+        "trainers": [
+          {
+            "name": "أ. عمر عبدالرحيم",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/amint0g4ra.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-11822",
+        "title": "المعالجه المحاسبيه للديون",
+        "slug": "Debt_Collection_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/idmw81k8malz9awgs6g9bkgu4rohnc1jhuy22tkhmxddirdv7z.png",
+        "lesson_count": 1,
+        "duration_seconds": 1479,
+        "trainers": [
+          {
+            "name": "أ. براءه الزعبي",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/sca186uo2e.png"
+          }
+        ]
+      }
+    ],
+    "المتابعة": [
+      {
+        "program_id": "b2b-11003",
+        "title": "عمليات المتابعة والرقابة للمشرفين",
+        "slug": "_Supervisors_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/mvv0owztrplpu5q5tscbr15yir7esutb3y65wl1qjv726mxkoz.png",
+        "lesson_count": 1,
+        "duration_seconds": 1961,
+        "trainers": [
+          {
+            "name": "أ. حسام أنور",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/1qrvz8bfpy.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-10968",
+        "title": "دليل الاجراءات في المنظمات ( الاعداد - النشر - المتابعة )",
+        "slug": "Operation_Organizational_and_Procedures_Development",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/fp133ja4s557nrmfqmfv8hhy3gkiejs7iwf8csjvzy2ajby1nq.png",
+        "lesson_count": 1,
+        "duration_seconds": 1919,
+        "trainers": [
+          {
+            "name": "د. جمال هيكل",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/aigy00lk64.webp"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-4411",
+        "title": "تطبيقات عملية لطرق المتابعة مع العملاء",
+        "slug": "Follow_Up_Skills_For_Salesman",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/agjanrvphqvqrdydpqwd3olx25nxr1afnpny1gj3p50m8dbcn7.png",
+        "lesson_count": 1,
+        "duration_seconds": 3307,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-11820",
+        "title": "مخاطر الديون وإدارتها",
+        "slug": "Debt_Collection_Skills",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/idmw81k8malz9awgs6g9bkgu4rohnc1jhuy22tkhmxddirdv7z.png",
+        "lesson_count": 1,
+        "duration_seconds": 3191,
+        "trainers": [
+          {
+            "name": "أ. براءه الزعبي",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/sca186uo2e.png"
+          }
+        ]
+      }
+    ],
+    "خدمة العملاء": [
+      {
+        "program_id": "b2b-11424",
+        "title": "مدخل إلى خدمة العملاء في قطاع التجزئة",
+        "slug": "Customer_Service_Staff_Training_in_the_Retail_Sector",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/grs8ouqqo1po582sulva2l9zktcrztja6ak9mfe8uog5hpeeos.jpg",
+        "lesson_count": 1,
+        "duration_seconds": 0,
+        "trainers": [
+          {
+            "name": "أ. إبراهيم سلامة",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/54rsouhhsa.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-10964",
+        "title": "خدمة العملاء في المطاعم",
+        "slug": "Restaurant_Training_Diploma",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/glnty4xl69nx8d8kgi1p7f3vkwbccvz57v534z2f37xlhg5bpb.png",
+        "lesson_count": 1,
+        "duration_seconds": 1790,
+        "trainers": [
+          {
+            "name": "د.عمرو مصطفى",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/2c8g7lqi9l.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-4483",
+        "title": "مدخل إلى خدمة العملاء",
+        "slug": "Customer_Service_Basics",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/bhqmtdmf4pwphx7mu5z6vfugn3zjbmjah08e58y26r7nvhnpmz.png",
+        "lesson_count": 1,
+        "duration_seconds": 2188,
+        "trainers": []
+      },
+      {
+        "program_id": "b2b-4416",
+        "title": "شخصية مقدم خدمة العملاء المتميز",
+        "slug": "Intelligence_in_Customer_Service",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/rf4w49p60cfmztbo2s5v4lx05raatsrs1zgpp4l7dihhm36hre.png",
+        "lesson_count": 1,
+        "duration_seconds": 4114,
+        "trainers": []
+      }
+    ],
+    "الموارد البشرية": [
+      {
+        "program_id": "b2b-12045",
+        "title": "تطوير نظم معلومات متكاملة لإدارة الموارد البشرية",
+        "slug": "Preparing_a_Competency_Matrix",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/5y4bk89aoaae67m3406mfkof6o40x7yydqxi8a6ngkf0jkdarq.png",
+        "lesson_count": 1,
+        "duration_seconds": 3137,
+        "trainers": [
+          {
+            "name": "د. شاهر شهدي",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/zpjpw4uw7n.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-12041",
+        "title": "تقييم عمليات وممارسات إدارة الموارد البشرية",
+        "slug": "Risk_Management_Strategies_For_Human_Resources",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/o6vbkmywp7lqgo52bniz9zrk2jpha3ki9qynr66z3mmh023786.png",
+        "lesson_count": 1,
+        "duration_seconds": 1531,
+        "trainers": [
+          {
+            "name": "أ. نايف العوبثاني",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/hch0jkp9xt.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-12270",
+        "title": "المهنية في العمل والسلوك التنظيمي",
+        "slug": "Compliance_Culture_&_Business_Ethics",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/xnntup5g2a6huykjdk275s31msp1tbcois2sl0iuiacq64htt3.png",
+        "lesson_count": 1,
+        "duration_seconds": 4211,
+        "trainers": [
+          {
+            "name": "أ. لؤي عبدالله",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/b887n603bp.png"
+          }
+        ]
+      },
+      {
+        "program_id": "b2b-12278",
+        "title": "تنظيم الأعمال العائلية لضمان نموها وتطورها وازدهارها",
+        "slug": "Family_Businesses_Leadership_Styles",
+        "image_url": "https://s3.eu-west-1.amazonaws.com/course.emasteryacademy.com/biosv3pq8oeege53lr1lz5l8smehhxixm5mivwdzyvlflyxaag.png",
+        "lesson_count": 1,
+        "duration_seconds": 5021,
+        "trainers": [
+          {
+            "name": "أ. لؤي عبدالله",
+            "avatar_url": "https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/b887n603bp.png"
+          }
+        ]
+      }
+    ]
+  }
+}

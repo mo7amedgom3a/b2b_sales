@@ -1,18 +1,11 @@
-import { ArrowLeft, Bot, Gauge, GraduationCap, Layers, Route, Stethoscope } from 'lucide-react'
+import { ArrowLeft, Layers } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { offer } from '../../content/ar'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { loadGsap } from '../../motion/gsap'
 import { SecHead } from '../../ui/SecHead'
+import { pillarIcons } from './pillarIcons'
 
-/** Same icon per step as the demo's step columns. */
-const pillarIcons = {
-  gaps: Stethoscope,
-  path: Route,
-  training: GraduationCap,
-  sim: Bot,
-  dash: Gauge,
-} as const
 
 type Point = { x: number; y: number }
 type Curve = { d: string; width: number; height: number; vertical: boolean; stops: number[] }

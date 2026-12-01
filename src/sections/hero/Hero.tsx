@@ -1,5 +1,5 @@
 import { Clock3 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { hero, video } from '../../content/ar'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { loadGsap } from '../../motion/gsap'
@@ -18,18 +18,6 @@ import { HeroVisual } from './HeroVisual'
 export function Hero() {
   const reduce = usePrefersReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
-  // Load the player on the first scroll or a quiet moment; never on first paint.
-  const [activate, setActivate] = useState(false)
-
-  useEffect(() => {
-    const on = () => setActivate(true)
-    const timer = window.setTimeout(on, 2500)
-    window.addEventListener('scroll', on, { once: true, passive: true })
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('scroll', on)
-    }
-  }, [])
 
   useEffect(() => {
     const track = trackRef.current
@@ -142,7 +130,7 @@ export function Hero() {
               <h2 className="hero-video__title">{video.title}</h2>
             </div>
             <div className="hero__window">
-              <HeroVideoFrame activate={activate} />
+              <HeroVideoFrame />
             </div>
             <div className="ma-container hero__speakers">
               <HeroVideoSpeakers />

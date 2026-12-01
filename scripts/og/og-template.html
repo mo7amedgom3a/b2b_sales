@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Head"; src: url("../../public/fonts/swissra-bold-regular.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Body"; src: url("../../public/fonts/IBMPlexSansArabic-Medium.woff2") format("woff2"); font-weight: 500; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body { background: #17161b; color: #fff; font-family: "Body", sans-serif; position: relative; overflow: hidden; }
+  .photo { position: absolute; inset: 0 auto 0 0; width: 470px; background: url("../../public/assets/hero/hero-sales-team.webp") center / cover; }
+  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, #17161b 0%, rgba(23,22,27,0) 45%); }
+  .copy { position: absolute; inset: 64px 72px 64px 470px; display: flex; flex-direction: column; }
+  .logo { height: 34px; align-self: flex-start; margin-inline-start: auto; }
+  .logo img { height: 34px; }
+  .eyebrow { margin-top: 56px; color: #ff6555; font-size: 28px; }
+  h1 { font-family: "Head", "Body", sans-serif; font-weight: 700; font-size: 66px; line-height: 1.18; margin-top: 14px; }
+  p { margin-top: 22px; font-size: 27px; line-height: 1.5; color: rgba(255,255,255,.78); }
+  .cta { margin-top: auto; align-self: flex-start; background: #ff6555; color: #17161b; font-size: 26px; padding: 14px 28px; border-radius: 999px; }
+  .bar { position: absolute; inset: auto 0 0 0; height: 10px; background: #ff6555; }
+</style>
+</head>
+<body>
+  <div class="photo"></div>
+  <div class="copy">
+    <div class="logo"><img src="../../public/assets/logos/ma-logo-white.svg" alt="" /></div>
+    <div class="eyebrow">ماستري أكاديمي | الأعمال</div>
+    <h1>أكاديمية المبيعات<br />وخدمة العملاء</h1>
+    <p>تشخيص فجوات فريقك، خبراء من الميدان،<br />كوتش ذكاء اصطناعي، ولوحة مؤشرات لحظية.</p>
+    <div class="cta">احجز جلسة تشخيص مجانية</div>
+  </div>
+  <div class="bar"></div>
+</body>
+</html>

@@ -81,6 +81,33 @@ To refresh the bundled country list after a data change:
 npm run sync:countries   # reads REST_COUNTRY_TOKEN from the environment or .env.local
 ```
 
+## SEO, GEO and Lighthouse
+
+`npm run build` = `tsc -b` → `vite build` → `scripts/prerender.mjs`.
+
+- **Site URL.** `SITE_URL` (env or `.env.local`, default `https://www.emasteryacademy.com`) is the canonical origin. `scripts/seo-plugin.ts` fills `%SITE_URL%` in `index.html`, and emits `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` and `/.well-known/ard.json`. CI reads the repo variable `SITE_URL`. Changing domain = set that variable + add the Pages custom domain.
+- **Prerender.** The SPA is rendered in headless Chromium (Playwright, reduced motion) and the rendered `#root` is written into `dist/index.html`, `dist/minimal.html` and `dist/direct.html`. Crawlers that do not run JS (GPTBot, ClaudeBot, PerplexityBot, unfurlers) get the full text. `main.tsx` still uses `createRoot`, so React replaces the markup on boot. Images below the first screen and YouTube embeds are stripped from the snapshot so they do not compete with the hero. `src/lib/prerender.ts` (`isPrerender`) renders deferred content (lazy sections, closed FAQ answers) during the snapshot only. `PRERENDER=0 npm run build` skips it.
+- **Structured data.** One JSON-LD `@graph` (EducationalOrganization, WebSite, WebPage, Service + OfferCatalog from `pricing`, FAQPage from `faq`), all built from `src/content/ar.ts`. Add social profile URLs to `SAME_AS` in `scripts/seo-plugin.ts`.
+- **Indexing rules.** `/` is indexable and the only sitemap entry. `/minimal` and `/direct` are `noindex,follow` with the canonical on `/`. `public/_headers` sends `X-Robots-Tag: noindex` on every `*.pages.dev` host.
+- **AI agents.** `robots.txt` names and allows the AI crawlers; `llms.txt` / `llms-full.txt` give a Markdown version of the page; `/.well-known/ard.json` (Agentic Resource Discovery) points at it; the booking forms carry WebMCP `toolname`/`tooldescription`.
+- **Share image.** `public/og/og-ar.jpg` and `public/apple-touch-icon.png` are rendered from `scripts/og/*.html` by `npm run og:render`; commit the outputs.
+
+```bash
+npm run seo:validate     # static checks on dist/ (canonical, h1, JSON-LD, robots, sitemap, prerendered text)
+npm run seo:lighthouse   # Lighthouse CI on /, /minimal, /direct (mobile, devtools throttling, 3 runs)
+npm run seo:check        # build + both
+```
+
+Lighthouse gates (`lighthouserc.cjs`): SEO ≥ 95 on `/`, accessibility ≥ 90 everywhere (errors); performance, best practices, LCP and CLS warn. Reports land in `.lighthouseci/reports` (CI uploads them as an artifact).
+
+### Launch checklist
+
+1. Add the custom domain to Pages, set the `SITE_URL` repo variable, redeploy. Redirect other hosts (apex/www) to the canonical one.
+2. Google Search Console and Bing Webmaster Tools: verify the domain (DNS TXT), submit `/sitemap.xml`, request indexing of `/`.
+3. Check the live URL in the Rich Results Test and validator.schema.org.
+4. Cloudflare → AI Crawl Control / Bot Fight Mode: make sure the AI crawlers allowed in `robots.txt` are not blocked at the edge.
+5. `curl -I https://<project>.pages.dev/` shows `X-Robots-Tag: noindex`; `curl -A GPTBot https://<domain>/ | grep 'أكاديمية'` returns page text.
+
 ## Stack
 
 - React 19 + TypeScript, Vite 8, Tailwind v4 (`@tailwindcss/vite`) over the

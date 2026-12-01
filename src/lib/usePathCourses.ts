@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { b2bSnapshot } from '../content/b2bSnapshot'
-import { fetchB2BCourses, fetchB2BTracks } from './api'
-import type { ApiB2BProgram, ApiB2BTrack } from './api'
+import pathCourses from '../content/pathCourses.json'
+import type { ApiB2BCategoryRef } from './api'
 import { formatDuration } from './format'
 
 export type PathCourse = {
@@ -14,15 +14,31 @@ export type PathCourse = {
   duration: string | null
 }
 
-export type PathCoursesStatus = 'loading' | 'live' | 'fallback'
+/** `cached`: from the synced JSON; `fallback`: a competency missing from it (bundled snapshot). */
+export type PathCoursesStatus = 'loading' | 'live' | 'cached' | 'fallback'
+
+/** The fields of a B2B program the path builder renders (what `npm run sync:paths` stores). */
+type CachedProgram = {
+  program_id: string
+  title: string
+  slug: string | null
+  image_url: string | null
+  lesson_count: number
+  duration_seconds: number | null
+  trainers: { name: string; avatar_url: string | null }[]
+}
+
+export type PathTrack = { key: string; name: string; categories: ApiB2BCategoryRef[]; program_count: number }
 
 const COUNT = 4
+const cachedCourses: Record<string, CachedProgram[] | undefined> = pathCourses.courses
+const cachedTracks: PathTrack[] = pathCourses.tracks
 
-function fromProgram(program: ApiB2BProgram): PathCourse {
+function fromProgram(program: CachedProgram): PathCourse {
   const trainer = program.trainers[0]
   return {
     slug: program.slug ?? program.program_id,
-    title: program.title.replace(/⁠/g, '').trim(),
+    title: program.title.replace(/\u2060/g, '').trim(),
     image: program.image_url,
     instructor: trainer?.name ?? null,
     avatar: trainer?.avatar_url ?? null,
@@ -31,7 +47,7 @@ function fromProgram(program: ApiB2BProgram): PathCourse {
   }
 }
 
-/** Small stable hash so each selection shows a different slice of the track. */
+/** Small stable hash so each selection shows a different slice of the snapshot. */
 function spread(value: string) {
   let hash = 0
   for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
@@ -39,99 +55,22 @@ function spread(value: string) {
 }
 
 /**
- * B2B library first: keyword matches for the competency and the gap (across the
- * whole library), topped up with programs from the track's combined categories.
- * Throws when the B2B endpoints are unavailable (the caller then uses the B2B snapshot).
+ * Real Mastery courses for the path builder, read from `src/content/pathCourses.json`
+ * — picked from the B2B library API by `npm run sync:paths`, so the page makes no
+ * course requests. A competency missing from the file shows a slice of the bundled
+ * B2B snapshot. (`gap` and `track` stay in the signature; the competency is the key.)
  */
-async function loadB2BCourses(competency: string, gap: string, track: string | undefined): Promise<PathCourse[]> {
-  const results = await Promise.allSettled([
-    fetchB2BCourses({ q: competency, limit: COUNT }),
-    competency === gap ? Promise.resolve(null) : fetchB2BCourses({ q: gap, limit: COUNT }),
-    track ? fetchB2BCourses({ track, limit: 12 }) : Promise.resolve(null),
-  ])
-  const pages = results.map((result) => (result.status === 'fulfilled' ? result.value : null))
-  if (results.every((result) => result.status === 'rejected')) throw new Error('b2b unavailable')
-
-  const [byCompetency, byGap, byTrack] = pages.map((page) => page?.items ?? [])
-  const fill = byTrack.length ? byTrack.map((_, i) => byTrack[(i + spread(competency + gap)) % byTrack.length]) : []
-  const seen = new Set<string>()
-  const picked: ApiB2BProgram[] = []
-  const rounds = Math.max(byCompetency.length, byGap.length)
-  const ordered = [
-    ...Array.from({ length: rounds }, (_, i) => [byCompetency[i], byGap[i]]).flat(),
-    ...fill,
-  ]
-  for (const program of ordered) {
-    // A program and a standalone course can share a slug (legacy linkName); keep one.
-    const slug = program?.slug ?? program?.program_id
-    if (!program || !slug || seen.has(program.program_id) || seen.has(slug)) continue
-    seen.add(program.program_id)
-    seen.add(slug)
-    picked.push(program)
-    if (picked.length === COUNT) break
-  }
-  if (picked.length === 0) throw new Error('no b2b programs')
-  return picked.map(fromProgram)
+export function usePathCourses(competency: string, gap: string, _track?: string) {
+  return useMemo(() => {
+    const cached = cachedCourses[competency]
+    if (cached?.length) return { courses: cached.map(fromProgram), status: 'cached' as PathCoursesStatus }
+    const offset = spread(competency + gap) % b2bSnapshot.length
+    const rotated = [...b2bSnapshot.slice(offset), ...b2bSnapshot.slice(0, offset)]
+    return { courses: rotated.slice(0, COUNT).map(fromProgram), status: 'fallback' as PathCoursesStatus }
+  }, [competency, gap])
 }
 
-/**
- * Real Mastery courses for the path builder, from the B2B library only
- * (`/b2b/courses`: keyword matches across the library, topped up from the
- * track's combined categories, with trainer avatars). If that API is
- * unreachable it shows the bundled B2B snapshot.
- */
-export function usePathCourses(competency: string, gap: string, track?: string) {
-  const [courses, setCourses] = useState<PathCourse[]>([])
-  const [status, setStatus] = useState<PathCoursesStatus>('loading')
-
-  useEffect(() => {
-    let cancelled = false
-    setStatus('loading')
-    const timer = window.setTimeout(() => {
-      loadB2BCourses(competency, gap, track)
-        .then((items) => {
-          if (cancelled) return
-          setCourses(items)
-          setStatus('live')
-        })
-        .catch(() => {
-          if (cancelled) return
-          const offset = spread(competency + gap) % b2bSnapshot.length
-          const rotated = [...b2bSnapshot.slice(offset), ...b2bSnapshot.slice(0, offset)]
-          setCourses(rotated.slice(0, COUNT).map(fromProgram))
-          setStatus('fallback')
-        })
-    }, 450)
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [competency, gap, track])
-
-  return { courses, status }
-}
-
-/** The curated B2B track (name + its combined fields), or null when unavailable. */
-export function useB2BTrack(key: string | undefined) {
-  const [track, setTrack] = useState<ApiB2BTrack | null>(null)
-
-  useEffect(() => {
-    if (!key) {
-      setTrack(null)
-      return
-    }
-    let cancelled = false
-    fetchB2BTracks()
-      .then((page) => {
-        if (!cancelled) setTrack(page.items.find((item) => item.key === key) ?? null)
-      })
-      .catch(() => {
-        if (!cancelled) setTrack(null)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [key])
-
-  return track
+/** The curated B2B track (name + its combined fields) from the synced JSON, or null. */
+export function useB2BTrack(key: string | undefined): PathTrack | null {
+  return useMemo(() => cachedTracks.find((item) => item.key === key) ?? null, [key])
 }

@@ -26,6 +26,7 @@ import { useInViewAutoplay } from '../motion/useInViewAutoplay'
 import { TypewriterChars } from '../motion/TypewriterText'
 import { Avatar } from '../ui/Avatar'
 import { SecHead } from '../ui/SecHead'
+import { TabRail } from '../ui/TabRail'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const face = (n: number) => `/assets/avatars/a${String(n).padStart(2, '0')}.webp`
@@ -63,7 +64,7 @@ function Prompt({ demo, placeholder, lead }: { demo: Sequence; placeholder: stri
 
 /** The answer area: the prompt types, a short pause, then the result appears. */
 function Stage({ demo, children }: { demo: Sequence; children: ReactNode }) {
-  return <div className="aix-result">{demo.phase === 'showing' ? children : null}</div>
+  return <div className="aix-result tcard-dots">{demo.phase === 'showing' ? children : null}</div>
 }
 
 const pop = (delay: number) => ({
@@ -240,8 +241,12 @@ const mcpPrompts = [
   'ما هي أكثر المجموعات نشاطاً؟',
   'نواجه تحدياً في التفاوض، ابنِ سيناريو محاكاة للمجموعة',
 ] as const
-/** Which assistant asks each prompt, so all three take a turn. */
-const promptModel: ModelId[] = ['claude', 'chatgpt', 'gemini']
+/**
+ * Any assistant can run any request (n × n): the assistant asking question i is
+ * rotated by the round, so over three rounds each of Claude, ChatGPT and Gemini
+ * asks each question — no single model reads as "the one for employees".
+ */
+const modelAt = (step: number, round: number) => ai.models[(step + round) % ai.models.length]?.id ?? 'claude'
 
 const mcpTop = [...demoPeople].sort((a, b) => b.hours - a.hours).slice(0, 5)
 const groupRows = [
@@ -274,10 +279,21 @@ const hubData: { label: string; Icon: LucideIcon }[] = [
 /**
  * Assistants on one side, Mastery in the middle, your academy's data on the
  * other. Every line is measured from the real node edges, so it always meets
- * them. Model i and data node i belong to question i; clicking either one
- * plays that question.
+ * them. All lines flow together (every model reaches every data node); the lit
+ * assistant and data node mark the question now playing: clicking an assistant asks the current question through it,
+ * clicking a data node plays that question.
  */
-function ConnectHub({ active, onPick }: { active: number; onPick: (index: number) => void }) {
+function ConnectHub({
+  activeModel,
+  activeData,
+  onPickModel,
+  onPickData,
+}: {
+  activeModel: number
+  activeData: number
+  onPickModel: (index: number) => void
+  onPickData: (index: number) => void
+}) {
   const hubRef = useRef<HTMLDivElement>(null)
   const coreRef = useRef<HTMLDivElement>(null)
   const modelRefs = useRef<(HTMLSpanElement | null)[]>([])
@@ -349,8 +365,9 @@ function ConnectHub({ active, onPick }: { active: number; onPick: (index: number
     <div className="aix-hub" ref={hubRef}>
       {links.w > 0 ? (
         <svg className="aix-hub__svg" width={links.w} height={links.h} viewBox={`0 0 ${links.w} ${links.h}`} aria-hidden="true">
-          {links.inbound.map((link, i) => renderLink(link, `in${i}`, i === active))}
-          {links.outbound.map((link, i) => renderLink(link, `out${i}`, i === active))}
+          {/* Every assistant reaches every data node through Mastery: all lines flow at once. */}
+          {links.inbound.map((link, i) => renderLink(link, `in${i}`, true))}
+          {links.outbound.map((link, i) => renderLink(link, `out${i}`, true))}
         </svg>
       ) : null}
 
@@ -358,10 +375,11 @@ function ConnectHub({ active, onPick }: { active: number; onPick: (index: number
         {ai.models.map((model, i) => (
           <button
             type="button"
-            className={cn('aix-hub__model', i === active && 'is-active')}
+            className={cn('aix-hub__model', i === activeModel && 'is-active')}
             key={model.id}
-            aria-pressed={i === active}
-            onClick={() => onPick(i)}
+            aria-pressed={i === activeModel}
+            aria-label={model.name}
+            onClick={() => onPickModel(i)}
           >
             {/* Name on the outer side, logo on the inner side where its line starts. */}
             <span className="aix-hub__name">{model.name}</span>
@@ -387,11 +405,11 @@ function ConnectHub({ active, onPick }: { active: number; onPick: (index: number
         {hubData.map(({ label, Icon }, i) => (
           <button
             type="button"
-            className={cn('aix-hub__datum', i === active && 'is-active')}
+            className={cn('aix-hub__datum', i === activeData && 'is-active')}
             key={label}
-            aria-pressed={i === active}
+            aria-pressed={i === activeData}
             aria-label={label}
-            onClick={() => onPick(i)}
+            onClick={() => onPickData(i)}
             ref={(el) => {
               dataRefs.current[i] = el
             }}
@@ -408,16 +426,29 @@ function ConnectHub({ active, onPick }: { active: number; onPick: (index: number
 }
 
 function McpMock(props: MockProps & { onModel: (id: ModelId) => void }) {
-  const demo = useMock(mcpPrompts, props, 4600)
+  const [round, setRound] = useState(0)
+  const { onCycle } = props
+  // Each finished round shifts which assistant asks which question.
+  const demo = useMock(mcpPrompts, { ...props, onCycle: () => { setRound((r) => r + 1); onCycle() } }, 4600)
   const index = demo.step
-  const model = promptModel[index] ?? 'claude'
+  const model = modelAt(index, round)
+  const modelIndex = Math.max(0, ai.models.findIndex((m) => m.id === model))
   const { onModel } = props
   useEffect(() => onModel(model), [model, onModel])
   const name = ai.models.find((m) => m.id === model)?.name ?? 'Claude'
 
   return (
     <>
-      <ConnectHub active={index} onPick={(i) => demo.goTo(i)} />
+      <ConnectHub
+        activeModel={modelIndex}
+        activeData={index}
+        onPickModel={(i) => {
+          // Ask the current question through the picked assistant.
+          setRound((i - index + ai.models.length) % ai.models.length)
+          demo.goTo(index)
+        }}
+        onPickData={(i) => demo.goTo(i)}
+      />
       <Prompt demo={demo} placeholder={`اسأل ${name}…`} lead={<ModelLogo id={model} size={20} />} />
       <Stage demo={demo}>
         {index === 0 ? (
@@ -486,14 +517,20 @@ function McpMock(props: MockProps & { onModel: (id: ModelId) => void }) {
 /* ───────────── section ───────────── */
 
 const tabIcons: Record<TabId, LucideIcon> = { sim: Bot, lesson: BookOpenCheck, mcp: Network }
+const railItems = ai.tabs.map((t) => ({ key: t.id, label: t.label, Icon: tabIcons[t.id] }))
 
-export function AI() {
+/**
+ * «الذكاء الاصطناعي»: three capabilities as tile tabs over one card — its
+ * header (title, one line, chips) and the live demo underneath.
+ * A tab moves on once its demo has played a full cycle (the glider shows how
+ * far it has got); the demo only plays while on screen.
+ */
+export function AI({ sectionIndex = '07' }: { sectionIndex?: string } = {}) {
   const reduce = useReducedMotion()
   const [tab, setTab] = useState<TabId>('sim')
   const [progress, setProgress] = useState(0)
   const [model, setModel] = useState<ModelId>('claude')
   const { ref, paused } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.3 })
-  const railRef = useRef<HTMLDivElement>(null)
 
   const index = ai.tabs.findIndex((t) => t.id === tab)
   const current = ai.tabs[index] ?? ai.tabs[0]
@@ -509,83 +546,53 @@ export function AI() {
   const [onProgress] = useState(() => (value: number) => setProgress(value))
   const [onModel] = useState(() => (id: ModelId) => setModel(id))
 
-  // Phones: keep the active pill in view.
-  useEffect(() => {
-    const rail = railRef.current
-    const item = rail?.children[index] as HTMLElement | undefined
-    if (!rail || !item || rail.scrollWidth <= rail.clientWidth) return
-    rail.scrollTo({ left: item.offsetLeft - (rail.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' })
-  }, [index])
-
   const mockProps = { paused, onCycle, onProgress }
 
   return (
     <section className="section ai aix" id="ai">
       <div className="ma-container" ref={ref}>
-        <SecHead index="07" title={ai.title} lead={ai.lead} icon={Bot} center />
+        <SecHead index={sectionIndex} title={ai.title} lead={ai.lead} icon={Bot} center />
 
-        <div className="demo-rail-wrap aix-rail-wrap">
-          <div className="demo-rail" role="tablist" aria-label="حلول الذكاء الاصطناعي" ref={railRef}>
-            {ai.tabs.map((t) => {
-              const Icon = tabIcons[t.id]
-              const active = t.id === tab
-              return (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-controls="aix-stage"
-                  className={active ? 'demo-rail__item is-active' : 'demo-rail__item'}
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="aix-rail-glider"
-                      className="demo-rail__glider"
-                      transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}
-                      aria-hidden="true"
-                    >
-                      {!reduce ? <span className="aix-rail__timer" style={{ transform: `scaleX(${progress})` }} /> : null}
-                    </motion.span>
-                  ) : null}
-                  <span className="demo-rail__icon">
-                    <Icon aria-hidden="true" />
-                  </span>
-                  <span className="demo-rail__label">{t.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="aix-head" key={current.id}>
-          <h3>
-            {current.title}
-            {current.id === 'mcp' ? (
-              <span className="aix-models">
-                {ai.models.map((m) => (
-                  <span className={cn('aix-models__item', m.id === model && 'is-active')} key={m.id}>
-                    <ModelLogo id={m.id} size={20} />
-                    {m.name}
-                  </span>
-                ))}
-              </span>
-            ) : null}
-          </h3>
-          <p>{current.short}</p>
-          <ul className="aix-chips">
-            {current.chips.map((chip) => (
-              <li key={chip}>
-                {current.id === 'mcp' && chip === 'صلاحيات الشركة' ? <ShieldCheck aria-hidden="true" /> : <Check aria-hidden="true" />}
-                {chip}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <TabRail
+          className="aix-tabs"
+          id="aix"
+          label="حلول الذكاء الاصطناعي"
+          controls="aix-stage"
+          items={railItems}
+          active={index}
+          onSelect={(i) => setTab(ai.tabs[i].id)}
+          timer={{ progress, paused }}
+        />
 
         <div className="focus-glow aix-stage-wrap">
-          <div className="aix-stage" id="aix-stage" role="tabpanel" aria-label={current.label} key={current.id}>
+          <div className="aix-stage" id="aix-stage" role="tabpanel" aria-labelledby={`aix-tab-${index}`} key={current.id}>
+            <div className="tcard-head">
+              <div className="tcard-head__main">
+                <h3 className="tcard-head__title">
+                  {current.title}
+                  {current.id === 'mcp' ? (
+                    <span className="aix-models">
+                      {ai.models.map((m) => (
+                        <span className={cn('aix-models__item', m.id === model && 'is-active')} key={m.id}>
+                          <ModelLogo id={m.id} size={20} />
+                          {m.name}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                </h3>
+                <p className="tcard-head__sub">{current.short}</p>
+              </div>
+              <ul className="aix-chips aix-chips--badges">
+                {current.chips.map((chip) => (
+                  <li key={chip}>
+                    {current.id === 'mcp' && chip === 'صلاحيات الشركة' ? <ShieldCheck aria-hidden="true" /> : <Check aria-hidden="true" />}
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {current.id === 'sim' ? <SimMock {...mockProps} /> : null}
             {current.id === 'lesson' ? <LessonMock {...mockProps} /> : null}
             {current.id === 'mcp' ? <McpMock {...mockProps} onModel={onModel} /> : null}
@@ -605,7 +612,8 @@ export function AI() {
 /**
  * «أدر أكاديميتك من خلال» — the MCP tab extracted as a standalone section for
  * the campaign routes. Same head, model pills and stage as the tab, without the
- * rail and the other two demos.
+ * rail and the other two demos. Claude, ChatGPT and Gemini take turns on every
+ * request (n × n), so no single assistant owns one kind of result.
  */
 export function ManageAcademy() {
   const { ref, paused } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.3 })

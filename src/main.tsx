@@ -6,6 +6,9 @@ import './styles/tokens.css'
 import './styles/components.css'
 import './index.css'
 import App from './App.tsx'
+import { captureAttribution } from './lib/attribution'
+
+captureAttribution()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,10 +1,30 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ArrowUpLeft } from 'lucide-react'
+import { ArrowUpLeft, Loader2, Play } from 'lucide-react'
+import type Hls from 'hls.js'
 import { video } from '../../content/ar'
 import { mergeTrainers } from '../../lib/experts'
 import type { TrainerCard } from '../../lib/experts'
 import { Avatar } from '../../ui/Avatar'
-import { youtubeEmbedSrc } from '../../ui/InlineVideo'
+
+/** Bias the first pick toward a mid rendition so a weak connection is not flooded. */
+const HLS_OPTIONS = {
+  capLevelToPlayerSize: true,
+  startLevel: -1,
+  abrEwmaDefaultEstimate: 1_200_000,
+  abrBandWidthFactor: 0.85,
+  abrBandWidthUpFactor: 0.6,
+  maxStarvationDelay: 4,
+  maxLoadingDelay: 4,
+  maxBufferLength: 30,
+  maxMaxBufferLength: 60,
+  maxBufferSize: 60 * 1000 * 1000,
+  backBufferLength: 30,
+  manifestLoadingMaxRetry: 4,
+  levelLoadingMaxRetry: 4,
+  fragLoadingMaxRetry: 6,
+  fragLoadingRetryDelay: 500,
+  fragLoadingMaxRetryTimeout: 8_000,
+}
 
 function pickSpeakers(people: TrainerCard[]) {
   return video.speakers
@@ -13,52 +33,153 @@ function pickSpeakers(people: TrainerCard[]) {
 }
 
 /**
- * The video window inside the hero. The poster paints with the page; the
- * YouTube player (controls, unmute, fullscreen) mounts once `activate` turns
- * true, autoplays muted on loop while visible and pauses when scrolled away.
+ * The video window inside the hero. The poster and the play button paint with
+ * the page; nothing is downloaded until the visitor presses play. On a click
+ * the adaptive HLS player mounts, starts unmuted, and keeps the native controls
+ * for pause/seek/volume. It pauses when scrolled away and resumes on return.
  */
-export function HeroVideoFrame({ activate }: { activate: boolean }) {
+export function HeroVideoFrame() {
   const frameRef = useRef<HTMLDivElement>(null)
-  const iframeRef = useRef<HTMLIFrameElement>(null)
-  const [loaded, setLoaded] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [started, setStarted] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [blocked, setBlocked] = useState(false)
+
+  const play = (unmute = false) => {
+    const player = videoRef.current
+    if (!player) return
+    if (unmute) player.muted = false
+    void player
+      .play()
+      .then(() => setBlocked(false))
+      .catch(() => setBlocked(true))
+  }
+
+  useEffect(() => {
+    if (!started) return
+    const player = videoRef.current
+    if (!player) return
+
+    let cancelled = false
+    let hls: Hls | null = null
+
+    const fallbackToMp4 = () => {
+      if (cancelled) return
+      player.src = video.mp4
+      player.load()
+    }
+
+    if (player.canPlayType('application/vnd.apple.mpegurl')) {
+      player.src = video.hls
+      player.load()
+    } else {
+      void import('hls.js')
+        .then(({ default: HlsPlayer }) => {
+          if (cancelled) return
+          if (!HlsPlayer.isSupported()) {
+            fallbackToMp4()
+            return
+          }
+          hls = new HlsPlayer(HLS_OPTIONS)
+          hls.loadSource(video.hls)
+          hls.attachMedia(player)
+          hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
+            if (!data.fatal) return
+            if (data.type === HlsPlayer.ErrorTypes.MEDIA_ERROR) {
+              hls?.recoverMediaError()
+              return
+            }
+            hls?.destroy()
+            hls = null
+            fallbackToMp4()
+          })
+        })
+        .catch(fallbackToMp4)
+    }
+
+    return () => {
+      cancelled = true
+      hls?.destroy()
+      hls = null
+    }
+  }, [started])
 
   useEffect(() => {
     const node = frameRef.current
-    const frame = iframeRef.current
-    if (!node || !frame || !loaded || typeof IntersectionObserver === 'undefined') return
-    const command = (func: 'playVideo' | 'pauseVideo') =>
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*')
+    const player = videoRef.current
+    if (!node || !player || !started || !ready || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
-      (entries) => command(entries[0]?.isIntersecting ? 'playVideo' : 'pauseVideo'),
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          if (player.paused) play()
+        } else {
+          player.pause()
+        }
+      },
       { threshold: 0.2 },
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [loaded])
+  }, [started, ready])
+
+  const start = () => {
+    if (!started) {
+      setStarted(true)
+      return
+    }
+    if (ready) play(true)
+  }
+
+  const loading = started && !ready
 
   return (
-    <div className="hero-video__frame" ref={frameRef}>
-      <div className="hero-video__media">
-        <img
-          className="hero-video__poster"
-          src={video.poster}
-          alt="مشهد من الفيديو التعريفي لماستري"
-          width="960"
-          height="540"
-          loading="lazy"
-          fetchPriority="low"
-        />
-        {activate && video.youtubeId ? (
-          <iframe
-            ref={iframeRef}
-            className={loaded ? 'hero-video__embed is-loaded' : 'hero-video__embed'}
-            src={youtubeEmbedSrc(video.youtubeId, { muted: true, loop: true })}
-            title={video.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            onLoad={() => setLoaded(true)}
+    <div className="hero-video__glow" ref={frameRef}>
+      <div className="hero-video__frame">
+        <div className="hero-video__media">
+          <img
+            className="hero-video__poster"
+            src={video.poster}
+            alt="مشهد من الفيديو التعريفي لماستري"
+            width="960"
+            height="540"
+            loading="lazy"
+            fetchPriority="low"
           />
-        ) : null}
+          {started ? (
+            <video
+              ref={videoRef}
+              className={ready ? 'hero-video__embed is-loaded' : 'hero-video__embed'}
+              poster={video.poster}
+              controls
+              playsInline
+              loop
+              preload="auto"
+              muted={false}
+              onCanPlay={() => {
+                setReady(true)
+                play(true)
+              }}
+              aria-label={video.title}
+            />
+          ) : null}
+          {!started || !ready || blocked ? (
+            <button
+              className="hero-video__play"
+              type="button"
+              onClick={start}
+              disabled={loading}
+              aria-busy={loading}
+              aria-label={loading ? 'جارٍ تحميل الفيديو' : video.cta}
+            >
+              <span className="hero-video__play-inner">
+                <span className="hero-video__play-icon" aria-hidden="true">
+                  {loading ? <Loader2 className="hero-video__spinner" /> : <Play />}
+                </span>
+                <span>{loading ? 'جارٍ التحميل…' : video.cta}</span>
+              </span>
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   )

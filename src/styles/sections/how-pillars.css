@@ -1,0 +1,58 @@
+/* ---------- How → pillar strip (merged from the Offer section) ---------- */
+.how-pillars {
+  list-style: none;
+  margin: 0 0 clamp(28px, 4vw, 48px);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.how-pillars__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  transition: border-color .25s ease, transform .25s ease;
+}
+.how-pillars__item:hover {
+  border-color: color-mix(in srgb, var(--coral) 55%, var(--line));
+  transform: translateY(-2px);
+}
+.how-pillars__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-soft);
+  color: var(--coral);
+  background: color-mix(in srgb, var(--coral) 12%, transparent);
+}
+.how-pillars__icon svg { width: 20px; height: 20px; }
+.how-pillars__text { display: grid; gap: 4px; min-width: 0; }
+.how-pillars__name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+}
+.how-pillars__step { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.how-pillars__metric { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.how-pillars__metric strong { color: var(--coral); font-weight: 700; }
+
+@media (max-width: 1100px) {
+  .how-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .how-pillars { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .how-pillars__item { padding: 12px 14px; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-pillars__item { transition: none; }
+  .how-pillars__item:hover { transform: none; }
+}

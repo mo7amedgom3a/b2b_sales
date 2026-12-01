@@ -91,7 +91,7 @@ function FounderCard({ person, delay }: { person: TrainerCard; delay: number }) 
   )
 }
 
-export function Trainers() {
+export function Trainers({ sectionIndex = '10' }: { sectionIndex?: string } = {}) {
   const [people, setPeople] = useState<TrainerCard[]>(() => mergeTrainers([]))
   const { ref, inView } = useInViewOnce<HTMLElement>(0.04)
 
@@ -117,7 +117,7 @@ export function Trainers() {
   return (
     <section ref={ref} className="section section--band trainers" id="trainers">
       <div className="ma-container">
-        <SecHead index="10" title={trainers.title} lead={trainers.lead} icon={GraduationCap} />
+        <SecHead index={sectionIndex} title={trainers.title} lead={trainers.lead} icon={GraduationCap} />
 
         <div className="trainers__source">
           <Tag tone="soft" className="library__live">

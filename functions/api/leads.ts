@@ -1,7 +1,7 @@
-import { createBitrixLead } from '../_lib/bitrix.ts'
+import { submitLead } from '../_lib/leads.ts'
+import type { LeadEnv } from '../_lib/leads.ts'
 
-type Env = { BITRIX24_WEBHOOK_URL?: string }
-type Context = { request: Request; env: Env }
+type Context = { request: Request; env: LeadEnv }
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -26,18 +26,12 @@ function sameOrigin(request: Request): boolean {
 /**
  * POST /api/leads — the only public write path.
  *
- * The Bitrix24 webhook is read from the Pages environment and never reaches
- * the browser. The payload is validated against `src/lib/booking.ts`; the
- * hidden `hp` field silently discards bot submissions.
+ * Forwards the booking to the backend CRM intake (BACKEND_URL + CRM_INTAKE_KEY),
+ * falling back to a direct Bitrix24 lead (BITRIX24_WEBHOOK_URL) when the backend
+ * is unavailable. Secrets live in the Pages environment and never reach the browser.
  */
 export const onRequestPost = async ({ request, env }: Context): Promise<Response> => {
   if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403)
-
-  const webhook = env.BITRIX24_WEBHOOK_URL
-  if (!webhook) {
-    console.error('BITRIX24_WEBHOOK_URL is not configured for this Pages project')
-    return json({ error: 'not_configured' }, 503)
-  }
 
   const length = Number(request.headers.get('Content-Length') ?? 0)
   if (Number.isFinite(length) && length > 20_000) {
@@ -51,14 +45,8 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     return json({ error: 'bad_request' }, 400)
   }
 
-  try {
-    const lead = await createBitrixLead(webhook, body)
-    return json({ ok: true, ...(lead.id ? { id: lead.id } : {}) })
-  } catch (error) {
-    if (error instanceof Error && error.message === 'INVALID_BOOKING') {
-      return json({ error: 'bad_request' }, 400)
-    }
-    console.error('Bitrix24 lead creation failed:', error)
-    return json({ error: 'crm_unavailable' }, 502)
-  }
+  const result = await submitLead(env, body, request.headers.get('Idempotency-Key'))
+  if (result.ok) return json({ ok: true })
+  const status = result.error === 'bad_request' ? 400 : result.error === 'not_configured' ? 503 : 502
+  return json({ error: result.error }, status)
 }

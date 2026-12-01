@@ -1,23 +1,30 @@
-# Builds the site and deploys it to Cloudflare Pages (project mastery-b2b-sales)
-# on every push to main. Can also be run by hand from the Actions tab.
+# Builds the site (with the static prerender), runs the SEO checks and
+# Lighthouse CI, and deploys to Cloudflare Pages (project mastery-b2b-sales)
+# on every push to main. Pull requests run the build and checks only.
 name: Deploy to Cloudflare Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: pages-deploy
+  group: pages-deploy-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
+env:
+  # Canonical origin for meta tags, JSON-LD, robots.txt, sitemap.xml, llms.txt.
+  # Set the repo variable SITE_URL when the launch domain is decided.
+  SITE_URL: ${{ vars.SITE_URL || 'https://www.emasteryacademy.com' }}
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -28,19 +35,39 @@ jobs:
 
       - run: npm ci
 
+      # Chromium renders the static HTML (scripts/prerender.mjs) and runs Lighthouse.
+      - run: npx playwright install --with-deps chromium
+
       # Swissra is not public in this repo: it is committed encrypted and
-      # unpacked into public/fonts/ only for the build.
+      # unpacked into public/fonts/ only for the build. Skipped on fork PRs,
+      # where the secret is unavailable (IBM Plex Sans Arabic is the fallback).
       - name: Unpack Swissra fonts
         env:
           PASS: ${{ secrets.SWISSRA_FONTS_PASSPHRASE }}
         run: |
+          if [ -z "$PASS" ]; then echo "No passphrase (fork PR): building with IBM Plex Sans Arabic"; exit 0; fi
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:PASS \
             -in ci/swissra-fonts.tgz.enc | tar -xzf - -C public/fonts
           ls -l public/fonts/swissra-*
 
       - run: npm run build
 
+      - name: SEO checks
+        run: npm run seo:validate
+
+      - name: Lighthouse CI
+        run: npm run seo:lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
+
       - name: Deploy
+        if: github.event_name != 'pull_request'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
