@@ -27,6 +27,18 @@ export type LeadResult =
   | { ok: true; via: 'backend' | 'bitrix_fallback' | 'skipped'; leadId?: string; bitrixId?: number }
   | { ok: false; error: 'bad_request' | 'not_configured' | 'crm_unavailable' }
 
+/** A filled honeypot is a bot only when it is not a copy of the visitor's own answers
+ *  (autofill fills hidden fields with the profile's name, phone, company or email). */
+function looksLikeBot(payload: BookingPayload): boolean {
+  const norm = (value: unknown) => String(value ?? '').toLowerCase().replace(/[\s+\-().]/g, '')
+  const hp = norm(payload.hp)
+  if (!hp) return false
+  const own = [payload.company, payload.fullName, payload.phone, payload.email, payload.website]
+    .map(norm)
+    .filter((value) => value.length >= 3)
+  return !own.some((value) => value === hp || value.includes(hp) || hp.includes(value))
+}
+
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9-]{8,100}$/
 
 async function sendToBackend(env: LeadEnv, payload: BookingPayload, idempotencyKey: string | null) {
@@ -76,7 +88,14 @@ export async function submitLead(env: LeadEnv, raw: unknown, idempotencyKey: str
   } catch {
     return { ok: false, error: 'bad_request' }
   }
-  if (payload.hp) return { ok: true, via: 'skipped' }
+  if (payload.hp) {
+    if (looksLikeBot(payload)) {
+      console.warn('Lead dropped by the honeypot:', JSON.stringify({ hp: payload.hp.slice(0, 80), email: payload.email }))
+      return { ok: true, via: 'skipped' }
+    }
+    // Browser autofill copied the visitor's own data into the hidden field: a real lead.
+    payload = { ...payload, hp: '' }
+  }
 
   const key = idempotencyKey && IDEMPOTENCY_PATTERN.test(idempotencyKey) ? idempotencyKey : null
   const backendConfigured = Boolean(env.BACKEND_URL && env.CRM_INTAKE_KEY)

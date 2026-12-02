@@ -170,7 +170,7 @@ export function Booking() {
     }
 
     const honeypot =
-      (event.currentTarget.elements.namedItem('companyFax') as HTMLInputElement | null)?.value ?? ''
+      (event.currentTarget.elements.namedItem('ma_hp_ref') as HTMLInputElement | null)?.value ?? ''
     const country = countries.find((entry) => entry.code === form.country)
 
     setStatus('loading')
@@ -455,8 +455,9 @@ export function Booking() {
                 </div>
 
                 <div className="hp-field" aria-hidden="true">
-                  <label htmlFor="companyFax">Company fax</label>
-                  <input id="companyFax" name="companyFax" type="text" tabIndex={-1} autoComplete="off" />
+                  <label htmlFor="ma_hp_ref">Leave this field empty</label>
+                  {/* Honeypot: a name with no autofill meaning ("companyFax" got filled by Chrome autofill and dropped real leads). */}
+                  <input id="ma_hp_ref" name="ma_hp_ref" type="text" tabIndex={-1} autoComplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" />
                 </div>
 
                 {submitError ? (
