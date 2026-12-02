@@ -44,7 +44,8 @@ export function FormSection({
       setSettled(false)
       return
     }
-    const timer = window.setTimeout(() => setSettled(true), 320)
+    // Matches the 0.6s height transition in landings.css; until then the panel clips its content.
+    const timer = window.setTimeout(() => setSettled(true), 620)
     return () => window.clearTimeout(timer)
   }, [open])
 

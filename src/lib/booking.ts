@@ -1,6 +1,12 @@
 import { normalizePhone, toLatinDigits } from './digits.ts'
 
-/** Visible booking fields, in form order. */
+/**
+ * Booking fields. `country` is no longer a visible field: it is the country of the
+ * phone's dial code (picked next to the number), which still fills ADDRESS_COUNTRY.
+ * The forms ask one number, `trainees` (employees to train); `employees` (its band)
+ * and `salesEmployees` (the exact count) are derived from it in `prepareBooking`, so
+ * the payload the server and CRM read keeps its shape.
+ */
 export type BookingField =
   | 'company'
   | 'fullName'
@@ -9,9 +15,89 @@ export type BookingField =
   | 'employees'
   | 'salesEmployees'
   | 'country'
+  | 'sector'
+  | 'sectorOther'
+  | 'trainees'
+  | 'plan'
   | 'website'
 
 export type BookingForm = Record<BookingField, string>
+
+/** The value of the «أخرى» sector option; the visitor then types the sector. */
+export const OTHER_SECTOR = 'other'
+
+/** Sector options for the booking forms (label is what reaches the CRM). */
+export const SECTORS = [
+  { value: 'real-estate', label: 'العقار' },
+  { value: 'insurance', label: 'التأمين' },
+  { value: 'finance', label: 'البنوك والتمويل' },
+  { value: 'retail', label: 'التجزئة والتجارة' },
+  { value: 'health', label: 'الصحة والأدوية' },
+  { value: 'automotive', label: 'السيارات' },
+  { value: 'telecom-tech', label: 'الاتصالات والتقنية' },
+  { value: 'hospitality', label: 'الضيافة والمطاعم' },
+  { value: 'industry', label: 'الصناعة والمقاولات' },
+  { value: 'education', label: 'التعليم والتدريب' },
+  { value: OTHER_SECTOR, label: 'قطاع آخر' },
+] as const
+
+/**
+ * Packages for the booking forms (label is what reaches the CRM). The visitor picks
+ * one first, then types a team size inside its range (client, 2026-12-02).
+ */
+export const PLANS = [
+  { value: 'start', label: 'باقة انطلاق (10 – 49 موظفاً)', min: 10, max: 49 },
+  { value: 'growth', label: 'باقة نمو (50 – 99 موظفاً)', min: 50, max: 99 },
+  { value: 'lead', label: 'باقة ريادة (100 موظف فأكثر)', min: 100, max: 100000 },
+] as const
+
+export function planById(value: string) {
+  return PLANS.find((item) => item.value === value)
+}
+
+/** «من 10 إلى 49» / «100 أو أكثر»: the team sizes a package takes. */
+export function planRangeText(value: string): string {
+  const plan = planById(value)
+  if (!plan) return ''
+  return plan.max >= 100000 ? `${plan.min} أو أكثر` : `من ${plan.min} إلى ${plan.max}`
+}
+
+/** National number length (digits after the dial code, no leading 0) for the common countries. */
+const NATIONAL_LENGTH: Record<string, number> = {
+  SA: 9, AE: 9, KW: 8, QA: 8, BH: 8, OM: 8, EG: 10, JO: 9, IQ: 10, LB: 8, SY: 9, PS: 9,
+  YE: 9, SD: 9, LY: 9, TN: 8, DZ: 9, MA: 9, MR: 8, TR: 10, PK: 10, IN: 10, US: 10, CA: 10, GB: 10,
+}
+
+/**
+ * True once the typed number has all its digits for the picked country (e.g. Saudi
+ * «05xxxxxxxx» or «5xxxxxxxx»), so the form can move on to the company step.
+ * Countries not in the table need at least 8 digits.
+ */
+export function isPhoneComplete(country: string, dial: string, local: string): boolean {
+  const full = composePhone(dial, local).replace(/^\+/, '')
+  if (!full) return false
+  const national = dial && full.startsWith(dial) ? full.slice(dial.length) : full
+  return national.length >= (NATIONAL_LENGTH[country] ?? 8)
+}
+
+/** The personal step is done: two-part name, a valid email and a complete phone number. */
+export function isPersonalComplete(form: Pick<BookingForm, 'fullName' | 'email' | 'phone' | 'country'>, dial: string): boolean {
+  return (
+    form.fullName.trim().split(/\s+/).filter(Boolean).length >= 2 &&
+    EMAIL_PATTERN.test(form.email.trim()) &&
+    isPhoneComplete(form.country, dial, form.phone)
+  )
+}
+
+export function planLabel(value: string): string {
+  return planById(value)?.label ?? ''
+}
+
+/** The sector as the CRM should read it: the option label, or the typed sector for «أخرى». */
+export function sectorLabel(form: Pick<BookingForm, 'sector' | 'sectorOther'>): string {
+  if (form.sector === OTHER_SECTOR) return form.sectorOther.trim().replace(/\s+/g, ' ')
+  return SECTORS.find((item) => item.value === form.sector)?.label ?? ''
+}
 
 /** Normalised payload sent to `/api/leads` and mapped to a Bitrix24 lead. */
 export type BookingPayload = {
@@ -27,6 +113,10 @@ export type BookingPayload = {
   country: string
   /** English country name, used for `ADDRESS_COUNTRY`. */
   countryName: string
+  /** Business sector (option label, or the visitor's own text for «أخرى»). */
+  sector?: string
+  /** Package the visitor wants (option label). */
+  plan?: string
   website?: string
   /** Which landing form sent it (CRM source label). */
   source?: BookingSource
@@ -109,6 +199,46 @@ export function normalizePhoneNumber(input: string): string {
   return normalized.startsWith('00') ? `+${normalized.slice(2)}` : normalized
 }
 
+/** True when the typed number already carries its own country code (`+…` or `00…`). */
+export function isInternationalPhone(input: string): boolean {
+  const normalized = normalizePhone(input)
+  return normalized.startsWith('+') || normalized.startsWith('00')
+}
+
+/**
+ * The full international number from the picked dial code and the typed number.
+ * A number typed with its own `+`/`00` prefix wins; a national number loses its
+ * leading zeros (`0501234567` → `+966501234567`). Empty stays empty.
+ */
+export function composePhone(dial: string, local: string): string {
+  const normalized = normalizePhoneNumber(local)
+  if (!normalized || normalized.startsWith('+')) return normalized
+  const national = normalized.replace(/^0+/, '')
+  if (!national) return ''
+  return dial ? `+${dial}${national}` : national
+}
+
+/**
+ * The country whose dial code starts a full international number (longest code wins).
+ * `preferred` keeps the visitor's current pick when it shares the code (e.g. +1, +44).
+ */
+export function detectDialCountry<T extends { code: string; dial: string }>(
+  phone: string,
+  countries: readonly T[],
+  preferred?: string,
+): T | undefined {
+  const digits = normalizePhoneNumber(phone).replace(/^\+/, '')
+  if (!digits) return undefined
+  let best: T | undefined
+  for (const country of countries) {
+    if (!country.dial || !digits.startsWith(country.dial)) continue
+    const longer = !best || country.dial.length > best.dial.length
+    const sameButPreferred = best && country.dial.length === best.dial.length && country.code === preferred
+    if (longer || sameButPreferred) best = country
+  }
+  return best
+}
+
 /** Returns an absolute `https://` URL, or `''` when the value is not a valid web address. */
 export function normalizeWebsite(input: string): string {
   const raw = input.trim()
@@ -145,8 +275,61 @@ export function employeesRange(value: string): EmployeeRange | undefined {
   return EMPLOYEE_RANGES.find((range) => range.value === value)
 }
 
-/** Client + server validation. Keys match the form field ids. */
-export function validateBooking(form: BookingForm): Partial<Record<BookingField, string>> {
+/** The employee band a head count falls into. */
+export function employeesBandFor(count: number): EmployeeRange | undefined {
+  return EMPLOYEE_RANGES.find((range) => count >= range.min && count <= range.max)
+}
+
+/** «عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم»: a whole number inside the picked package's range. */
+export function validateTrainees(input: string, planValue = ''): string | undefined {
+  const value = toLatinDigits(input).trim()
+  const plan = planById(planValue)
+  if (!value) return plan ? 'أدخل عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم.' : 'اختر الباقة أولاً، ثم أدخل العدد.'
+  if (!/^\d+$/.test(value)) return 'أدخل عدداً صحيحاً، مثل 25.'
+  const count = Number(value)
+  if (count < 1) return 'أدخل موظفاً واحداً على الأقل.'
+  if (count > 100000) return 'العدد كبير جداً.'
+  if (plan && (count < plan.min || count > plan.max)) {
+    const name = plan.label.replace(/ \(.*\)$/, '')
+    const size = plan.max >= 100000 ? `من ${plan.min} موظف أو أكثر` : `من ${plan.min} إلى ${plan.max} موظفاً`
+    return `${name} لفريق ${size}. غيّر العدد أو الباقة.`
+  }
+  return undefined
+}
+
+/**
+ * The form as the visitor filled it → the payload-shaped form (full phone number,
+ * employee band and count derived from `trainees`) and every error, keyed by the
+ * visible field.
+ */
+export function prepareBooking(form: BookingForm, dial: string): {
+  complete: BookingForm
+  errors: Partial<Record<BookingField, string>>
+} {
+  const traineesError = validateTrainees(form.trainees, form.plan)
+  const count = traineesError ? 0 : Number(toLatinDigits(form.trainees).trim())
+  const complete: BookingForm = {
+    ...form,
+    phone: composePhone(dial, form.phone),
+    employees: traineesError ? '' : (employeesBandFor(count)?.value ?? ''),
+    salesEmployees: traineesError ? '' : String(count),
+  }
+  const errors = validateBooking(complete)
+  delete errors.employees
+  delete errors.salesEmployees
+  if (traineesError) errors.trainees = traineesError
+  return { complete, errors }
+}
+
+/**
+ * Client + server validation. Keys match the form field ids. `form.phone` is the full
+ * international number (see `composePhone`). The server passes `sectorRequired: false`
+ * for payloads from pages built before the sector field existed.
+ */
+export function validateBooking(
+  form: BookingForm,
+  { sectorRequired = true, planRequired = true }: { sectorRequired?: boolean; planRequired?: boolean } = {},
+): Partial<Record<BookingField, string>> {
   const errors: Partial<Record<BookingField, string>> = {}
   const company = form.company.trim()
   const fullName = form.fullName.trim()
@@ -161,11 +344,11 @@ export function validateBooking(form: BookingForm): Partial<Record<BookingField,
   } else if (fullName.length > 150) errors.fullName = 'الاسم طويل جداً.'
 
   const phone = normalizePhoneNumber(form.phone)
-  if (!phone) errors.phone = 'أدخل رقم الهاتف.'
+  if (!phone) errors.phone = 'أدخل رقم الجوال.'
   else if (!/^\+?\d{8,15}$/.test(phone)) {
-    errors.phone = 'أدخل رقماً صحيحاً مع رمز الدولة، مثل ‎+966501234567.'
+    errors.phone = 'أدخل رقم جوال صحيحاً، مثل 501234567.'
   } else if (!phone.startsWith('+') && phone.startsWith('0')) {
-    errors.phone = 'أضف رمز الدولة بدلاً من الصفر، مثل ‎+966501234567.'
+    errors.phone = 'اختر رمز الدولة ثم أدخل الرقم، مثل 501234567.'
   }
 
   const email = form.email.trim()
@@ -188,8 +371,32 @@ export function validateBooking(form: BookingForm): Partial<Record<BookingField,
     }
   }
 
-  if (!form.country.trim()) errors.country = 'اختر الدولة.'
-  else if (!/^[A-Z]{2}$/.test(form.country.trim())) errors.country = 'اختر دولة من القائمة.'
+  // The country comes from the phone's dial-code picker, so its error belongs to the phone.
+  if (!/^[A-Z]{2}$/.test(form.country.trim()) && !errors.phone) errors.phone = 'اختر رمز الدولة من القائمة.'
+
+  const plan = form.plan.trim()
+  if (plan || planRequired) {
+    if (!plan) errors.plan = 'اختر الباقة التي تناسبك.'
+    else if (!planById(plan)) errors.plan = 'اختر باقة من القائمة.'
+    else if (/^\d+$/.test(sales)) {
+      // The team size must sit inside the package's range (the server checks it too).
+      const picked = planById(plan)
+      const value = Number(sales)
+      if (picked && (value < picked.min || value > picked.max)) errors.salesEmployees = 'العدد خارج نطاق الباقة.'
+    }
+  }
+
+  const sector = form.sector.trim()
+  if (sector || sectorRequired) {
+    if (!sector) errors.sector = 'اختر قطاع الشركة.'
+    else if (!SECTORS.some((item) => item.value === sector)) errors.sector = 'اختر قطاعاً من القائمة.'
+    else if (sector === OTHER_SECTOR) {
+      const other = form.sectorOther.trim()
+      if (!other) errors.sectorOther = 'اكتب قطاع شركتك.'
+      else if (other.length < 2) errors.sectorOther = 'اسم القطاع قصير جداً.'
+      else if (other.length > 100) errors.sectorOther = 'اسم القطاع طويل جداً.'
+    }
+  }
 
   if (form.website.trim()) {
     if (form.website.trim().length > 300) errors.website = 'الرابط طويل جداً.'
@@ -209,12 +416,22 @@ export function toBookingPayload(form: BookingForm, countryName?: string): Booki
     salesEmployees: Number(toLatinDigits(form.salesEmployees).trim()),
     country: form.country.trim().toUpperCase(),
     countryName: (countryName?.trim() || form.country.trim()).slice(0, 120),
+    sector: sectorLabel(form) || undefined,
+    plan: planLabel(form.plan) || undefined,
     website: normalizeWebsite(form.website) || undefined,
   }
 }
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
+}
+
+/** The payload carries the sector label; map it back to the form's option (or «أخرى» + text). */
+function sectorFormFields(label: string): Pick<BookingForm, 'sector' | 'sectorOther'> {
+  const value = label.trim()
+  if (!value) return { sector: '', sectorOther: '' }
+  const option = SECTORS.find((item) => item.value !== OTHER_SECTOR && item.label === value)
+  return option ? { sector: option.value, sectorOther: '' } : { sector: OTHER_SECTOR, sectorOther: value }
 }
 
 /** Server-side counterpart of `toBookingPayload`: rejects anything the form would not send. */
@@ -232,10 +449,14 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
         ? String(record.salesEmployees)
         : asString(record.salesEmployees),
     country: asString(record.country),
+    ...sectorFormFields(asString(record.sector)),
+    trainees: '',
+    plan: PLANS.find((item) => item.label === asString(record.plan).trim())?.value ?? asString(record.plan),
     website: asString(record.website),
   }
 
-  const errors = validateBooking(form)
+  // Pages built before a field existed don't send it; accept those leads.
+  const errors = validateBooking(form, { sectorRequired: 'sector' in record, planRequired: 'plan' in record })
   if (Object.keys(errors).length > 0) throw new Error('INVALID_BOOKING')
 
   const payload = toBookingPayload(form, asString(record.countryName))
@@ -260,7 +481,7 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
  * - UF_CRM_1763654826992   ← No_of_employees free text (exact band)
  * - UF_CRM_1762887230142   ← Country enum (SA/BH/QA only)
  * - ADDRESS_COUNTRY[_CODE] ← every country
- * - COMMENTS               ← sales-team size (no dedicated lead field exists)
+ * - COMMENTS               ← employees to train + sector + package (no dedicated lead fields exist)
  */
 export function buildLeadFields(
   payload: BookingPayload,
@@ -281,7 +502,13 @@ export function buildLeadFields(
     ADDRESS_COUNTRY: payload.countryName,
     ADDRESS_COUNTRY_CODE: payload.country,
     UF_CRM_1763654826992: range?.label ?? '',
-    COMMENTS: `عدد موظفي المبيعات في الشركة: ${payload.salesEmployees}`,
+    COMMENTS: [
+      `عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم: ${payload.salesEmployees}`,
+      payload.sector ? `القطاع: ${payload.sector}` : '',
+      payload.plan ? `الباقة: ${payload.plan}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n'),
   }
 
   if (last) fields.LAST_NAME = last

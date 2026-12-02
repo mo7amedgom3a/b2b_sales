@@ -10,6 +10,14 @@ const Below = lazy(() => import('./Below'))
 const MinimalLanding = lazy(() => import('./landings/MinimalLanding'))
 const DirectLanding = lazy(() => import('./landings/DirectLanding'))
 
+/** Indexed topic pages (see src/config/pages.json); each is its own chunk. */
+const topicRoutes: Record<string, ReturnType<typeof lazy>> = {
+  '/how': lazy(() => import('./topics/how/HowPage')),
+  '/ai': lazy(() => import('./topics/ai/AiPage')),
+  '/pricing': lazy(() => import('./topics/pricing/PricingPage')),
+  '/paths': lazy(() => import('./topics/paths/PathsPage')),
+}
+
 function BelowFallback() {
   return (
     <div className="section section--tight">
@@ -82,6 +90,15 @@ export default function App() {
     return (
       <Suspense fallback={<LandingFallback />}>
         <MinimalLanding />
+      </Suspense>
+    )
+  }
+
+  const Topic = topicRoutes[path]
+  if (Topic) {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <Topic />
       </Suspense>
     )
   }

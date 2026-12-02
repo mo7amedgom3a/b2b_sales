@@ -1,4 +1,3 @@
-import { Clock3 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { hero, video } from '../../content/ar'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
@@ -112,10 +111,6 @@ export function Hero() {
             <div className="hero__ctas">
               <HeroEmailCta />
             </div>
-            <p className="hero__note">
-              <Clock3 aria-hidden="true" />
-              {hero.note}
-            </p>
           </div>
 
           <HeroVisual />

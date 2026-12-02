@@ -17,6 +17,9 @@ import { useInViewAutoplay } from '../../motion/useInViewAutoplay'
 
 const stepIcons = [Stethoscope, PenTool, Rocket, TrendingUp] as const
 
+/** The small time/scale chip; steps without one (diagnosis, plan design) show none. */
+const metaOf = (step: (typeof how.steps)[number]) => ('meta' in step ? step.meta : undefined)
+
 /** Node centres in % of the orbit box — clockwise from top-right (RTL reading start). */
 const positions = [
   { x: 80, y: 20 },
@@ -100,11 +103,10 @@ export function HowOrbit() {
               </span>
               <span className="orbit-node__head">
                 <Icon className="orbit-node__icon" aria-hidden="true" />
-                <span className="orbit-node__num">{item.num}</span>
               </span>
               <span className="orbit-node__title">{item.title}</span>
               <span className="orbit-node__label">{item.label}</span>
-              <span className="orbit-node__meta">{item.meta}</span>
+              {metaOf(item) ? <span className="orbit-node__meta">{metaOf(item)}</span> : null}
             </button>
           )
         })}
@@ -128,16 +130,19 @@ export function HowOrbit() {
                 <h3 className="orbit-preview__title">{step.title}</h3>
                 <span className="orbit-preview__label">{step.label}</span>
               </div>
-              <div className="orbit-preview__meta">
-                <span>
-                  <Clock3 aria-hidden="true" /> {step.meta}
-                </span>
-                <span>الخطوة {step.num}</span>
-              </div>
+              {metaOf(step) ? (
+                <div className="orbit-preview__meta">
+                  <span>
+                    <Clock3 aria-hidden="true" /> {metaOf(step)}
+                  </span>
+                </div>
+              ) : null}
             </div>
 
             <ul className="orbit-preview__features">
-              {step.features.map(([name, tagline], index) => (
+              {step.features.map((feature, index) => {
+                const [name, tagline] = feature as readonly [string, string?]
+                return (
                 <motion.li
                   key={name}
                   initial={reduce ? false : { opacity: 0, x: -10 }}
@@ -146,10 +151,15 @@ export function HowOrbit() {
                 >
                   <ArrowLeft aria-hidden="true" />
                   <b>{name}</b>
-                  <span aria-hidden="true">•</span>
-                  <span>{tagline}</span>
+                  {tagline ? (
+                    <>
+                      <span aria-hidden="true">•</span>
+                      <span>{tagline}</span>
+                    </>
+                  ) : null}
                 </motion.li>
-              ))}
+                )
+              })}
               <li className="orbit-preview__output">
                 <Check aria-hidden="true" />
                 <span>

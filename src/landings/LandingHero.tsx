@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { hero } from '../content/ar'
 import { CountUp } from '../motion/CountUp'
 import { Button } from '../ui/Button'
@@ -6,7 +6,7 @@ import { HeroVisual } from '../sections/hero/HeroVisual'
 
 const results = [
   { value: 20, prefix: '+', suffix: '%', label: 'في المبيعات، فريق الأصول العقارية' },
-  { value: 15, prefix: '−', suffix: '%', label: 'في مدة دورة البيع، الفريق نفسه' },
+  { value: 15, prefix: '', suffix: '%', label: 'صفقات تُغلق أسرع، وبنفس الفريق' },
   { value: 10000, prefix: '+', suffix: '', label: 'موظف مبيعات مؤهل مع ماستري' },
 ] as const
 
@@ -25,7 +25,7 @@ export function LandingHero() {
           </p>
           <h1 className="hero__title" id="lp-hero-title">
             <span className="hero__title-main">
-              فريقك يخسر صفقات <span className="lp-accent">ليست خاسرة</span>
+              فريقك يخسر صفقات <span className="lp-accent">كانت لك</span>
             </span>
           </h1>
           <div className="hero__ctas">
@@ -33,14 +33,7 @@ export function LandingHero() {
               {hero.primary}
               <ArrowRight className="btn-arrow icon-inline" size={20} aria-hidden="true" />
             </Button>
-            <Button href="#offer" variant="ghost" size="lg">
-              شاهد الحل
-            </Button>
           </div>
-          <p className="hero__note">
-            <Clock3 aria-hidden="true" />
-            {hero.note}
-          </p>
           <ul className="lp-results" aria-label="نتائج عملاء ماستري">
             {results.map((item) => (
               <li key={item.label}>
@@ -49,7 +42,7 @@ export function LandingHero() {
                   value={item.value}
                   prefix={item.prefix}
                   suffix={item.suffix}
-                  label={`${item.prefix}${item.value}${item.suffix} ${item.label}`}
+                  label={`${item.prefix}${item.value.toLocaleString('en-US')}${item.suffix} ${item.label}`}
                 />
                 <span className="lp-result__label">{item.label}</span>
               </li>

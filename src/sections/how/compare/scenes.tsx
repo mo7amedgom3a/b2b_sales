@@ -193,7 +193,7 @@ export function PracticeScene() {
     <div className="cmp-scene cmp-chat">
       <div className="cmp-chat__head">
         <span className="cmp-chat__badge">
-          <Bot aria-hidden="true" /> محاكاة مع كوتش AI
+          <Bot aria-hidden="true" /> كوتش المحاكاة الذكي
         </span>
         <span className="cmp-chat__persona">{coachChat.persona}</span>
       </div>

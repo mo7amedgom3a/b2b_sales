@@ -11,7 +11,9 @@
 @import "./styles/sections/how-pillars.css";
 @import "./styles/sections/ai.css";
 @import "./styles/sections/tabrail.css";
+@import "./styles/sections/scroll-stack.css";
 @import "./landings/landings.css";
+@import "./topics/topics.css";
 
 /* `dark:` utilities follow the site theme toggle (useTheme always sets data-theme). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -328,10 +330,52 @@ a { color: inherit; }
   transform-origin: right center;
   transform: scaleX(0);
 }
+/* Phone menu (NavSheet): fixed right under the header wherever the page is scrolled. */
 .nav__mobile {
-  border-block-start: 1px solid var(--line);
+  position: fixed;
+  inset-inline: 0;
+  top: var(--sheet-top, var(--header-h));
+  z-index: 2;
+  max-height: calc(100dvh - var(--sheet-top, var(--header-h)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  border-radius: 0 0 20px 20px;
   background: var(--surface);
-  padding-block: 12px 20px;
+  padding-block: 8px 20px;
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .35);
+  transform-origin: top center;
+}
+.nav__backdrop {
+  position: fixed;
+  inset: var(--sheet-top, var(--header-h)) 0 0;
+  z-index: 1;
+  background: rgba(10, 10, 14, .42);
+}
+.nav__mobile[data-state="open"] { animation: nav-sheet-in .38s cubic-bezier(.22, 1, .36, 1) both; }
+.nav__mobile[data-state="closed"] { animation: nav-sheet-out .26s cubic-bezier(.4, 0, 1, 1) both; }
+.nav__backdrop[data-state="open"] { animation: nav-fade-in .3s ease both; }
+.nav__backdrop[data-state="closed"] { animation: nav-fade-in .26s ease reverse both; }
+.nav__mobile[data-state="open"] .nav__mobile-list li,
+.nav__mobile[data-state="open"] .nav__mobile-actions {
+  animation: nav-item-in .42s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(90ms + var(--i, 0) * 45ms);
+}
+@keyframes nav-sheet-in {
+  from { opacity: 0; transform: translateY(-14px) scaleY(.96); clip-path: inset(0 0 100% 0 round 0 0 20px 20px); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 0 0 20px 20px); }
+}
+@keyframes nav-sheet-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-10px) scaleY(.97); }
+}
+@keyframes nav-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nav-item-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .nav__mobile[data-state],
+  .nav__backdrop[data-state],
+  .nav__mobile[data-state] .nav__mobile-list li,
+  .nav__mobile[data-state] .nav__mobile-actions { animation: none; }
 }
 .nav__mobile-list { list-style: none; margin: 0; padding: 0; }
 .nav__mobile-list a {
@@ -1185,7 +1229,7 @@ a { color: inherit; }
 }
 .story__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(20px, 3vw, 40px);
   align-items: stretch;
   margin-block-start: 28px;
@@ -1233,6 +1277,22 @@ a { color: inherit; }
   unicode-bidi: isolate;
 }
 .story-result__label { margin-block-start: 6px; font-size: 12px; line-height: 18px; color: rgba(255,255,255,.72); }
+
+/* The results band sits under the video (client, 2026-12-02): label, then the three figures in a row. */
+.story-results-row { margin-block-start: clamp(20px, 3vw, 32px); }
+.story-results-row .story-results {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+.story-results-row .story-result { border-block-start: 0; padding-block-start: 0; padding-inline-start: clamp(14px, 2vw, 24px); border-inline-start: 1px solid rgba(255,255,255,.16); }
+.story-results-row .story-results__label { font-size: 14px; line-height: 1.5; }
+@media (max-width: 720px) {
+  .story-results-row .story-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .story-results-row .story-results > div:first-child { grid-column: 1 / -1; }
+  .story-results-row .story-result:nth-child(2) { border-inline-start: 0; padding-inline-start: 0; }
+  .story-results-row .story-result__value { font-size: 22px; white-space: nowrap; }
+}
 
 .story-video {
   display: grid;
@@ -1286,21 +1346,6 @@ a { color: inherit; }
   line-height: 1.7;
   font-weight: 500;
 }
-.story-quotes {
-  display: grid;
-  gap: 10px;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.story-quotes li {
-  padding-inline-start: 14px;
-  border-inline-start: 2px solid var(--coral);
-  font-family: var(--font-arabic);
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--text-muted);
-}
 .story-quote__by { margin-block-start: 12px; font-family: var(--font-body); font-size: 12px; line-height: 18px; color: var(--text-muted); }
 .story-quote__placeholder {
   display: inline-flex;
@@ -1332,6 +1377,31 @@ a { color: inherit; }
 .testimonial__mark { font-family: var(--font-arabic); font-size: 40px; line-height: 1; color: var(--coral); height: 24px; }
 .testimonial__quote { font-size: 13px; line-height: 1.85; color: var(--text); flex: 1; }
 .testimonial__person { display: flex; align-items: center; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
+.story-company { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; font-size: 14px; font-weight: 700; }
+
+/* Client logo in one flat tone (mono asset as a mask), like the proof-band logo belt. */
+.mono-logo {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--mono-logo) center / contain no-repeat;
+  mask: var(--mono-logo) center / contain no-repeat;
+}
+.story-company__logo { width: 72px; height: 44px; color: var(--text); opacity: .85; }
+.testimonial__logo { width: 76px; height: 34px; color: var(--text); opacity: .8; }
+
+/* Testimonials: an endless belt of equal-height cards. */
+.testimonials__belt .marquee__group { align-items: stretch; gap: 16px; padding-inline-end: 16px; padding-block: 4px; }
+.testimonials__belt .testimonial { width: 360px; flex: none; text-align: start; }
+.testimonials__belt .testimonial__quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 559px) {
+  .testimonials__belt .testimonial { width: 280px; }
+}
 .testimonial__name { font-size: 12px; line-height: 18px; font-weight: 700; }
 .testimonial__role { font-size: 10px; line-height: 15px; color: var(--text-muted); }
 @media (max-width: 899px) {
@@ -1530,7 +1600,11 @@ a { color: inherit; }
 .addons__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-block-end: 16px; }
 .addons__head h3 { font-size: 24px; line-height: 1.4; font-weight: 700; }
 .addons__head p { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.addons__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.addons__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+/* Five cards, no empty slot: three across the first row, the last two share the second. */
+.addons__grid > .addon { grid-column: span 2; }
+.addons__grid > .addon:nth-last-child(-n + 2):nth-child(3n + 1),
+.addons__grid > .addon:nth-last-child(-n + 2):nth-child(3n + 1) + .addon { grid-column: span 3; }
 .addon { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
 .addon__index { font-size: 10px; line-height: 15px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .addon h4 { margin-block-start: 6px; font-size: 15px; line-height: 1.5; font-weight: 700; }
@@ -1553,9 +1627,15 @@ a { color: inherit; }
   .fmatrix__cell svg { width: 15px; height: 15px; }
   .fmatrix__pill { padding: 0; background: none; font-size: 10.5px; line-height: 1.35; font-weight: 600; }
   .addons__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .addons__grid > .addon,
+  .addons__grid > .addon:nth-last-child(-n + 2):nth-child(3n + 1),
+  .addons__grid > .addon:nth-last-child(-n + 2):nth-child(3n + 1) + .addon { grid-column: auto; }
+  /* An odd last card takes the full row (doubled class: must beat the desktop pairing rule above). */
+  .addons__grid.addons__grid > .addon:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 559px) {
   .addons__grid { grid-template-columns: 1fr; }
+  .addons__grid.addons__grid > .addon:last-child:nth-child(odd) { grid-column: auto; }
 }
 
 /* ---------- FAQ ---------- */
@@ -1800,6 +1880,31 @@ a { color: inherit; }
 }
 .country-select__check { flex: none; width: 15px; height: 15px; color: var(--accent); }
 .country-select__empty { padding: 14px 10px; font-size: 13px; color: var(--text-muted); text-align: center; }
+
+/* ---------- Phone: dial-code picker + number (laid out LTR) ---------- */
+.phone-input { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px; }
+/* The list opens wider than the narrow code box, over the number field (group is LTR). */
+.country-select--dial .country-select__list { left: 0; right: auto; width: min(340px, calc(100vw - 48px)); }
+.country-select--dial .country-select__input { padding-inline: 38px 30px; font-variant-numeric: tabular-nums; }
+.country-select--dial .country-select__flag-slot { inset-inline-start: 11px; }
+.country-select--dial .country-select__chevron { inset-inline-end: 10px; width: 14px; height: 14px; margin-block-start: -7px; }
+.country-select--dial .country-select__en { display: inline; font-size: 12px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.country-select--dial .country-select__code { display: none; }
+.phone-input__number { min-width: 0; }
+/* Touch screens: the phone's own picker, invisible, over the `+966` face. */
+.country-select__face { display: flex; align-items: center; font-variant-numeric: tabular-nums; color: var(--text); }
+.country-select__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px; /* iOS zooms into anything smaller */
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.country-select--native:focus-within .country-select__face { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 560px) {
   .country-select__en { display: none; }
   .country-select__option { min-height: 44px; }
@@ -1961,23 +2066,6 @@ a { color: inherit; }
 }
 .dialog__placeholder h4 { font-size: 18px; line-height: 1.4; font-weight: 700; }
 .dialog__placeholder p { font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-
-/* ---------- Dev-only TODO markers ---------- */
-.dev-todo {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: 4px;
-  padding: 1px 6px;
-  border-radius: var(--radius-tag);
-  background: var(--purple);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 9px;
-  line-height: 14px;
-  font-weight: 600;
-  vertical-align: middle;
-}
 
 /* ---------- Keyframes ---------- */
 @keyframes ma-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
@@ -2209,6 +2297,8 @@ a { color: inherit; }
   pointer-events: none;
 }
 .glass-text__inner { position: relative; z-index: 1; }
+/* Client request (2026-12-02): no box around section titles. The blur/slide reveal stays. */
+.glass-panel, .glass-sheen { display: none; }
 .glass-sheen {
   position: absolute;
   inset: 0;
@@ -3111,6 +3201,7 @@ tbody .ma-table__row { animation: ma-row-in .45s var(--ease-out) both; }
 .path-course__meta > span { display: inline-flex; align-items: center; gap: 4px; }
 .path-course__meta svg { width: 11px; height: 11px; }
 .path-course__trainer { color: var(--text); font-weight: 600; }
+.path-course__trainer-photo { display: inline-flex; flex: none; }
 .trainer-stack { display: flex; align-items: center; gap: 10px; margin-block-start: 10px; font-size: 11px; color: var(--text-muted); }
 .trainer-stack > span { display: inline-flex; align-items: center; gap: 4px; }
 .trainer-stack > span svg { width: 12px; height: 12px; }
@@ -3186,7 +3277,6 @@ tbody .ma-table__row { animation: ma-row-in .45s var(--ease-out) both; }
 .product-card__media:not([class*="product-card__media--"]) ~ * .product-card__index { color: var(--text); }
 .form-card { border-color: var(--line); }
 .ma-tag:not([class*="ma-tag--"]) { background: var(--fill-soft); color: var(--text); }
-.dev-todo { color: var(--ink); }
 
 /* ---------- Client logos: Framer-style belt ---------- */
 .logos__label {

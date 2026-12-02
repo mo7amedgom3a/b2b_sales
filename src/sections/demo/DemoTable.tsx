@@ -132,7 +132,7 @@ function GapsResult() {
 const fallbackModules = [
   { name: 'فهم اعتراضات التأمين', meta: 'الأسبوع 1', done: true },
   { name: 'التفاوض على الشروط', meta: 'الأسبوع 2', done: true },
-  { name: 'محاكاة مع كوتش AI', meta: 'الأسبوع 3', done: false },
+  { name: 'كوتش المحاكاة الذكي', meta: 'الأسبوع 3', done: false },
   { name: 'تطبيق على صفقة حقيقية', meta: 'الأسبوع 4', done: false },
 ] as const
 
@@ -194,7 +194,7 @@ function PathResult({ courses }: { courses: DemoCourse[] }) {
 
 const fallbackFormats = [
   { icon: Video, name: 'الدرس 12: إدارة الاعتراضات', meta: 'اليوم · 12 دقيقة', progress: 60, tone: 'coral' },
-  { icon: Bot, name: 'محاكاة يومية مع كوتش AI', meta: 'سلسلة 12 يوماً', progress: 35, tone: 'yellow' },
+  { icon: Bot, name: 'محاكاة يومية مع كوتش المحاكاة الذكي', meta: 'سلسلة 12 يوماً', progress: 35, tone: 'yellow' },
   { icon: Radio, name: 'بث مباشر: تفاوض متقدم', meta: 'الخميس · 60 دقيقة', progress: 8, tone: 'sky' },
 ] as const
 
@@ -333,6 +333,15 @@ function Result({ kind, courses }: { kind: HeroDemoKind; courses: DemoCourse[] }
   if (kind === 'training') return <TrainResult courses={courses} />
   if (kind === 'sim') return <SimResult />
   return <DashResult />
+}
+
+/**
+ * One answer view on its own, without the prompt rail (the topic pages show one per
+ * section). A new `run` replays its animation without fetching the courses again.
+ */
+export function DemoResult({ kind, run = 0 }: { kind: HeroDemoKind; run?: number }) {
+  const { courses } = useDemoCourses(6)
+  return <Result kind={kind} courses={courses} key={run} />
 }
 
 /* ---------- The tab demo: type the prompt, then reveal the answer (no tool calls) ---------- */

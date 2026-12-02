@@ -3,7 +3,6 @@ import {
   Building2,
   CalendarClock,
   ChevronDown,
-  Clock3,
   Globe,
   Headset,
   Layers,
@@ -32,6 +31,7 @@ import { useInViewAutoplay } from '../motion/useInViewAutoplay'
 import { TypewriterChars } from '../motion/TypewriterText'
 import { useExitGhosts, useTypewriter } from '../motion/useTypewriter'
 import { Reveal } from '../motion/Reveal'
+import { LearnMore } from '../ui/LearnMore'
 import { SecHead } from '../ui/SecHead'
 import { Tag } from '../ui/Tag'
 
@@ -66,13 +66,12 @@ function CourseRow({ course, index }: { course: PathCourse; index: number }) {
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.32, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
     >
-      <span className="path-course__step">{index + 1}</span>
-      <span className="path-course__thumb">
-        {course.image ? (
-          <img src={course.image} alt="" loading="lazy" referrerPolicy="no-referrer" />
-        ) : (
-          <BookOpen aria-hidden="true" />
-        )}
+      {/* Course name + trainer only: thumbnail, duration and lesson count were removed (client request, 2026-12-02). */}
+      <span className="path-course__trainer-photo">
+        <Avatar className="size-10">
+          {course.avatar ? <AvatarImage src={course.avatar} alt="" /> : null}
+          <AvatarFallback className="text-[13px]">{initialOf(course.instructor)}</AvatarFallback>
+        </Avatar>
       </span>
       <span className="path-course__body">
         <a
@@ -83,27 +82,11 @@ function CourseRow({ course, index }: { course: PathCourse; index: number }) {
         >
           {course.title}
         </a>
-        <span className="path-course__meta">
-          {course.instructor ? (
-            <span className="path-course__trainer">
-              <Avatar className="size-[18px]">
-                {course.avatar ? <AvatarImage src={course.avatar} alt="" /> : null}
-                <AvatarFallback className="text-[9px]">{initialOf(course.instructor)}</AvatarFallback>
-              </Avatar>
-              {course.instructor}
-            </span>
-          ) : null}
-          {course.duration ? (
-            <span>
-              <Clock3 aria-hidden="true" /> {course.duration}
-            </span>
-          ) : null}
-          {course.lessons ? (
-            <span>
-              <Layers aria-hidden="true" /> {course.lessons} درساً
-            </span>
-          ) : null}
-        </span>
+        {course.instructor ? (
+          <span className="path-course__meta">
+            <span className="path-course__trainer">{course.instructor}</span>
+          </span>
+        ) : null}
       </span>
     </motion.li>
   )
@@ -131,7 +114,8 @@ function TrainerStack({ courses }: { courses: PathCourse[] }) {
   )
 }
 
-export function Paths({ sectionIndex = '05' }: { sectionIndex?: string } = {}) {
+/** `showLearnMore={false}` on /paths itself, where the link would point back to the same page. */
+export function Paths({ sectionIndex = '05', showLearnMore = true }: { sectionIndex?: string; showLearnMore?: boolean } = {}) {
   const reduce = useReducedMotion()
   const { ref, paused, hoverProps } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.25 })
   /** Expanded option groups: «الفجوات والجدارات» starts open, the rest show only their pick. */
@@ -359,6 +343,8 @@ export function Paths({ sectionIndex = '05' }: { sectionIndex?: string } = {}) {
             </Reveal>
           </div>
         </div>
+
+        {showLearnMore ? <LearnMore page="paths" /> : null}
       </div>
     </section>
   )

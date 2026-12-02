@@ -10,12 +10,12 @@ export function CloseBand() {
         <Reveal>
           <div>
             <h2 id="lp-close-title">اعرف أين يقف فريقك</h2>
-            <p>30 دقيقة، دون التزام.</p>
+            <p>جلسة استشارية مع مستشار متخصص في قطاعك.</p>
           </div>
         </Reveal>
         <Reveal delay={0.08}>
           <Button href="#booking" variant="primary" size="lg">
-            احجز جلسة تشخيص
+            احجز جلسة استشارية
             <ArrowRight className="btn-arrow icon-inline" size={20} aria-hidden="true" />
           </Button>
         </Reveal>

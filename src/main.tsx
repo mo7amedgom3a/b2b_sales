@@ -6,9 +6,11 @@ import './styles/tokens.css'
 import './styles/components.css'
 import './index.css'
 import App from './App.tsx'
+import { installAnchorScroll } from './lib/anchorScroll'
 import { captureAttribution } from './lib/attribution'
 
 captureAttribution()
+installAnchorScroll()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

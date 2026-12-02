@@ -22,7 +22,7 @@ type FooterProps = {
 export function Footer({
   links = navLinks,
   ctaHref = '#booking',
-  ctaLabel = 'احجز جلسة تشخيص',
+  ctaLabel = 'احجز جلسة استشارية',
 }: FooterProps = {}) {
   return (
     <footer className="footer">

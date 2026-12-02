@@ -1,0 +1,338 @@
+/* ---------------------------------------------------------------
+   Topic pages — /how, /ai, /paths, /pricing.
+   Same tokens and flat rules as the main site: no new colours, no
+   divider lines between sections (bands separate groups instead).
+   --------------------------------------------------------------- */
+
+/* The sticky section bar sits under the header: anchors must clear both. */
+.tp-page { --jump-h: 94px; --container: 1320px; }
+.tp-page [id] { scroll-margin-top: calc(var(--header-h) + var(--jump-h) + 12px); }
+
+/* ---------- Hero ---------- */
+.tp-hero .hero__copy { text-align: center; }
+.tp-hero__lead {
+  max-width: 40em;
+  margin: 14px auto 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.85;
+  color: var(--text-muted);
+}
+.tp-hero .hero__ctas { justify-content: center; }
+.tp-hero .lp-results { margin-inline: auto; }
+.tp-hero__visual { width: min(1080px, 100%); margin-block-start: clamp(24px, 4vw, 48px); }
+
+/* ---------- Sticky section bar (the old tabs) ---------- */
+.tp-jump {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 30;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+.tp-jump__row {
+  display: flex;
+  min-height: var(--jump-h, 56px);
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.tp-jump__row::-webkit-scrollbar { display: none; }
+.tp-jump__track { position: relative; display: flex; flex: 1 0 auto; gap: 8px; align-items: center; min-width: 100%; }
+.tp-jump__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: var(--fill-soft);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
+}
+.tp-jump__chip svg { width: 14px; height: 14px; }
+.tp-jump__chip:hover { background: var(--fill-soft-hover); color: var(--text); }
+.tp-jump__chip.is-active { background: var(--coral); color: var(--ink); }
+.tp-jump__chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Section bar as connected nodes ---------- */
+/* Dark theme paints every icon coral (index.css); here the icon follows its node's colour,
+   otherwise it vanishes on the coral active node. */
+:root[data-theme="dark"] .tp-jump svg.lucide { color: currentColor; }
+.tp-jump--nodes .tp-jump__track { gap: 0; align-items: flex-start; padding-block: 10px 8px; }
+.tp-jump__curve { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.tp-jump__node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 118px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.tp-jump__dot {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: background-color .3s var(--ease-out), border-color .3s var(--ease-out), color .3s var(--ease-out), transform .3s var(--ease-out), box-shadow .3s var(--ease-out);
+}
+.tp-jump__dot svg { width: 17px; height: 17px; }
+.tp-jump__label { max-width: 13em; font-size: 12px; font-weight: 600; line-height: 1.4; text-align: center; transition: color .3s var(--ease-out); }
+.tp-jump__node:hover .tp-jump__dot { border-color: var(--line-strong); color: var(--text); }
+.tp-jump__node:hover .tp-jump__label { color: var(--text); }
+.tp-jump__node:focus-visible { outline: none; }
+.tp-jump__node:focus-visible .tp-jump__dot { outline: 2px solid var(--focus); outline-offset: 3px; }
+.tp-jump__node.is-done .tp-jump__dot { border-color: var(--coral); color: var(--coral); }
+.tp-jump__node.is-active .tp-jump__dot {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: var(--ink);
+  transform: scale(1.12);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--coral) 18%, transparent);
+}
+.tp-jump__node.is-active .tp-jump__label { color: var(--text); font-weight: 700; }
+
+/* The route: a dashed line that keeps flowing toward the end… */
+.tp-jump__line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 22%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 7;
+  animation: tp-route-flow 1.2s linear infinite;
+}
+@keyframes tp-route-flow { to { stroke-dashoffset: -12; } }
+/* …coral wherever the reader has already been (each gap draws itself in)… */
+.tp-jump__line-done {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .7s var(--ease-out);
+}
+.tp-jump__line-done.is-done { stroke-dashoffset: 0; }
+/* …and a light that travels it. */
+.tp-jump__spark { fill: var(--coral); filter: drop-shadow(0 0 5px var(--coral)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-jump__line { animation: none; }
+  .tp-jump__line-done, .tp-jump__dot { transition: none; }
+}
+
+/* ---------- Group heading ---------- */
+.tp-group {
+  padding-block: clamp(56px, 7vw, 96px) 0;
+  text-align: center;
+}
+.tp-group__title {
+  margin: 10px auto 0;
+  max-width: 20em;
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.4;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.tp-group__lead {
+  max-width: 40em;
+  margin: 12px auto 0;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text-muted);
+}
+
+/* ---------- Expanded section: text + live visual ---------- */
+/* Each expanded tab gets the room of a full screen (under the header and section bar),
+   with its content centred in it; the visual takes the larger column. */
+.tp-section.section { padding-block: clamp(56px, 7vw, 104px); }
+@media (min-width: 900px) {
+  .tp-section.section {
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--header-h) - var(--jump-h));
+  }
+  .tp-section > .ma-container { flex: 1 1 auto; min-width: 0; }
+}
+.tp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.tp-split--flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+.tp-split--flip .tp-split__text { order: 2; }
+.tp-split--text,
+.tp-split--stacked { grid-template-columns: minmax(0, 1fr); }
+.tp-split--text:not(.tp-split--stacked) .tp-split__text { max-width: 760px; }
+/* Stacked: the heading and lead stay readable, the content below (table, cards) uses the full width. */
+.tp-split--stacked .tp-title,
+.tp-split--stacked .tp-lead { max-width: 760px; }
+.tp-split__figure { min-width: 0; }
+
+.tp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--coral);
+}
+.tp-kicker svg { width: 16px; height: 16px; }
+.tp-kicker--center { justify-content: center; }
+.tp-title {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.4;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.tp-lead {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.9;
+  color: var(--text-muted);
+}
+
+/* Lists inside a section's text column. */
+.tp-list { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.tp-list li { display: flex; gap: 8px; align-items: flex-start; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.8; }
+.tp-list svg { flex: none; width: 16px; height: 16px; margin-block-start: 6px; color: var(--coral); }
+.tp-output {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-soft);
+  background: var(--fill-soft);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.tp-output svg { flex: none; width: 18px; height: 18px; margin-block-start: 5px; color: var(--accent); }
+.tp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+
+/* «بدلاً من» line under a comparison title. */
+.tp-was { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 14px 0 0; font-size: 15px; line-height: 1.8; color: var(--text-muted); }
+.tp-was__tag { padding: 2px 8px; border-radius: var(--radius-tag); background: var(--fill-soft); font-size: 12px; font-weight: 700; color: var(--text); }
+.tp-was s { text-decoration-color: color-mix(in srgb, var(--pink) 70%, transparent); text-decoration-thickness: 2px; }
+
+/* Path dimension options: cards wrap and stretch so every row fills the width. */
+.tp-options { display: flex; flex-wrap: wrap; gap: 14px; margin-block-start: 28px; }
+/* At most three per row (5 → 3 + 2, 6 → 3 + 3, 8 → 3 + 3 + 2); a short last row stretches. */
+.tp-options > * { flex: 1 1 max(240px, calc((100% - 28px) / 3)); min-width: 0; }
+.tp-option {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 168px;
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  transition: border-color .2s var(--ease-out), transform .2s var(--ease-out);
+}
+.tp-option:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.tp-option__title { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; font-weight: 700; }
+.tp-option__title svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: var(--radius-soft);
+  background: color-mix(in srgb, var(--coral) 14%, transparent);
+  color: var(--coral);
+}
+.tp-option__line { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-muted); }
+.tp-courses { display: grid; gap: 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.tp-courses li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tp-courses li > span { display: flex; flex-direction: column; min-width: 0; }
+.tp-courses a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-decoration: none;
+}
+.tp-courses a:hover { color: var(--coral); }
+.tp-courses small { font-size: 12px; color: var(--text-muted); }
+
+/* Plan card beside its explanation. */
+/* The plan card fills its column; on wide screens its feature list runs in two columns. */
+.tp-plan { width: 100%; }
+.tp-plan .plan { height: 100%; }
+@media (min-width: 900px) {
+  .tp-plan .plan__features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .tp-plan .plan { padding: clamp(24px, 2.4vw, 34px); }
+  .tp-plan .plan__feature { padding-block: 11px; font-size: 14px; }
+  .tp-plan .plan__feature svg { width: 16px; height: 16px; }
+  .tp-plan .plan__name { font-size: 26px; }
+  .tp-plan .plan__amount { font-size: 48px; }
+}
+.tp-subhead { margin: 20px 0 0; font-size: 14px; font-weight: 700; }
+.tp-subhead + .tp-list { margin-block-start: 10px; }
+.tp-matrix { margin-block-start: 24px; }
+
+/* Model pills under the MCP title. */
+.tp-models { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+
+/* Bigger live visuals on the topic pages than in the home tabs. */
+.tp-split__figure .cmp-stage { min-height: 620px; }
+.tp-frame--demo .dres__chart { height: clamp(260px, 26vw, 340px); }
+.tp-frame--demo .rep-chart { height: clamp(300px, 28vw, 380px); }
+
+/* A product view in a card frame. */
+.tp-frame {
+  position: relative;
+  padding: clamp(14px, 2vw, 22px) clamp(14px, 2vw, 22px) clamp(28px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* Card grids (delivery modes, plans, extras). */
+.tp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-block-start: 28px; }
+.tp-cards .delivery-card h3 { font-size: 16px; line-height: 1.5; font-weight: 700; }
+
+@media (max-width: 899px) {
+  .tp-split { grid-template-columns: minmax(0, 1fr); }
+  .tp-split--flip .tp-split__text { order: 0; }
+  .tp-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- «اعرف المزيد» under a home section ---------- */
+.learn-more { margin: clamp(20px, 3vw, 32px) 0 0; text-align: center; }
+.learn-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
+}
+.learn-more a:hover { background: var(--text); color: var(--surface); }
+.learn-more svg { width: 16px; height: 16px; }

@@ -11,6 +11,7 @@
  *   dist/index.html    → /
  *   dist/minimal.html  → /minimal   (Pages serves x.html at /x; noindex)
  *   dist/direct.html   → /direct    (noindex)
+ *   dist/how.html …    → /how, /ai, /paths, /pricing (indexed topic pages, from src/config/pages.json)
  *
  * main.tsx uses createRoot (not hydrateRoot), so React simply replaces this
  * markup on load and there is no hydration mismatch to worry about.
@@ -30,6 +31,7 @@ if (process.env.PRERENDER === '0') {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
+const topicPages = JSON.parse(await readFile(path.join(root, 'src/config/pages.json'), 'utf8')).pages
 
 /** Must match the titles in src/landings/*Landing.tsx (useLandingMeta). */
 const ROUTES = [
@@ -39,19 +41,30 @@ const ROUTES = [
     file: 'minimal.html',
     ready: '#main',
     index: false,
-    title: 'ماستري أكاديمي — فريقك يخسر صفقات ليست خاسرة',
+    title: 'ماستري أكاديمي — فريقك يخسر صفقات كانت لك',
     description:
-      'نشخّص فجوات فريق المبيعات وخدمة العملاء، وندرّبه 15 دقيقة يومياً، ونقيس الأثر بمؤشرات واضحة. احجز جلسة تشخيص مجانية.',
+      'نشخّص فجوات فريق المبيعات وخدمة العملاء، وندرّبه 15 دقيقة يومياً، ونقيس الأثر بمؤشرات واضحة. احجز جلسة استشارية.',
   },
   {
     route: '/direct',
     file: 'direct.html',
     ready: '#main',
     index: false,
-    title: 'ماستري أكاديمي — احجز جلسة تشخيص لفريقك',
+    title: 'ماستري أكاديمي — احجز جلسة استشارية لفريقك',
     description:
-      'احجز جلسة تشخيص مجانية لفريق المبيعات وخدمة العملاء، واخرج بخطة تدريب واضحة ومؤشرات تقيس الأثر.',
+      'احجز جلسة استشارية لفريق المبيعات وخدمة العملاء، واخرج بخطة تدريب واضحة ومؤشرات تقيس الأثر.',
   },
+  // Indexed topic pages: own title, description and canonical (src/config/pages.json).
+  ...topicPages.map((page) => ({
+    route: page.path,
+    file: page.file,
+    ready: '#booking',
+    index: true,
+    topic: true,
+    label: page.label,
+    title: page.title,
+    description: page.description,
+  })),
 ]
 
 const ROOT_EMPTY = '<div id="root"></div>'
@@ -59,8 +72,51 @@ const ROOT_EMPTY = '<div id="root"></div>'
 const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
+
+/**
+ * Head of an indexed topic page: its own title/description (also og/twitter),
+ * canonical, og:url and hreflang on its own URL, the home-only JSON-LD swapped for a
+ * BreadcrumbList (+ FAQPage when the page shows questions), and no home hero preload.
+ */
+function topicHead(template, entry, faq) {
+  const siteUrl = template.match(/<link rel="canonical" href="([^"]*?)\/?"/)?.[1] ?? ''
+  const url = `${siteUrl}${entry.route}`
+  const graph = [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: entry.label, item: url },
+      ],
+    },
+  ]
+  if (faq.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    })
+  }
+  const title = escapeAttr(entry.title)
+  const description = escapeAttr(entry.description)
+  return template
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeText(entry.title)}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${description}$2`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${title}$2`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${description}$2`)
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, `$1${title}$2`)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${description}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<link rel="alternate" hreflang="[^"]*" href=")[^"]*(")/g, `$1${url}$2`)
+    .replace(/\s*<link rel="preload" href="\/assets\/hero\/[^"]*"[^>]*>/g, '')
+    .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+    .replace('</head>', `    ${jsonLd({ '@context': 'https://schema.org', '@graph': graph })}\n  </head>`)
+}
+
 /** Per-route <head>: noindex ad routes keep the canonical on `/`. */
-function headFor(template, entry) {
+function headFor(template, entry, faq = []) {
+  if (entry.topic) return topicHead(template, entry, faq)
   if (entry.index) return template
   return template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeText(entry.title)}</title>`)
@@ -135,9 +191,19 @@ async function snapshot(browser, origin, entry) {
     return clone.innerHTML
   })
 
+  // Questions shown on the page (FAQ accordion, force-mounted in prerender), for FAQPage JSON-LD.
+  const faq = await page.evaluate(() =>
+    [...document.querySelectorAll('#faq [data-slot="accordion-item"]')]
+      .map((item) => ({
+        q: item.querySelector('.faq-item__q')?.textContent?.trim() ?? '',
+        a: item.querySelector('[data-slot="accordion-content"]')?.textContent?.trim() ?? '',
+      }))
+      .filter((item) => item.q && item.a),
+  )
+
   await context.close()
   if (errors.length) console.warn(`[prerender] ${entry.route} page errors:\n  ${errors.join('\n  ')}`)
-  return html
+  return { html, faq }
 }
 
 async function main() {
@@ -153,10 +219,10 @@ async function main() {
   const browser = await chromium.launch()
   try {
     for (const entry of ROUTES) {
-      const html = await snapshot(browser, origin, entry)
+      const { html, faq } = await snapshot(browser, origin, entry)
       const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
       if (text.length < 500) throw new Error(`${entry.route}: only ${text.length} chars of text rendered`)
-      const out = headFor(template, entry).replace(ROOT_EMPTY, `<div id="root">${html}</div>`)
+      const out = headFor(template, entry, faq).replace(ROOT_EMPTY, `<div id="root">${html}</div>`)
       await writeFile(path.join(dist, entry.file), out)
       console.log(`[prerender] ${entry.route.padEnd(9)} → dist/${entry.file} (${Math.round(out.length / 1024)} kB, ${text.length} chars of text)`)
     }

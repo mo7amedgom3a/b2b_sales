@@ -2,9 +2,9 @@ import { Clock, Radio, Scale, Sparkles, Truck, Workflow } from 'lucide-react'
 import { how } from '../content/ar'
 import { useCardStack } from '../motion/useCardStack'
 import { Reveal } from '../motion/Reveal'
+import { LearnMore } from '../ui/LearnMore'
 import { SecHead } from '../ui/SecHead'
 import { HowOrbit } from './how/HowOrbit'
-import { HowPillars } from './how/HowPillars'
 import { CompareProcess } from './how/compare/CompareProcess'
 
 const deliveryIcons = { clock: Clock, live: Radio, spark: Sparkles } as const
@@ -16,8 +16,7 @@ export function HowWeWork({ sectionIndex = '04' }: { sectionIndex?: string } = {
       <div className="ma-container">
         <SecHead index={sectionIndex} title={how.title} lead={how.lead} icon={Workflow} />
 
-        <HowPillars />
-
+        {/* The five-pillar strip (HowPillars) was removed on the client's request (2026-12-02). */}
         <HowOrbit />
 
         <div className="delivery">
@@ -57,6 +56,8 @@ export function HowWeWork({ sectionIndex = '04' }: { sectionIndex?: string } = {
 
           <CompareProcess />
         </div>
+
+        <LearnMore page="how" />
       </div>
     </section>
   )

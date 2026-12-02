@@ -20,12 +20,12 @@ import { Reveal } from '../motion/Reveal'
 import { Button } from '../ui/Button'
 import { SecHead } from '../ui/SecHead'
 import { Tag } from '../ui/Tag'
-import { Todo } from '../ui/Todo'
 import { cn } from '../lib/cx'
 
-type Plan = (typeof pricing.plans)[number]
+export type Plan = (typeof pricing.plans)[number]
 
-function PlanCard({ plan }: { plan: Plan }) {
+/** Exported for /pricing, which gives each plan its own section. */
+export function PlanCard({ plan }: { plan: Plan }) {
   return (
     <article className={cn('plan', plan.featured && 'plan--featured')}>
       {plan.tag ? (
@@ -88,6 +88,7 @@ function PlanCard({ plan }: { plan: Plan }) {
           rel={plan.id === 'lead' ? 'noopener noreferrer' : undefined}
           variant={plan.featured ? 'primary' : 'soft'}
           block
+          data-plan={plan.id === 'lead' ? undefined : plan.id}
         >
           {plan.id === 'lead' ? <MessageCircle aria-hidden="true" /> : <CalendarCheck aria-hidden="true" />}
           {plan.cta}
@@ -117,11 +118,6 @@ export function Pricing({ sectionIndex = '11' }: { sectionIndex?: string } = {})
           ))}
         </Stagger>
 
-        <p className="pricing__note">{pricing.note}</p>
-        <p className="pricing__friend">
-          {pricing.friendNote} <Todo>آلية الفوترة وعدد الشركات المسموح دعوتها</Todo>
-        </p>
-
         <div className="matrix">
           <details className="matrix__details">
             <summary className="matrix__summary">
@@ -131,85 +127,102 @@ export function Pricing({ sectionIndex = '11' }: { sectionIndex?: string } = {})
               <Plus aria-hidden="true" />
             </summary>
 
-            {/* One list for every width: a sticky row of plan names, then a card row per feature. */}
-            <div className="fmatrix" role="table" aria-label="مقارنة مزايا الباقات">
-              <div className="fmatrix__head" role="row">
-                <span className="fmatrix__label" role="columnheader">
-                  الميزة
-                </span>
-                {pricing.plans.map((plan) => (
-                  <span className={cn('fmatrix__plan', plan.featured && 'is-featured')} role="columnheader" key={plan.id}>
-                    {plan.featured ? <Crown aria-hidden="true" /> : null}
-                    {plan.name}
-                  </span>
-                ))}
-              </div>
-
-              {pricing.matrix.map((row) => (
-                <div className="fmatrix__row" role="row" key={row.label}>
-                  <span className="fmatrix__label" role="rowheader">
-                    {row.label}
-                  </span>
-                  {row.values.map((value, index) => {
-                    const plan = pricing.plans[index]
-                    return (
-                      <span
-                        role="cell"
-                        className={cn(
-                          'fmatrix__cell',
-                          value === '—' ? 'is-muted' : value === '✓' ? 'is-included' : 'is-value',
-                          plan?.featured && 'is-featured',
-                        )}
-                        key={`${row.label}-${plan?.id ?? index}`}
-                      >
-                        {value === '✓' ? (
-                          <Check aria-label="مشمولة" />
-                        ) : value === '—' ? (
-                          <Minus aria-label="غير مشمولة" />
-                        ) : (
-                          <span className="fmatrix__pill">{value}</span>
-                        )}
-                      </span>
-                    )
-                  })}
-                </div>
-              ))}
-            </div>
+            <FeatureTable />
           </details>
         </div>
 
-        <div className="addons">
-          <div className="addons__head">
-            <div>
-              <h3>
-                <PlusCircle aria-hidden="true" />
-                {pricing.addonsTitle}
-              </h3>
-              <p>{pricing.addonsLead}</p>
-            </div>
-            <Sparkles className="addons__spark" aria-hidden="true" size={20} />
-          </div>
+        <PricingAddons />
 
-          <div className="addons__grid">
-            {pricing.addons.map((addon, index) => (
-              <Reveal className="addon" key={addon.title} delay={index * 0.03}>
-                <div className="addon__index">
-                  <Sparkles aria-hidden="true" />0{index + 1}
-                </div>
-                <h4>{addon.title}</h4>
-                <p>{addon.body}</p>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="addons__cta">
-            <Button href={site.whatsappHref} target="_blank" rel="noopener noreferrer" variant="primary">
-              <MessageCircle aria-hidden="true" />
-              {pricing.addonsCta}
-            </Button>
-          </div>
-        </div>
       </div>
     </section>
+  )
+}
+
+/** The full feature matrix: one sticky row of plan names, then a row per feature. */
+export function FeatureTable() {
+  // One list for every width: a sticky row of plan names, then a card row per feature.
+  return (
+    <div className="fmatrix" role="table" aria-label="مقارنة مزايا الباقات">
+      <div className="fmatrix__head" role="row">
+        <span className="fmatrix__label" role="columnheader">
+          الميزة
+        </span>
+        {pricing.plans.map((plan) => (
+          <span className={cn('fmatrix__plan', plan.featured && 'is-featured')} role="columnheader" key={plan.id}>
+            {plan.featured ? <Crown aria-hidden="true" /> : null}
+            {plan.name}
+          </span>
+        ))}
+      </div>
+
+      {pricing.matrix.map((row) => (
+        <div className="fmatrix__row" role="row" key={row.label}>
+          <span className="fmatrix__label" role="rowheader">
+            {row.label}
+          </span>
+          {row.values.map((value, index) => {
+            const plan = pricing.plans[index]
+            return (
+              <span
+                role="cell"
+                className={cn(
+                  'fmatrix__cell',
+                  value === '—' ? 'is-muted' : value === '✓' ? 'is-included' : 'is-value',
+                  plan?.featured && 'is-featured',
+                )}
+                key={`${row.label}-${plan?.id ?? index}`}
+              >
+                {value === '✓' ? (
+                  <Check aria-label="مشمولة" />
+                ) : value === '—' ? (
+                  <Minus aria-label="غير مشمولة" />
+                ) : (
+                  <span className="fmatrix__pill">{value}</span>
+                )}
+              </span>
+            )
+          })}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** «تدريب موجّه»: extras priced separately, with the WhatsApp CTA. `head={false}` when the page prints its own heading. */
+export function PricingAddons({ head = true }: { head?: boolean } = {}) {
+  return (
+    <div className="addons">
+      {head ? (
+        <div className="addons__head">
+          <div>
+            <h3>
+              <PlusCircle aria-hidden="true" />
+              {pricing.addonsTitle}
+            </h3>
+            <p>{pricing.addonsLead}</p>
+          </div>
+          <Sparkles className="addons__spark" aria-hidden="true" size={20} />
+        </div>
+      ) : null}
+
+      <div className="addons__grid">
+        {pricing.addons.map((addon, index) => (
+          <Reveal className="addon" key={addon.title} delay={index * 0.03}>
+            <div className="addon__index">
+              <Sparkles aria-hidden="true" />0{index + 1}
+            </div>
+            <h4>{addon.title}</h4>
+            <p>{addon.body}</p>
+          </Reveal>
+        ))}
+      </div>
+
+      <div className="addons__cta">
+        <Button href={site.whatsappHref} target="_blank" rel="noopener noreferrer" variant="primary">
+          <MessageCircle aria-hidden="true" />
+          {pricing.addonsCta}
+        </Button>
+      </div>
+    </div>
   )
 }

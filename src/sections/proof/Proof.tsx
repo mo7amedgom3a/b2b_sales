@@ -49,7 +49,7 @@ export function Proof() {
                   className="proof-stat__value"
                   value={stat.value}
                   prefix={prefix}
-                  label={`${prefix ?? ''}${stat.value} ${stat.label}`}
+                  label={`${prefix ?? ''}${stat.value.toLocaleString('en-US')} ${stat.label}`}
                 />
                 <div className="proof-stat__label">
                   <Icon className={`proof-stat__icon proof-stat__icon--${tone}`} aria-hidden="true" />

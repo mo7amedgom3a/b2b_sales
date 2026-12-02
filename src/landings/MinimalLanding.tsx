@@ -3,7 +3,6 @@ import { ManageAcademy } from '../sections/AI'
 import { Booking } from '../sections/Booking'
 import { Footer } from '../sections/Footer'
 import { Gaps } from '../sections/gaps/Gaps'
-import { Offer } from '../sections/offer/Offer'
 import { Proof } from '../sections/proof/Proof'
 import { useScrollFx } from '../motion/useScrollFx'
 import { Sprite } from '../ui/Sprite'
@@ -16,28 +15,29 @@ import { useLandingMeta } from './useLandingMeta'
 
 const navLinks = [
   { label: 'الفجوات', href: '#problem' },
-  { label: 'الحل', href: '#offer' },
+  { label: 'الحل', href: '#how' },
   { label: 'الذكاء', href: '#ai' },
   { label: 'القصة', href: '#stories' },
 ] as const
 
 const footerLinks = [
   { label: 'الفجوات', href: '#problem' },
-  { label: 'الحل', href: '#offer' },
   { label: 'الخطوات', href: '#how' },
+  { label: 'الذكاء', href: '#ai' },
   { label: 'الجلسة', href: '#booking' },
 ] as const
 
 /**
- * /minimal — the value-proposition cut: hero, proof, pain, the living offer
- * curve, the orbit, the AI stage, the success story and the full booking form.
+ * /minimal — the value-proposition cut: hero, proof, pain, the orbit, the AI
+ * stage, the success story and the full booking form. (The offer curve was
+ * removed on the client's request, 2026-12-02.)
  */
 export default function MinimalLanding() {
   const rootRef = useRef<HTMLDivElement>(null)
   useScrollFx(rootRef)
   useLandingMeta(
-    'ماستري أكاديمي — فريقك يخسر صفقات ليست خاسرة',
-    'نشخّص فجوات فريق المبيعات وخدمة العملاء، وندرّبه 15 دقيقة يومياً، ونقيس الأثر بمؤشرات واضحة. احجز جلسة تشخيص مجانية.',
+    'ماستري أكاديمي — فريقك يخسر صفقات كانت لك',
+    'نشخّص فجوات فريق المبيعات وخدمة العملاء، وندرّبه 15 دقيقة يومياً، ونقيس الأثر بمؤشرات واضحة. احجز جلسة استشارية.',
   )
 
   return (
@@ -50,11 +50,10 @@ export default function MinimalLanding() {
       <main id="main" ref={rootRef}>
         <LandingHero />
         <Proof />
-        <Gaps sectionIndex="01" />
-        <Offer sectionIndex="02" />
-        <HowSection index="03" />
+        <Gaps />
+        <HowSection />
         <ManageAcademy />
-        <SuccessBand index="05" />
+        <SuccessBand />
         <Booking />
       </main>
       <Footer links={footerLinks} />

@@ -14,8 +14,9 @@ import {
 import { Avatar } from '../ui/Avatar'
 import { SecHead } from '../ui/SecHead'
 import { Tag } from '../ui/Tag'
-import { Todo } from '../ui/Todo'
 import { InlineVideo } from '../ui/InlineVideo'
+import { MonoLogo } from '../ui/MonoLogo'
+import { Marquee } from '../motion/Marquee'
 
 export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } = {}) {
   const [playing, setPlaying] = useState(false)
@@ -58,26 +59,6 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
             </div>
           </Reveal>
 
-          <Reveal delay={0.08}>
-            <div className="story-results">
-              <div>
-                <p className="story-results__label">
-                  <TrendingUp aria-hidden="true" /> النتيجة — خلال 6 أشهر
-                </p>
-              </div>
-              {story.results.map((result, index) => (
-                <div className="story-result" key={result.label} data-fx="rise">
-                  <div className="story-result__value" dir={index < 2 ? 'ltr' : 'rtl'}>
-                    {result.value}
-                  </div>
-                  <div className="story-result__label">{result.label}</div>
-                </div>
-              ))}
-              <div className="story-results__label">
-                <Todo>تأكيد الأرقام والمدة وموافقة العميل على النشر</Todo>
-              </div>
-            </div>
-          </Reveal>
         </div>
 
         <div className="story-video">
@@ -104,14 +85,31 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
               <p className="story-quote" style={{ marginBlockStart: 14 }}>
                 {story.quote}
               </p>
-              <ul className="story-quotes">
-                {story.quotes.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+              <p className="story-company">
+                <MonoLogo className="story-company__logo" src={story.quoteCompany.logo} />
+                {story.quoteCompany.name}
+              </p>
             </div>
           </Reveal>
         </div>
+
+        <Reveal className="story-results-row">
+          <div className="story-results">
+            <div>
+              <p className="story-results__label">
+                <TrendingUp aria-hidden="true" /> النتيجة — خلال 6 أشهر
+              </p>
+            </div>
+            {story.results.map((result, index) => (
+              <div className="story-result" key={result.label} data-fx="rise">
+                <div className="story-result__value" dir={index < 2 ? 'ltr' : 'rtl'}>
+                  {result.value}
+                </div>
+                <div className="story-result__label">{result.label}</div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
 
         <div className="testimonials">
           <div className="testimonials__head">
@@ -120,23 +118,28 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
               {story.testimonialsTitle}
             </h3>
           </div>
-          <div className="testimonials__grid">
-            {story.testimonials.map((item, index) => (
-              <Reveal className={`testimonial `} key={item.name} delay={index * 0.05}>
+          {/* An endless, slowly moving belt (slows on hover, pauses off-screen); see Marquee. */}
+          <Marquee className="testimonials__belt" label={story.testimonialsTitle}>
+            {story.testimonials.map((item) => (
+              <article className="testimonial" dir="rtl" key={item.name}>
                 <span className="testimonial__mark" aria-hidden="true">
                   <Quote />
                 </span>
                 <p className="testimonial__quote">{item.quote}</p>
                 <div className="testimonial__person">
-                  <Avatar initial={item.initial} tone={item.tone} size={36} />
+                  {'logo' in item ? (
+                    <MonoLogo className="testimonial__logo" src={item.logo} label={item.company} />
+                  ) : (
+                    <Avatar initial={item.initial} tone={item.tone} size={36} />
+                  )}
                   <div>
                     <div className="testimonial__name">{item.name}</div>
                     <div className="testimonial__role">{item.role}</div>
                   </div>
                 </div>
-              </Reveal>
+              </article>
             ))}
-          </div>
+          </Marquee>
         </div>
       </div>
     </section>

@@ -1,29 +1,25 @@
 import type { LucideIcon } from 'lucide-react'
-import { Hash } from 'lucide-react'
-import { site } from '../content/ar'
 import { GlassText } from '../motion/GlassText'
 
 type SecHeadProps = {
-  index: string
+  /**
+   * Running section number. No longer shown: the «الأعمال / 0N» run line above the
+   * title was removed on the client's request (2026-12-02). Kept so callers and the
+   * section config do not need to change if it comes back.
+   */
+  index?: string
   title: string
   /** Optional second line of the title, set in the accent colour. */
   mark?: string
   lead?: string
   center?: boolean
-  /** Section icon shown in the run line and as the title badge. */
+  /** Section icon; it lived in the removed run line, so it is currently unused too. */
   icon?: LucideIcon
 }
 
-export function SecHead({ index, title, mark, lead, center, icon: Icon = Hash }: SecHeadProps) {
+export function SecHead({ title, mark, lead, center }: SecHeadProps) {
   return (
     <header className={center ? 'ma-sechead section-head section-head--center' : 'ma-sechead section-head'}>
-      <div className="ma-sechead__run">
-        <span className="ma-sechead__crumb">
-          <Icon className="ma-sechead__run-icon" aria-hidden="true" />
-          الأعمال / {index}
-        </span>
-        <span>{site.shortName}</span>
-      </div>
       <h2 className="ma-sechead__title">
         <GlassText>{title}</GlassText>
         {mark ? <span className="ma-sechead__mark">{mark}</span> : null}

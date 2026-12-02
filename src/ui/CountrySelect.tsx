@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Globe } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, KeyboardEvent } from 'react'
+import { useCoarsePointer } from '../hooks/useCoarsePointer'
 import { cn } from '../lib/cx'
 import type { Country } from '../lib/countries'
 import { toLatinDigits } from '../lib/digits'
@@ -13,6 +14,10 @@ type CountrySelectProps = {
   invalid?: boolean
   describedBy?: string
   required?: boolean
+  /** `dial`: a compact calling-code picker shown beside a phone number (`+966`). */
+  variant?: 'name' | 'dial'
+  /** Accessible name when the picker has no visible <label> of its own. */
+  label?: string
   onChange: (country: Country) => void
 }
 
@@ -69,11 +74,17 @@ export function CountrySelect({
   invalid,
   describedBy,
   required,
+  variant = 'name',
+  label,
   onChange,
 }: CountrySelectProps) {
+  const dial = variant === 'dial'
+  // On touch screens the dial picker is the phone's own picker (see below).
+  const native = useCoarsePointer() && dial
   const selected = countries.find((country) => country.code === value)
   const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState(selected?.ar ?? '')
+  const committedText = (country: Country | undefined) => (country ? (dial ? `+${country.dial}` : country.ar) : '')
+  const [query, setQuery] = useState(committedText(selected))
   const [active, setActive] = useState(0)
   const [placement, setPlacement] = useState<'down' | 'up'>('down')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -90,7 +101,7 @@ export function CountrySelect({
   }, [countries, query])
 
   const activeCountry = filtered[active]
-  const displayValue = open ? query : (selected?.ar ?? '')
+  const displayValue = open ? query : committedText(selected)
   // While searching, preview the highlighted match's flag; otherwise show the
   // committed country (or the globe when nothing is selected yet).
   const flagCountry = open && query.trim() ? activeCountry : selected
@@ -183,8 +194,53 @@ export function CountrySelect({
     }
   }
 
+  /*
+   * Phones: a transparent native <select> over the `+966` face. A text combobox
+   * there focuses an input, so the keyboard (with its number suggestions) opened
+   * first and covered the list, and it took a second tap to pick a code. The
+   * native picker opens on the first tap, with no keyboard.
+   */
+  if (native) {
+    return (
+      <div className={cn('country-select country-select--dial country-select--native', invalid && 'is-invalid')}>
+        <span className="ma-input country-select__input country-select__face" dir="ltr" aria-hidden="true">
+          {selected ? `+${selected.dial}` : placeholder}
+        </span>
+        <ChevronDown className="country-select__chevron" aria-hidden="true" />
+        <span className="country-select__flag-slot" aria-hidden="true">
+          <Globe className="country-select__globe" />
+          {selected ? <CountryFlag code={selected.code} /> : null}
+        </span>
+        <select
+          className="country-select__native"
+          id={id}
+          name={id}
+          value={selected ? selected.code : ''}
+          required={required}
+          aria-label={label}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          onChange={(event) => {
+            const picked = countries.find((country) => country.code === event.target.value)
+            if (picked) onChange(picked)
+          }}
+        >
+          {selected ? null : <option value="">{placeholder}</option>}
+          {countries.map((country) => (
+            <option value={country.code} key={country.code}>
+              {country.ar} (+{country.dial})
+            </option>
+          ))}
+        </select>
+      </div>
+    )
+  }
+
   return (
-    <div className={cn('country-select', open && 'is-open', placement === 'up' && 'is-up')} ref={rootRef}>
+    <div
+      className={cn('country-select', dial && 'country-select--dial', open && 'is-open', placement === 'up' && 'is-up')}
+      ref={rootRef}
+    >
       <input
         ref={inputRef}
         className="ma-input country-select__input"
@@ -203,6 +259,8 @@ export function CountrySelect({
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         aria-required={required || undefined}
+        aria-label={label}
+        dir={dial ? 'ltr' : undefined}
         onChange={onInput}
         onKeyDown={onKeyDown}
         onFocus={(event) => event.currentTarget.select()}
@@ -217,7 +275,14 @@ export function CountrySelect({
       </span>
 
       {open ? (
-        <ul className="country-select__list" id={listId} role="listbox" aria-label="قائمة الدول" ref={listRef}>
+        <ul
+          className="country-select__list"
+          id={listId}
+          role="listbox"
+          aria-label={dial ? 'رموز الدول' : 'قائمة الدول'}
+          dir="rtl"
+          ref={listRef}
+        >
           {filtered.length === 0 ? (
             <li className="country-select__empty" role="presentation">
               لا توجد نتائج مطابقة.
@@ -243,7 +308,7 @@ export function CountrySelect({
                 </span>
                 <span className="country-select__name">{country.ar}</span>
                 <span className="country-select__en" dir="ltr">
-                  {country.en}
+                  {dial ? `+${country.dial}` : country.en}
                 </span>
                 {country.code === value ? <Check className="country-select__check" aria-hidden="true" /> : null}
               </li>

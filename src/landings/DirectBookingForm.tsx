@@ -1,8 +1,10 @@
 import {
   ArrowRight,
+  Briefcase,
   Building2,
-  Globe,
   Mail,
+  Package,
+  PenLine,
   Phone,
   Target,
   TriangleAlert,
@@ -12,16 +14,18 @@ import {
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { booking, site } from '../content/ar'
-import { EMPLOYEE_RANGES, toBookingPayload, validateBooking } from '../lib/booking'
+import { OTHER_SECTOR, isPersonalComplete, isPhoneComplete, planRangeText, prepareBooking, toBookingPayload } from '../lib/booking'
 import type { BookingField, BookingForm } from '../lib/booking'
 import { fallbackCountries, loadCountries } from '../lib/countries'
 import type { Country } from '../lib/countries'
 import { cn } from '../lib/cx'
 import { toLatinDigits } from '../lib/digits'
 import { submitBooking } from '../lib/submitBooking'
-import { CountrySelect } from '../ui/CountrySelect'
 import { BookingSuccessDialog } from '../ui/BookingSuccessDialog'
 import { FormSection } from '../ui/FormSection'
+import { PhoneInput } from '../ui/PhoneInput'
+import { PlanInput } from '../ui/PlanInput'
+import { SectorInput } from '../ui/SectorInput'
 
 type Status = 'idle' | 'loading' | 'success'
 
@@ -30,14 +34,21 @@ const initialForm: BookingForm = {
   fullName: '',
   phone: '',
   email: '',
+  /** Derived from `trainees` on submit (see `prepareBooking`). */
   employees: '',
   salesEmployees: '',
-  country: '',
+  /** Dial-code country of the phone; Saudi Arabia until the visitor picks another. */
+  country: 'SA',
+  sector: '',
+  sectorOther: '',
+  trainees: '',
+  plan: '',
   website: '',
 }
 
-const PERSONAL_FIELDS: readonly BookingField[] = ['fullName', 'email']
-const COMPANY_FIELDS: readonly BookingField[] = ['company', 'phone', 'employees', 'salesEmployees', 'country']
+const PERSONAL_FIELDS: readonly BookingField[] = ['fullName', 'email', 'phone']
+const COMPANY_FIELDS: readonly BookingField[] = ['company', 'sector', 'plan', 'trainees']
+const COMPANY_FIELDS_OTHER: readonly BookingField[] = ['company', 'sector', 'sectorOther', 'plan', 'trainees']
 
 const fieldIcons = {
   company: Building2,
@@ -46,7 +57,10 @@ const fieldIcons = {
   email: Mail,
   employees: Users,
   salesEmployees: Target,
-  country: Globe,
+  trainees: Users,
+  sector: Briefcase,
+  sectorOther: PenLine,
+  plan: Package,
 } as const
 
 /**
@@ -54,7 +68,7 @@ const fieldIcons = {
  * `/api/leads` endpoint and same success rules as the full booking section.
  *
  * The card is split into two collapsible steps so it never reads as one long
- * form: name + email first, then company details (which open automatically as
+ * form: name, email and mobile first, then company details (which open automatically as
  * soon as the first step is filled, or on demand from the section header).
  */
 export function DirectBookingForm() {
@@ -77,27 +91,36 @@ export function DirectBookingForm() {
     }
   }, [])
 
-  const contactReady = form.fullName.trim().length > 0 && form.email.trim().length > 0
+  const companyFields = form.sector === OTHER_SECTOR ? COMPANY_FIELDS_OTHER : COMPANY_FIELDS
+  const personalFilled = PERSONAL_FIELDS.filter((field) => form[field].trim() !== '').length
+  const companyFilled = companyFields.filter((field) => form[field].trim() !== '').length
+  // Done only when the phone has all its digits for the picked country (e.g. 05xxxxxxxx in Saudi
+  // Arabia), so the company step opens right as the number is complete, not on the first digit.
+  const dialCode = countries.find((entry) => entry.code === form.country)?.dial ?? ''
+  const personalComplete = personalFilled === PERSONAL_FIELDS.length && isPersonalComplete(form, dialCode)
+  // The phone is the last personal field: typing its final digit (e.g. the 10th of 05xxxxxxxx)
+  // opens the company step, even if the name or email still needs fixing.
+  const phoneComplete = isPhoneComplete(form.country, dialCode, form.phone)
+  const companyComplete = companyFilled === companyFields.length
 
   // The second step opens itself once the first step is filled. A manual close
   // is respected because this effect only reacts to the filled/empty change.
   useEffect(() => {
-    if (contactReady) setCompanyOpen(true)
-  }, [contactReady])
-
-  const personalFilled = PERSONAL_FIELDS.filter((field) => form[field].trim() !== '').length
-  const companyFilled = COMPANY_FIELDS.filter((field) => form[field].trim() !== '').length
-  const personalComplete = personalFilled === PERSONAL_FIELDS.length
-  const companyComplete = companyFilled === COMPANY_FIELDS.length
+    if (!phoneComplete) return
+    // A short beat after the last keystroke, so the step glides open instead of popping mid-typing.
+    const timer = window.setTimeout(() => setCompanyOpen(true), 260)
+    return () => window.clearTimeout(timer)
+  }, [phoneComplete])
 
   const update = (field: BookingField, value: string) => {
-    const next = field === 'phone' || field === 'salesEmployees' ? toLatinDigits(value) : value
+    const next = field === 'phone' || field === 'trainees' ? toLatinDigits(value) : value
     setForm((current) => ({ ...current, [field]: next }))
     setSubmitError(null)
     setErrors((current) => {
-      if (!(field in current)) return current
+      const stale = field === 'plan' ? [field, 'trainees' as const] : [field]
+      if (!stale.some((key) => key in current)) return current
       const copy = { ...current }
-      delete copy[field]
+      for (const key of stale) delete copy[key]
       return copy
     })
   }
@@ -124,18 +147,19 @@ export function DirectBookingForm() {
     event.preventDefault()
     if (status !== 'idle') return
 
-    const nextErrors = validateBooking(form)
+    const country = countries.find((entry) => entry.code === form.country)
+    const { complete, errors: nextErrors } = prepareBooking(form, country?.dial ?? '')
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
       setSubmitError(null)
       // Follow the visual order of the steps, not the payload field order.
       const first =
         PERSONAL_FIELDS.find((field) => nextErrors[field]) ??
-        COMPANY_FIELDS.find((field) => nextErrors[field]) ??
+        companyFields.find((field) => nextErrors[field]) ??
         (Object.keys(nextErrors) as BookingField[])[0]
       if (first) {
         if (PERSONAL_FIELDS.includes(first)) setPersonalOpen(true)
-        if (COMPANY_FIELDS.includes(first)) setCompanyOpen(true)
+        if (companyFields.includes(first)) setCompanyOpen(true)
         // Let the collapsible panel finish opening before moving focus into it.
         window.setTimeout(() => document.getElementById(first)?.focus(), 320)
       }
@@ -144,12 +168,11 @@ export function DirectBookingForm() {
 
     const honeypot =
       (event.currentTarget.elements.namedItem('ma_hp_ref') as HTMLInputElement | null)?.value ?? ''
-    const country = countries.find((entry) => entry.code === form.country)
 
     setStatus('loading')
     setSubmitError(null)
     try {
-      await submitBooking({ ...toBookingPayload(form, country?.en), hp: honeypot }, 'direct_form')
+      await submitBooking({ ...toBookingPayload(complete, country?.en), hp: honeypot }, 'direct_form')
       setStatus('success')
       setSuccessOpen(true)
     } catch {
@@ -170,7 +193,7 @@ export function DirectBookingForm() {
       >
         <div className="form-card__head">
           <h2 id="direct-form-title">احجز جلستك</h2>
-          <p>جلسة مجانية مع مستشار متخصص في قطاعك.</p>
+          <p>{booking.formSubDirect}</p>
         </div>
 
         <form
@@ -178,14 +201,14 @@ export function DirectBookingForm() {
           noValidate
           aria-labelledby="direct-form-title"
           toolname="bookDiagnosisSession"
-          tooldescription="Request a free 30-minute sales-team diagnosis session with Mastery Academy for Business. A consultant follows up on WhatsApp within one business day."
+          tooldescription="Request a sales-team consultation session with Mastery Academy for Business. A consultant follows up on WhatsApp within one business day."
         >
           <div className="form-sections">
             <FormSection
               id="personal"
               step="01"
               title="بياناتك"
-              hint="الاسم والبريد الإلكتروني"
+              hint={booking.steps.personalHint}
               icon={User}
               open={personalOpen}
               onToggle={() => setPersonalOpen((value) => !value)}
@@ -228,6 +251,21 @@ export function DirectBookingForm() {
                     aria-describedby={errors.email ? 'email-error' : undefined}
                   />
                 </Field>
+
+                <div className="span-2">
+                  <Field field="phone" label={booking.fields.phone} error={errors.phone} help={booking.help.phone} required>
+                    <PhoneInput
+                      id="phone"
+                      value={form.phone}
+                      country={form.country}
+                      countries={countries}
+                      invalid={Boolean(errors.phone)}
+                      describedBy={errors.phone ? 'phone-error' : 'phone-help'}
+                      onChange={(value) => update('phone', value)}
+                      onCountryChange={(code) => update('country', code)}
+                    />
+                  </Field>
+                </div>
               </div>
             </FormSection>
 
@@ -235,13 +273,13 @@ export function DirectBookingForm() {
               id="company"
               step="02"
               title="بيانات الشركة"
-              hint="الشركة، الهاتف، حجم الفريق"
+              hint={booking.steps.companyHint}
               icon={Building2}
               open={companyOpen}
               onToggle={() => setCompanyOpen((value) => !value)}
               complete={companyComplete}
               filled={companyFilled}
-              total={COMPANY_FIELDS.length}
+              total={companyFields.length}
             >
               <div className="form-grid">
                 <Field field="company" label={booking.fields.company} error={errors.company} required>
@@ -261,84 +299,71 @@ export function DirectBookingForm() {
                   />
                 </Field>
 
-                <Field field="phone" label={booking.fields.phone} error={errors.phone} required>
-                  <input
-                    className="ma-input"
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    dir="ltr"
-                    autoComplete="tel"
-                    maxLength={32}
-                    required
-                    placeholder={booking.placeholders.phone}
-                    value={form.phone}
-                    onChange={(event) => update('phone', event.target.value)}
-                    aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={errors.phone ? 'phone-error' : undefined}
+                <Field field="sector" label={booking.fields.sector} error={errors.sector} required>
+                  <SectorInput
+                    id="sector"
+                    value={form.sector}
+                    invalid={Boolean(errors.sector)}
+                    describedBy={errors.sector ? 'sector-error' : undefined}
+                    onChange={(value) => update('sector', value)}
                   />
                 </Field>
 
-                <Field field="employees" label={booking.fields.employees} error={errors.employees} required>
-                  <select
-                    className="ma-select"
-                    id="employees"
-                    name="employees"
-                    required
-                    value={form.employees}
-                    onChange={(event) => update('employees', event.target.value)}
-                    aria-invalid={Boolean(errors.employees)}
-                    aria-describedby={errors.employees ? 'employees-error' : undefined}
-                  >
-                    <option value="">{booking.placeholders.employees}</option>
-                    {EMPLOYEE_RANGES.map((range) => (
-                      <option value={range.value} key={range.value}>
-                        {range.label}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-
-                <Field
-                  field="salesEmployees"
-                  label={booking.fields.salesEmployees}
-                  error={errors.salesEmployees}
-                  required
-                >
-                  <input
-                    className="ma-input"
-                    id="salesEmployees"
-                    name="salesEmployees"
-                    type="number"
-                    inputMode="numeric"
-                    required
-                    min={0}
-                    max={100000}
-                    step={1}
-                    dir="ltr"
-                    placeholder={booking.placeholders.salesEmployees}
-                    value={form.salesEmployees}
-                    onChange={(event) => update('salesEmployees', event.target.value)}
-                    aria-invalid={Boolean(errors.salesEmployees)}
-                    aria-describedby={errors.salesEmployees ? 'salesEmployees-error' : undefined}
-                  />
-                </Field>
+                {form.sector === OTHER_SECTOR ? (
+                  <div className="span-2">
+                    <Field field="sectorOther" label={booking.fields.sectorOther} error={errors.sectorOther} required>
+                      <input
+                        className="ma-input"
+                        id="sectorOther"
+                        name="sectorOther"
+                        type="text"
+                        maxLength={100}
+                        required
+                        placeholder={booking.placeholders.sectorOther}
+                        value={form.sectorOther}
+                        onChange={(event) => update('sectorOther', event.target.value)}
+                        aria-invalid={Boolean(errors.sectorOther)}
+                        aria-describedby={errors.sectorOther ? 'sectorOther-error' : undefined}
+                      />
+                    </Field>
+                  </div>
+                ) : null}
 
                 <div className="span-2">
-                  <Field field="country" label={booking.fields.country} error={errors.country} required>
-                    <CountrySelect
-                      id="country"
-                      value={form.country}
-                      countries={countries}
-                      placeholder={booking.placeholders.country}
-                      invalid={Boolean(errors.country)}
-                      describedBy={errors.country ? 'country-error' : undefined}
-                      required
-                      onChange={(country) => update('country', country.code)}
+                  <Field field="plan" label={booking.fields.plan} error={errors.plan} required>
+                    <PlanInput
+                      id="plan"
+                      value={form.plan}
+                      invalid={Boolean(errors.plan)}
+                      describedBy={errors.plan ? 'plan-error' : undefined}
+                      onChange={(value) => update('plan', value)}
                     />
                   </Field>
                 </div>
+
+                <div className={'span-2'}>
+                  <Field field="trainees" label={booking.fields.trainees} error={errors.trainees} required>
+                    <input
+                      className="ma-input"
+                      id="trainees"
+                      name="trainees"
+                      type="text"
+                      inputMode="numeric"
+                      dir="ltr"
+                      autoComplete="off"
+                      maxLength={6}
+                      required
+                      disabled={!form.plan}
+                      placeholder={form.plan ? planRangeText(form.plan) : booking.placeholders.traineesNoPlan}
+                      value={form.trainees}
+                      onChange={(event) => update('trainees', event.target.value)}
+                      aria-invalid={Boolean(errors.trainees)}
+                      aria-describedby={errors.trainees ? 'trainees-error' : undefined}
+                    />
+                  </Field>
+                </div>
+
+
               </div>
             </FormSection>
           </div>
@@ -395,11 +420,12 @@ type FieldProps = {
   field: BookingField
   label: string
   error?: string
+  help?: string
   required?: boolean
   children: ReactNode
 }
 
-function Field({ field, label, error, required, children }: FieldProps) {
+function Field({ field, label, error, help, required, children }: FieldProps) {
   const Icon = fieldIcons[field as keyof typeof fieldIcons]
   return (
     <div className={cn('ma-field', error && 'is-error')}>
@@ -412,6 +438,10 @@ function Field({ field, label, error, required, children }: FieldProps) {
       {error ? (
         <span className="ma-help" id={`${field}-error`} role="alert">
           {error}
+        </span>
+      ) : help ? (
+        <span className="ma-help" id={`${field}-help`}>
+          {help}
         </span>
       ) : null}
     </div>

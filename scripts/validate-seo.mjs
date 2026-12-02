@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist')
+const topicPages = JSON.parse(
+  await readFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/config/pages.json'), 'utf8'),
+).pages
 const siteUrl = (process.env.SITE_URL || 'https://www.emasteryacademy.com').trim().replace(/\/+$/, '')
 const failures = []
 const check = (ok, message) => {
@@ -37,26 +40,39 @@ for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
 const sitemap = await read('sitemap.xml')
 check(sitemap.includes(`<loc>${siteUrl}/</loc>`), 'sitemap.xml lists the home page on SITE_URL')
 check(!/minimal|direct/.test(sitemap), 'sitemap.xml leaves out the noindex routes')
+for (const page of topicPages) {
+  check(sitemap.includes(`<loc>${siteUrl}${page.path}</loc>`), `sitemap.xml lists ${page.path}`)
+}
 
 for (const file of ['llms.txt', 'llms-full.txt']) {
   const text = await read(file)
   check(text.startsWith('# ') && text.includes(siteUrl), `${file} has a title and links to SITE_URL`)
 }
+const llms = await read('llms.txt')
+for (const page of topicPages) check(llms.includes(`${siteUrl}${page.path})`), `llms.txt links ${page.path}`)
 
 const pages = [
-  { file: 'index.html', indexable: true },
-  { file: 'minimal.html', indexable: false },
-  { file: 'direct.html', indexable: false },
+  { file: 'index.html', indexable: true, canonical: `${siteUrl}/`, faq: true, minText: 5000 },
+  { file: 'minimal.html', indexable: false, canonical: `${siteUrl}/`, minText: 2000 },
+  { file: 'direct.html', indexable: false, canonical: `${siteUrl}/`, minText: 2000 },
+  // Topic pages: indexed on their own URL; FAQPage only where the page shows questions.
+  ...topicPages.map((page) => ({
+    file: page.file,
+    indexable: true,
+    canonical: `${siteUrl}${page.path}`,
+    faq: page.key === 'pricing',
+    minText: 2000,
+  })),
 ]
-for (const { file, indexable } of pages) {
+for (const { file, indexable, canonical, faq, minText } of pages) {
   const html = await read(file)
   check(!html.includes('%SITE_URL%'), `${file}: no unreplaced %SITE_URL%`)
   check(count(html, /<link rel="canonical"/g) === 1, `${file}: exactly one canonical`)
-  check(html.includes(`<link rel="canonical" href="${siteUrl}/"`), `${file}: canonical is ${siteUrl}/`)
+  check(html.includes(`<link rel="canonical" href="${canonical}"`), `${file}: canonical is ${canonical}`)
   check(count(html, /<h1[\s>]/g) === 1, `${file}: exactly one <h1>`)
   check(!/TODO ·|dev-todo/.test(html), `${file}: no dev TODO markers`)
   const text = visibleText(html)
-  check(text.length > (indexable ? 5000 : 2000), `${file}: prerendered text (${text.length} chars)`)
+  check(text.length > minText, `${file}: prerendered text (${text.length} chars)`)
   const robotsMeta = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? ''
   check(indexable ? !robotsMeta.includes('noindex') : robotsMeta.includes('noindex'), `${file}: robots meta "${robotsMeta}"`)
 
@@ -69,7 +85,7 @@ for (const { file, indexable } of pages) {
       check(false, `${file}: JSON-LD #${index + 1} parses (${error.message})`)
     }
   }
-  if (indexable) check(html.includes('"FAQPage"'), `${file}: has FAQPage JSON-LD`)
+  if (faq) check(html.includes('"FAQPage"'), `${file}: has FAQPage JSON-LD`)
 }
 
 if (failures.length) {

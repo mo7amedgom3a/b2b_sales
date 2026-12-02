@@ -104,13 +104,14 @@ const topConfig = {
   completion: { label: 'نسبة الإكمال', color: 'var(--sky)' },
 } satisfies ChartConfig
 
-function TopView() {
+/** Exported for /ai, which shows each dashboard view in its own section. */
+export function TopView() {
   // Charts run LTR (as in the admin reports) so Arabic labels shape cleanly; reversed so #1 sits on the right.
   const data = [...byActivity].reverse().map((person) => ({ name: person.first, hours: person.hours, completion: person.completion }))
   return (
     <div className="rep-view">
       <div className="rep-view__head">
-        <Trophy aria-hidden="true" /> أكثر 5 متدربين نشاطاً هذا الشهر
+        <Trophy aria-hidden="true" /> أكثر 5 موظفين نشاطاً هذا الشهر
       </div>
       <ChartContainer
         config={topConfig}
@@ -150,7 +151,7 @@ const gapsConfig = {
   target: { label: 'المستهدف', color: 'var(--sky)' },
 } satisfies ChartConfig
 
-function GapsView() {
+export function GapsView() {
   const data = teamSkills.map((skill) => ({ name: skill.label, team: skill.value, target: TARGET }))
   const weakest = [...teamSkills].sort((a, b) => a.value - b.value)[0]
   return (
@@ -204,7 +205,7 @@ const profileConfig = {
   team: { label: 'متوسط الفريق', color: 'var(--text-muted)' },
 } satisfies ChartConfig
 
-function ProfileView({ person }: { person: DemoPerson }) {
+export function ProfileView({ person }: { person: DemoPerson }) {
   const data = reports.skills.map((skill, index) => ({
     name: skill,
     person: person.values[index] ?? 0,

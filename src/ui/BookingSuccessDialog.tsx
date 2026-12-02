@@ -97,7 +97,7 @@ export function BookingSuccessDialog({ open, name, onClose, onBookAnother }: Boo
         <p className="booking-success__eyebrow">تم استلام طلبك</p>
         <h2 id="booking-success-title">{name ? `شكراً ${name}!` : 'شكراً لك!'}</h2>
         <p id="booking-success-text">
-          سيتواصل معك مستشار متخصص خلال 24 ساعة عمل لتحديد موعد جلسة التشخيص.
+          سيتواصل معك مستشار متخصص خلال 24 ساعة عمل لتحديد موعد الجلسة الاستشارية.
         </p>
 
         <div className="booking-success__actions">

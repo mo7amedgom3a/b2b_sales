@@ -11,6 +11,7 @@
  */
 import type { Plugin } from 'vite'
 import * as ar from '../src/content/ar.ts'
+import { topicPages } from '../src/config/pages.ts'
 
 export const DEFAULT_SITE_URL = 'https://www.emasteryacademy.com'
 
@@ -160,16 +161,21 @@ export function buildRobots(siteUrl: string): string {
   return lines.join('\n')
 }
 
+/** Home + the indexed topic pages (src/config/pages.json); the ad routes stay out. */
 export function buildSitemap(siteUrl: string): string {
   const today = new Date().toISOString().slice(0, 10)
+  const urls = ['/', ...topicPages.map((page) => page.path)].map((route) => {
+    const loc = `${siteUrl}${route}`
+    return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${today}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="${loc}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}" />
+  </url>`
+  })
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>${siteUrl}/</loc>
-    <lastmod>${today}</lastmod>
-    <xhtml:link rel="alternate" hreflang="ar" href="${siteUrl}/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/" />
-  </url>
+${urls.join('\n')}
 </urlset>
 `
 }
@@ -183,7 +189,7 @@ function aboutBlock(siteUrl: string): string {
 > English: Mastery Academy for Business is a Saudi-based B2B training academy for sales, customer-service and HR teams. It diagnoses each team's skill gaps, builds a custom learning path, trains with field experts and an AI role-play coach, and reports progress on a live dashboard. Arabic-first; companies of 10+ employees.
 
 - الموقع: ${siteUrl}/
-- حجز جلسة تشخيص مجانية (30 دقيقة): ${siteUrl}/#booking
+- حجز جلسة استشارية: ${siteUrl}/#booking
 - واتساب: ${ar.site.whatsappHref} (${ar.site.whatsappNumber})
 - الاعتمادات: ${ar.accreditations.map((item) => `${item.name} (${item.short})`).join('، ')}
 - أرقام: ${ar.stats.map((stat) => `${stat.value.toLocaleString('en-US')}${'prefix' in stat ? stat.prefix : ''} ${stat.label}`).join('، ')}`
@@ -195,6 +201,7 @@ export function buildLlmsTxt(siteUrl: string): string {
 ## الصفحات
 
 - [الصفحة الرئيسية](${siteUrl}/): العرض الكامل، المنهجية، الباقات والأسئلة الشائعة.
+${topicPages.map((page) => `- [${page.label}](${siteUrl}${page.path}): ${page.description}`).join('\n')}
 - [النص الكامل للصفحة](${siteUrl}/llms-full.txt): نسخة Markdown من كل محتوى الصفحة، مناسبة للوكلاء والمساعدات الذكية.
 
 ## الباقات (ريال سعودي للموظف شهرياً، التزام سنوي، غير شامل الضريبة)
@@ -204,7 +211,7 @@ ${bullets(ar.pricing.plans.map((plan) => `${plan.name} — ${plan.team}: ${plan.
 ## Optional
 
 - [الأسئلة الشائعة](${siteUrl}/#faq)
-- [الباقات](${siteUrl}/#pricing)
+- [الباقات](${siteUrl}/pricing)
 `
 }
 
@@ -253,7 +260,7 @@ export function buildLlmsFull(siteUrl: string): string {
             plan.features.filter((feature) => feature.included).map((feature) => feature.label),
           )}`,
       )
-      .join('\n\n')}\n\n${ar.pricing.note}\n\n### ${ar.pricing.addonsTitle}\n\n${ar.pricing.addonsLead}\n\n${bullets(
+      .join('\n\n')}\n\n### ${ar.pricing.addonsTitle}\n\n${ar.pricing.addonsLead}\n\n${bullets(
       ar.pricing.addons.map((addon) => `**${addon.title}** — ${addon.body}`),
     )}`,
   )

@@ -1,5 +1,9 @@
+import { Clock, Gauge, HeartHandshake, Hammer, RotateCcw, SlidersHorizontal, Users, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { CostScene, FitScene, FollowScene, MeasureScene, PracticeScene, ReplayScene, ScaleScene, TimeScene } from './scenes'
+
+/** One icon per row of `how.compare`, in the same order. */
+export const compareIcons = [Clock, SlidersHorizontal, Hammer, Users, RotateCcw, Gauge, HeartHandshake, Wallet] as const
 
 /** One scene per row of `how.compare`, in the same order, with how long it plays (ms). */
 export const scenes: { Scene: (props: { onHold?: () => void }) => ReactNode; ms: number }[] = [

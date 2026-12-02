@@ -65,7 +65,6 @@
   width: min(760px, 100%);
   margin: clamp(18px, 2.4vw, 26px) 0 0;
   padding: clamp(16px, 2vw, 22px) 0 0;
-  border-block-start: 1px solid var(--line-strong);
   list-style: none;
   text-align: center;
 }
@@ -233,15 +232,32 @@
 .form-section__hint { font-size: 11px; line-height: 1.6; color: var(--text-muted); }
 .form-section__meta { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 10px; font-weight: 600; color: var(--text-muted); }
 .form-section__meta svg { width: 12px; height: 12px; color: var(--accent); }
-.form-section__chevron { width: 16px; height: 16px; flex: none; color: var(--text-muted); transition: transform .2s var(--ease-out); }
+.form-section__chevron { width: 16px; height: 16px; flex: none; color: var(--text-muted); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
 .form-section.is-open .form-section__chevron { transform: rotate(180deg); }
+/* Opening glides: the height eases out over ~0.6s while the fields fade and rise in one after another. */
 .form-section__panel {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows .3s var(--ease-out), opacity .2s var(--ease-out);
+  transition: grid-template-rows .6s cubic-bezier(.22, 1, .36, 1), opacity .35s ease;
 }
-.form-section.is-open .form-section__panel { grid-template-rows: 1fr; opacity: 1; }
+.form-section.is-open .form-section__panel { grid-template-rows: 1fr; opacity: 1; transition-delay: 0s, .05s; }
+.form-section__panel-inner > .form-grid > * {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.form-section.is-open .form-section__panel-inner > .form-grid > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity .45s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: calc(.08s + var(--field-i, 0) * .06s);
+}
+.form-section__panel-inner > .form-grid > :nth-child(2) { --field-i: 1; }
+.form-section__panel-inner > .form-grid > :nth-child(3) { --field-i: 2; }
+.form-section__panel-inner > .form-grid > :nth-child(4) { --field-i: 3; }
+.form-section__panel-inner > .form-grid > :nth-child(5) { --field-i: 4; }
+.form-section__panel-inner > .form-grid > :nth-child(n + 6) { --field-i: 5; }
 .form-section__panel-inner { min-height: 0; overflow: hidden; }
 .form-section.is-settled .form-section__panel-inner { overflow: visible; }
 .form-section__panel-inner:focus-within { overflow: visible; }
@@ -249,7 +265,9 @@
 .form-section:last-child .form-section__panel-inner > .form-grid { padding-block-end: 0; }
 .lp-form-card .form-alert { margin-block-start: 14px; }
 @media (prefers-reduced-motion: reduce) {
-  .form-section__panel { transition: none; }
+  .form-section__panel,
+  .form-section__panel-inner > .form-grid > *,
+  .form-section.is-open .form-section__panel-inner > .form-grid > * { transition: none; }
   .form-section__chevron { transition: none; }
 }
 
