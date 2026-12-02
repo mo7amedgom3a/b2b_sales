@@ -1966,49 +1966,6 @@ a { color: inherit; }
 }
 @media (max-width: 559px) { .footer__grid { grid-template-columns: 1fr; } }
 
-/* ---------- WhatsApp FAB ---------- */
-.wa-fab {
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility .2s;
-  position: fixed;
-  inset-inline-end: 18px;
-  inset-block-end: 18px;
-  z-index: 80;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 8px 16px 8px 10px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--ink);
-  color: var(--white);
-  text-decoration: none;
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  transition: background-color .15s var(--ease-out);
-}
-.wa-fab.is-visible { opacity: 1; visibility: visible; transform: none; }
-.wa-fab:hover { background: var(--coral); color: var(--ink); }
-.wa-fab__icon {
-  display: grid;
-  place-items: center;
-  width: 32px; height: 32px;
-  border-radius: var(--radius-full);
-  background: var(--green);
-  color: var(--ink);
-  flex: none;
-}
-.wa-fab__icon svg { width: 16px; height: 16px; }
-.wa-fab__label { direction: rtl; }
-@media (max-width: 767px) {
-  .wa-fab { width: 52px; height: 52px; padding: 0; justify-content: center; inset-inline-end: 14px; inset-block-end: 14px; }
-  .wa-fab__label { display: none; }
-}
-
 /* ---------- Dialog ---------- */
 .dialog-overlay {
   position: fixed;
@@ -2464,8 +2421,6 @@ a { color: inherit; }
 .faq-item__trigger:hover .faq-item__icon { background: var(--fill-soft-hover); }
 .faq-item__icon { transition: transform .2s var(--ease-out), background-color .2s var(--ease-out); }
 
-.wa-fab__icon { transition: transform .25s var(--ease-out); }
-.wa-fab:hover .wa-fab__icon { transform: rotate(-8deg) scale(1.06); }
 .video-frame__play--center:hover .circle { background: transparent; }
 
 @keyframes ma-icon-bounce {
@@ -3014,7 +2969,7 @@ a { color: inherit; }
   .ma-btn--primary, .ma-btn--secondary, .ma-btn--on-color, .btn-on-ink, .ma-btn:hover,
   .ma-tag:not(.ma-tag--soft), [data-state="on"], .ai-tab[data-state="active"] .ai-tab__num,
   .booking, .section--coral, .product-card__media, .res-row__box--done,
-  .res-cell, .demo__send, .demo__tag, .video-frame__play, .story-video__play, .wa-fab,
+  .res-cell, .demo__send, .demo__tag, .video-frame__play, .story-video__play,
   .faq-item__trigger[data-state="open"] .faq-item__icon, .product-card__arrow, .booking .form-card .ma-btn,
   .proof, .gap-card__icon, .gaps-turnover__icon, .offer-node__orb,
   .demo-rail__item.is-active, .dres-people__icon, .dres-step.is-done .dres-step__icon, .dres-card__icon,

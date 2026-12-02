@@ -5,7 +5,6 @@ import type { TopicKey } from '../config/pages'
 import { useScrollFx } from '../motion/useScrollFx'
 import { Footer } from '../sections/Footer'
 import { Sprite } from '../ui/Sprite'
-import { WhatsAppFab } from '../ui/WhatsAppFab'
 import { LandingNav } from './LandingNav'
 import { useLandingMeta } from './useLandingMeta'
 
@@ -14,7 +13,7 @@ const links = topicPages.map((page) => ({ label: page.label, href: page.path }))
 
 /**
  * Shared chrome for the indexed topic pages (/how, /ai, /paths, /pricing):
- * landing nav, scroll effects, footer and WhatsApp button, plus the page's
+ * landing nav, scroll effects, and footer, plus the page's
  * title and description from pages.json.
  */
 export function TopicShell({ page, children }: { page: TopicKey; children: ReactNode }) {
@@ -34,7 +33,6 @@ export function TopicShell({ page, children }: { page: TopicKey; children: React
         {children}
       </main>
       <Footer links={links} />
-      <WhatsAppFab />
     </>
   )
 }

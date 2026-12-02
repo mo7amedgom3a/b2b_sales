@@ -97,7 +97,6 @@ export function buildJsonLd(siteUrl: string) {
           '@type': 'ContactPoint',
           contactType: 'sales',
           telephone: '+966500514343',
-          url: ar.site.whatsappHref,
           areaServed: GCC,
           availableLanguage: ['Arabic', 'English'],
         },
@@ -190,7 +189,7 @@ function aboutBlock(siteUrl: string): string {
 
 - الموقع: ${siteUrl}/
 - حجز جلسة استشارية: ${siteUrl}/#booking
-- واتساب: ${ar.site.whatsappHref} (${ar.site.whatsappNumber})
+- الهاتف: ${ar.site.phoneNumber}
 - الاعتمادات: ${ar.accreditations.map((item) => `${item.name} (${item.short})`).join('، ')}
 - أرقام: ${ar.stats.map((stat) => `${stat.value.toLocaleString('en-US')}${'prefix' in stat ? stat.prefix : ''} ${stat.label}`).join('، ')}`
 }

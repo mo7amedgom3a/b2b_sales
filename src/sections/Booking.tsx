@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { booking, site } from '../content/ar'
+import { booking } from '../content/ar'
 import { OTHER_SECTOR, isPersonalComplete, isPhoneComplete, planRangeText, prepareBooking, toBookingPayload } from '../lib/booking'
 import type { BookingField, BookingForm } from '../lib/booking'
 import { onBookingEmail, takePendingBookingEmail } from '../lib/bookingIntent'
@@ -282,7 +282,7 @@ export function Booking() {
                 aria-labelledby="booking-form-title"
                 aria-describedby="booking-required"
                 toolname="bookDiagnosisSession"
-                tooldescription="Request a sales-team consultation session with Mastery Academy for Business. A consultant follows up on WhatsApp within one business day."
+                tooldescription="Request a sales-team consultation session with Mastery Academy for Business. A consultant follows up within one business day."
               >
                 <div className="form-sections">
                   <FormSection
@@ -503,10 +503,7 @@ export function Booking() {
                     <div>
                       <p className="ma-alert__title">لم يتم إرسال الطلب</p>
                       <p className="ma-alert__text">
-                        {submitError}{' '}
-                        <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
-                          واتساب
-                        </a>
+                        {submitError}
                       </p>
                     </div>
                   </div>

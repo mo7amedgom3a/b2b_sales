@@ -1,7 +1,6 @@
-import { Check, MessageCircle, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { site } from '../content/ar'
 
 type BookingSuccessDialogProps = {
   open: boolean
@@ -101,16 +100,7 @@ export function BookingSuccessDialog({ open, name, onClose, onBookAnother }: Boo
         </p>
 
         <div className="booking-success__actions">
-          <a
-            className="ma-btn ma-btn--primary ma-btn--block"
-            href={site.whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle aria-hidden="true" />
-            راسلنا على واتساب
-          </a>
-          <button className="ma-btn ma-btn--secondary ma-btn--block" type="button" onClick={onClose}>
+          <button className="ma-btn ma-btn--primary ma-btn--block" type="button" onClick={onClose}>
             تم
           </button>
         </div>

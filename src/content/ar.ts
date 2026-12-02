@@ -2,8 +2,8 @@ export const site = {
   name: 'ماستري أكاديمي | الأعمال',
   shortName: 'ماستري أكاديمي',
   tagline: 'تدريب يحرّك مؤشرات الأداء',
-  whatsappNumber: '+966 50 051 4343',
-  whatsappHref: 'https://wa.me/966500514343',
+  phoneNumber: '+966 50 051 4343',
+  phoneHref: 'tel:+966500514343',
   website: 'www.emasteryacademy.com',
   websiteHref: 'https://www.emasteryacademy.com',
 } as const
@@ -883,7 +883,7 @@ export const booking = {
   fields: {
     company: 'اسم الشركة',
     fullName: 'الاسم الكامل للمسؤول',
-    phone: 'رقم الجوال (واتساب)',
+    phone: 'رقم الجوال',
     phoneCountry: 'رمز الدولة',
     email: 'البريد الإلكتروني للعمل',
     trainees: 'عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم',
@@ -906,14 +906,14 @@ export const booking = {
   },
   help: {
     fullName: 'اكتب الاسم الأول واسم العائلة، مع مسافة بينهما.',
-    phone: 'سنرسل لك موعد الجلسة على واتساب.',
+    phone: 'سيتواصل معك المستشار على هذا الرقم لتحديد موعد الجلسة.',
     website: 'مثال: company.com',
   },
   requiredNote: 'الحقول المعلّمة بـ * مطلوبة.',
   submit: 'احجز الجلسة الاستشارية',
   note: 'بياناتك سرية ولا تُشارك مع أي جهة.',
-  success: 'شكراً، وصل طلبك. سيتواصل معك مستشارك عبر الواتساب لتحديد موعد الجلسة الذي يناسبك.',
-  error: 'تعذّر إرسال الطلب. جرّب مرة أخرى، أو راسلنا على',
+  success: 'شكراً، وصل طلبك. سيتواصل معك مستشارك لتحديد موعد الجلسة الذي يناسبك.',
+  error: 'تعذّر إرسال الطلب. جرّب مرة أخرى بعد قليل.',
 } as const
 
 export const footer = {

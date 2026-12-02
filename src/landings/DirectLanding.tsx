@@ -5,7 +5,6 @@ import { HeroVisual } from '../sections/hero/HeroVisual'
 import { Proof } from '../sections/proof/Proof'
 import { useScrollFx } from '../motion/useScrollFx'
 import { Sprite } from '../ui/Sprite'
-import { WhatsAppFab } from '../ui/WhatsAppFab'
 import { CloseBand } from './CloseBand'
 import { DirectHero } from './DirectHero'
 import { LandingNav } from './LandingNav'
@@ -60,7 +59,6 @@ export default function DirectLanding() {
         <CloseBand />
       </main>
       <Footer links={footerLinks} />
-      <WhatsAppFab />
     </>
   )
 }

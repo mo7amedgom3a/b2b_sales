@@ -3,7 +3,6 @@ import { Nav } from './sections/Nav'
 import { Hero } from './sections/hero/Hero'
 import { Footer } from './sections/Footer'
 import { Sprite } from './ui/Sprite'
-import { WhatsAppFab } from './ui/WhatsAppFab'
 import { isPrerender } from './lib/prerender'
 
 const Below = lazy(() => import('./Below'))
@@ -63,7 +62,6 @@ function HomePage() {
         )}
       </main>
       <Footer />
-      <WhatsAppFab />
     </>
   )
 }

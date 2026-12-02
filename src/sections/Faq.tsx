@@ -1,7 +1,7 @@
 import { CircleHelp, MessageCircleQuestion, MessagesSquare } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { AnimateIcon, AnimatedPlus } from '../ui/animated-icons'
-import { faq, site } from '../content/ar'
+import { faq } from '../content/ar'
 import { Reveal } from '../motion/Reveal'
 import { Button } from '../ui/Button'
 import { SecHead } from '../ui/SecHead'
@@ -28,7 +28,7 @@ export function Faq({ sectionIndex = '12', items = faq.items, title = faq.title 
               <MessageCircleQuestion aria-hidden="true" />
               لم تجد سؤالك؟ تحدث مع مستشار التدريب وسنوضح لك كيف يُبنى المسار على فريقك وقطاعك.
             </p>
-            <Button href={site.whatsappHref} target="_blank" rel="noopener noreferrer" variant="soft">
+            <Button href="#booking" variant="soft">
               <MessagesSquare aria-hidden="true" />
               تحدث مع مستشار
             </Button>

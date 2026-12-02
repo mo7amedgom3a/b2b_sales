@@ -6,7 +6,6 @@ import { Gaps } from '../sections/gaps/Gaps'
 import { Proof } from '../sections/proof/Proof'
 import { useScrollFx } from '../motion/useScrollFx'
 import { Sprite } from '../ui/Sprite'
-import { WhatsAppFab } from '../ui/WhatsAppFab'
 import { HowSection } from './HowSection'
 import { LandingHero } from './LandingHero'
 import { LandingNav } from './LandingNav'
@@ -57,7 +56,6 @@ export default function MinimalLanding() {
         <Booking />
       </main>
       <Footer links={footerLinks} />
-      <WhatsAppFab />
     </>
   )
 }

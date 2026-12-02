@@ -14,7 +14,7 @@ import {
   Star,
   UsersRound,
 } from 'lucide-react'
-import { pricing, site } from '../content/ar'
+import { pricing } from '../content/ar'
 import { Stagger, StaggerItem } from '../motion/Stagger'
 import { Reveal } from '../motion/Reveal'
 import { Button } from '../ui/Button'
@@ -83,12 +83,10 @@ export function PlanCard({ plan }: { plan: Plan }) {
 
       <div className="plan__cta">
         <Button
-          href={plan.id === 'lead' ? site.whatsappHref : '#booking'}
-          target={plan.id === 'lead' ? '_blank' : undefined}
-          rel={plan.id === 'lead' ? 'noopener noreferrer' : undefined}
+          href="#booking"
           variant={plan.featured ? 'primary' : 'soft'}
           block
-          data-plan={plan.id === 'lead' ? undefined : plan.id}
+          data-plan={plan.id}
         >
           {plan.id === 'lead' ? <MessageCircle aria-hidden="true" /> : <CalendarCheck aria-hidden="true" />}
           {plan.cta}
@@ -188,7 +186,7 @@ export function FeatureTable() {
   )
 }
 
-/** «تدريب موجّه»: extras priced separately, with the WhatsApp CTA. `head={false}` when the page prints its own heading. */
+/** «تدريب موجّه»: extras priced separately, with a CTA to the booking form. `head={false}` when the page prints its own heading. */
 export function PricingAddons({ head = true }: { head?: boolean } = {}) {
   return (
     <div className="addons">
@@ -218,7 +216,7 @@ export function PricingAddons({ head = true }: { head?: boolean } = {}) {
       </div>
 
       <div className="addons__cta">
-        <Button href={site.whatsappHref} target="_blank" rel="noopener noreferrer" variant="primary">
+        <Button href="#booking" variant="primary">
           <MessageCircle aria-hidden="true" />
           {pricing.addonsCta}
         </Button>

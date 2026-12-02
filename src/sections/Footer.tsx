@@ -74,8 +74,8 @@ export function Footer({
             </h4>
             <ul>
               <li>
-                <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
-                  <span className="footer__contact"><Phone aria-hidden="true" /><span dir="ltr">{site.whatsappNumber}</span></span>
+                <a href={site.phoneHref}>
+                  <span className="footer__contact"><Phone aria-hidden="true" /><span dir="ltr">{site.phoneNumber}</span></span>
                 </a>
               </li>
               <li>
