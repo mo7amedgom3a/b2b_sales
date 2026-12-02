@@ -10,6 +10,21 @@ function newIdempotencyKey(): string {
 }
 
 /**
+ * Ties this browser's ActiveCampaign site-tracking history to the contact the backend
+ * creates for the booking (index.html loads `vgo` when VITE_AC_ACCOUNT_ID is set).
+ * Tracking never affects the booking result.
+ */
+function identifyVisitor(email: string): void {
+  try {
+    if (typeof window.vgo !== 'function' || !email) return
+    window.vgo('setEmail', email.trim())
+    window.vgo('process')
+  } catch {
+    /* tracking is best effort */
+  }
+}
+
+/**
  * Posts the booking to the same-origin `/api/leads` (Pages Function, or the Vite
  * middleware locally). The server hands it to the backend CRM journey and falls back
  * to a direct Bitrix24 lead. One idempotency key per form submission: a network retry
@@ -38,6 +53,7 @@ export async function submitBooking(
 
     const data = (await response.json()) as { ok?: boolean }
     if (!data?.ok) throw new Error('BOOKING_FAILED')
+    identifyVisitor(payload.email)
     return { ok: true }
   } finally {
     window.clearTimeout(timeout)

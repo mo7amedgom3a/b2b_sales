@@ -56,6 +56,8 @@ jobs:
           # deployed Pages Functions read the same names from the Pages project
           # environment (Settings → Environment variables / wrangler secrets).
           BACKEND_URL: ${{ vars.BACKEND_URL || 'https://api.v3.emasteryacademy.com' }}
+          # Public ActiveCampaign Site Tracking account id baked into index.html; unset = no tracking.
+          VITE_AC_ACCOUNT_ID: ${{ vars.VITE_AC_ACCOUNT_ID }}
           CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
           BITRIX24_WEBHOOK_URL: ${{ secrets.BITRIX24_WEBHOOK_URL }}
           BITRIX24_FALLBACK_WEBHOOK_URL: ${{ secrets.BITRIX24_FALLBACK_WEBHOOK_URL }}

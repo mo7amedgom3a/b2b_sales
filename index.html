@@ -8,7 +8,7 @@
     <title>ماستري أكاديمي | الأعمال — أكاديمية المبيعات وخدمة العملاء الأكثر احترافية</title>
     <meta
       name="description"
-      content="ماستري تبني لفرق المبيعات وخدمة العملاء والموارد البشرية مساراً تدريبياً مستمراً على فجواتها الحقيقية: خبراء من الميدان يبنون المهارة، وكوتش AI مبني على مراجع علمية وعملية يحوّلها إلى تمرين يومي، ولوحة مؤشرات تريك أين وصل كل فرد. احجز جلسة تشخيص مجانية."
+      content="ماستري تبني لفرق المبيعات وخدمة العملاء والموارد البشرية مساراً تدريبياً مستمراً على فجواتها الحقيقية: خبراء من الميدان يبنون المهارة، وكوتش المحاكاة الذكي مبني على مراجع علمية وعملية يحوّلها إلى تمرين يومي، ولوحة مؤشرات تريك أين وصل كل فرد. احجز جلسة استشارية."
     />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href="%SITE_URL%/" />
@@ -51,5 +51,22 @@
   <body class="ma-page">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- ActiveCampaign Site Tracking (VITE_AC_ACCOUNT_ID). Skipped when the id is not set and
+         during the prerender snapshot. Bookings call vgo('setEmail') in src/lib/submitBooking.ts. -->
+    <script>
+      (function (w, d, account) {
+        if (!account || account.charAt(0) === '%' || w.__PRERENDER__) return
+        w.visitorGlobalObjectAlias = 'vgo'
+        w.vgo = w.vgo || function () { (w.vgo.q = w.vgo.q || []).push(arguments) }
+        w.vgo.l = new Date().getTime()
+        var s = d.createElement('script')
+        s.src = 'https://diffuser-cdn.app-us1.com/diffuser/diffuser.js'
+        s.async = true
+        d.body.appendChild(s)
+        w.vgo('setAccount', account)
+        w.vgo('setTrackByDefault', true)
+        w.vgo('process')
+      })(window, document, '%VITE_AC_ACCOUNT_ID%')
+    </script>
   </body>
 </html>
