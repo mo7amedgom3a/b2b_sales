@@ -58,7 +58,21 @@ jobs:
           BACKEND_URL: ${{ vars.BACKEND_URL || 'https://api.v3.emasteryacademy.com' }}
           CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
           BITRIX24_WEBHOOK_URL: ${{ secrets.BITRIX24_WEBHOOK_URL }}
+          BITRIX24_FALLBACK_WEBHOOK_URL: ${{ secrets.BITRIX24_FALLBACK_WEBHOOK_URL }}
           REST_COUNTRY_TOKEN: ${{ secrets.REST_COUNTRY_TOKEN }}
+
+      # Runtime secrets of the Pages Functions live in the Pages project, not in this build.
+      # Sync the Bitrix fallback (support team's Bitrix24 app proxy) there from the repo secret.
+      - name: Sync Pages Functions secrets
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BITRIX24_FALLBACK_WEBHOOK_URL: ${{ secrets.BITRIX24_FALLBACK_WEBHOOK_URL }}
+        run: |
+          if [ -n "$BITRIX24_FALLBACK_WEBHOOK_URL" ]; then
+            printf '%s' "$BITRIX24_FALLBACK_WEBHOOK_URL" | npx wrangler pages secret put BITRIX24_FALLBACK_WEBHOOK_URL --project-name mastery-b2b-sales
+          fi
 
       - name: Deploy
         if: github.event_name != 'pull_request'

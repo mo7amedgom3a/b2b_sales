@@ -9,6 +9,18 @@ export type LeadEnv = {
   CRM_INTAKE_KEY?: string
   /** Fallback only: direct Bitrix24 inbound webhook. */
   BITRIX24_WEBHOOK_URL?: string
+  /** Next fallback when the webhook refuses (e.g. FEATURE_NOT_AVAILABLE_ON_CURRENT_PLAN):
+   *  the support team's Bitrix24 app proxy, https://…/b24app/rest/<token>/ (same REST dialect). */
+  BITRIX24_FALLBACK_WEBHOOK_URL?: string
+}
+
+/** The endpoint refused before doing anything: the same lead can safely go to the next one.
+ *  A timeout or 5xx is NOT failed over: the lead may already exist. */
+function refused(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /BITRIX_HTTP_(401|403|404)|FEATURE_NOT_AVAILABLE|INVALID_CREDENTIALS|NO_AUTH_FOUND|expired_token|invalid_token|insufficient_scope|ACCESS_DENIED/.test(
+    message,
+  )
 }
 
 export type LeadResult =
@@ -54,7 +66,8 @@ async function sendToBackend(env: LeadEnv, payload: BookingPayload, idempotencyK
  * 1. Validate exactly like the form (`parseBookingPayload`); the honeypot drops bots silently.
  * 2. Hand the lead to the backend, which stores it and runs the durable CRM journey.
  * 3. If the backend is not configured, down or rejects it, create the Bitrix lead directly
- *    (tagged "(fallback)") so no lead is ever lost; the backend adopts it later.
+ *    (tagged "(fallback)") so no lead is ever lost; the backend adopts it later. The webhook
+ *    first, then BITRIX24_FALLBACK_WEBHOOK_URL (the Bitrix24 app proxy) when the webhook refuses.
  */
 export async function submitLead(env: LeadEnv, raw: unknown, idempotencyKey: string | null): Promise<LeadResult> {
   let payload: BookingPayload
@@ -77,14 +90,21 @@ export async function submitLead(env: LeadEnv, raw: unknown, idempotencyKey: str
     }
   }
 
-  if (!env.BITRIX24_WEBHOOK_URL) {
+  const webhooks = [env.BITRIX24_WEBHOOK_URL, env.BITRIX24_FALLBACK_WEBHOOK_URL].filter(
+    (url, index, all): url is string => Boolean(url) && all.indexOf(url) === index,
+  )
+  if (webhooks.length === 0) {
     return { ok: false, error: backendConfigured ? 'crm_unavailable' : 'not_configured' }
   }
-  try {
-    const lead = await createBitrixLead(env.BITRIX24_WEBHOOK_URL, payload, { fallback: backendConfigured })
-    return { ok: true, via: 'bitrix_fallback', bitrixId: lead.id }
-  } catch (error) {
-    console.error('Bitrix24 lead creation failed:', error)
-    return { ok: false, error: 'crm_unavailable' }
+  for (const [index, webhook] of webhooks.entries()) {
+    try {
+      const lead = await createBitrixLead(webhook, payload, { fallback: backendConfigured })
+      return { ok: true, via: 'bitrix_fallback', bitrixId: lead.id }
+    } catch (error) {
+      const last = index === webhooks.length - 1
+      console.error(`Bitrix24 lead creation failed (endpoint ${index + 1}/${webhooks.length}):`, error)
+      if (last || !refused(error)) return { ok: false, error: 'crm_unavailable' }
+    }
   }
+  return { ok: false, error: 'crm_unavailable' }
 }
