@@ -71,10 +71,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BITRIX24_FALLBACK_WEBHOOK_URL: ${{ secrets.BITRIX24_FALLBACK_WEBHOOK_URL }}
           CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
-          BACKEND_URL: ${{ vars.BACKEND_URL || 'https://api.v3.emasteryacademy.com' }}
         run: |
+          # BACKEND_URL is a plain [vars] entry in wrangler.toml: a secret with the same name
+          # makes the Functions publish fail ("Binding name already in use"). Drop it if present.
+          curl -fsS -X PATCH \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/mastery-b2b-sales" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+            --data '{"deployment_configs":{"production":{"env_vars":{"BACKEND_URL":null}}}}' > /dev/null
           # Leads go to the backend first (stored + CRM journey), then the Bitrix fallbacks.
-          for name in BACKEND_URL CRM_INTAKE_KEY BITRIX24_FALLBACK_WEBHOOK_URL; do
+          for name in CRM_INTAKE_KEY BITRIX24_FALLBACK_WEBHOOK_URL; do
             value="${!name}"
             if [ -n "$value" ]; then
               printf '%s' "$value" | npx wrangler pages secret put "$name" --project-name mastery-b2b-sales
