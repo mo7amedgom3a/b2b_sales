@@ -138,7 +138,7 @@
   position: absolute;
   z-index: 5;
   color: #fff;
-  font-family: var(--font-arabic);
+  font-family: var(--font-body);
   animation-duration: .9s;
   animation-timing-function: var(--hv-spring);
   animation-fill-mode: both;
@@ -276,7 +276,7 @@
   --d-ink: #1b1b1f;
   --d-up: #16a34a;
   color: var(--d-ink);
-  font-family: var(--font-arabic);
+  font-family: var(--font-body);
   text-align: start;
 }
 .hvd-laptop {

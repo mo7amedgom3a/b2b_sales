@@ -1,6 +1,6 @@
 /* Mastery Academy — Arabic faces.
-   Swissra is reused from the legacy export (licence still to confirm before public launch).
-   IBM Plex Sans Arabic is the bundled open-licence fallback. */
+   Swissra sets the headings, IBM Plex Sans Arabic all body text (client, 2026-12-06).
+   Swissra is reused from the legacy export (licence still to confirm before public launch). */
 
 @font-face {
   font-family: "Swissra";
@@ -103,6 +103,13 @@
   font-family: "IBM Plex Sans Arabic";
   src: url("/fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");
   font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }

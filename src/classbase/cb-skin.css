@@ -1,0 +1,228 @@
+/* Classbase skin for the homepage sections reused on /sample_classbase.
+   The sections keep their markup and CSS; inside `.cb-page` the kit's surface and text tokens map to
+   the Classbase ones and the card-like blocks become ring-shadowed cards. The Mastery colours
+   (coral accent, the kit's tones, coral icons in dark) stay as they are on `/`. Nothing here can reach `/`. */
+
+/* ───────── Kit tokens → Classbase tokens ───────── */
+.cb-page {
+  --surface: var(--cb-bg);
+  --surface-alt: var(--cb-panel);
+  --text: var(--cb-ink);
+  --text-muted: var(--cb-muted);
+  --line: var(--cb-line);
+  --line-strong: var(--cb-line-strong);
+  --accent: var(--cb-accent);
+  --on-accent: var(--cb-on-accent);
+  --fill-soft: var(--cb-panel);
+  --fill-soft-hover: var(--cb-well);
+  --fill-soft-active: var(--cb-well);
+  --radius-card: var(--cb-radius-card);
+  --radius-soft: 12px;
+  --radius-control: var(--cb-radius-pill);
+  --font-arabic: var(--cb-font);
+  --font-body: var(--cb-font);
+  --font-display: var(--cb-font);
+  --font-sans: var(--cb-font-latin);
+  --font-plex: var(--cb-font);
+  --font-serif: var(--cb-font);
+  --gaps-paper: var(--cb-panel);
+  --gaps-paper-2: var(--cb-well);
+}
+
+.cb-page :is(h1, h2, h3, h4, h5, h6) { font-family: var(--cb-font); font-weight: 500; letter-spacing: 0; }
+.cb-page :where(p, li) { font-family: var(--cb-font); }
+
+/* ───────── Sections: white, generous rhythm, a hairline between them ───────── */
+.cb-page .section,
+.cb-page .section--band { background: transparent; }
+.cb-page .section { padding-block: clamp(80px, 10vw, 128px); }
+.cb-page .below .section + .section { border-top: 1px solid var(--cb-line); }
+/* On / the gaps close line runs straight into How; here a hairline separates them, so How
+   gets the same top rhythm as every other section. */
+.cb-page .gaps + .how { padding-block-start: clamp(80px, 10vw, 128px); }
+
+/* Gaps close line: a soft coral panel with the coral icon */
+.cb-page .gaps__close {
+  background: var(--cb-accent-soft); border: 1px solid color-mix(in srgb, var(--cb-accent) 28%, transparent);
+  border-radius: var(--cb-radius-card); box-shadow: none; color: var(--cb-ink); font-weight: 500;
+}
+.cb-page .gaps__close em { color: var(--cb-accent-text); }
+
+/* Section heads: medium weight, not bold; the mark line in coral */
+.cb-page .ma-sechead__title {
+  font-family: var(--cb-font); font-weight: 500;
+  font-size: clamp(30px, 3.6vw, 48px); line-height: 1.3; letter-spacing: 0;
+  color: var(--cb-ink);
+}
+/* The accent line under titles is the one place the brand gradient appears in the sections. */
+.cb-page .ma-sechead__title::after { background: var(--cb-agent-line); height: 2px; border-radius: 2px; }
+.cb-page .ma-sechead__lead { font-size: 17px; line-height: 1.7; color: var(--cb-muted); }
+.cb-page .ma-sechead__mark { color: var(--cb-accent-text); }
+.cb-page .glass-text { color: inherit; }
+.cb-page .glass-sheen { display: none !important; }
+/* GlassText's GSAP reveal measures its trigger before the lazy sections settle and can leave a
+   title stuck at opacity 0: here the whole head uses the page's own blur-in (useCbReveal). */
+.cb-page .glass-text { opacity: 1 !important; transform: none !important; filter: none !important; }
+.cb-page .glass-panel { display: none; }
+
+/* ───────── Cards: white, 16px, ring + tiny drop; big panels 28px ───────── */
+.cb-page :is(
+  .ma-card, .how-step, .delivery-card, .story-results, .testimonial, .plan, .addon,
+  .product-card, .trail__card, .how-pillars__item, .cmp-tile, .aix-tile, .founder
+) {
+  background: var(--cb-bg);
+  border: 0;
+  border-radius: var(--cb-radius-card);
+  box-shadow: var(--cb-shadow);
+}
+.cb-page :is(.builder, .mock, .dash, .form-card, .orbit-preview, .aix-stage, .gaps-stage, .fmatrix, .demo, .cmp-stage) {
+  background: var(--cb-bg);
+  border: 0;
+  border-radius: var(--cb-radius-panel);
+  box-shadow: var(--cb-shadow-float);
+}
+.cb-page :is(.ma-card, .how-step, .delivery-card, .plan, .addon, .product-card, .cmp-tile, .aix-tile, .how-pillars__item) {
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+@media (hover: hover) {
+  .cb-page :is(.ma-card, .delivery-card, .plan, .addon, .product-card, .cmp-tile, .aix-tile, .how-pillars__item):hover {
+    box-shadow: var(--cb-shadow-hover);
+  }
+}
+.cb-page .gaps-moment.is-current { background: var(--cb-panel); }
+
+/* Pricing: the featured plan gets the brand gradient as a 1px edge, still and quiet. */
+.cb-page .plan--featured { background: var(--cb-bg); box-shadow: none; }
+.cb-page .plan-glow {
+  padding: 1px;
+  border-radius: calc(var(--cb-radius-card) + 1px);
+  background: var(--cb-agent-line);
+  animation: none;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.14);
+}
+.cb-page .plan-glow::after { display: none; }
+
+/* Homepage glows → one hairline ring */
+.cb-page .focus-glow::before { display: none; }
+.cb-page :is(.hero-video__glow, .video-glow) { padding: 1px; background: var(--cb-line-strong); animation: none; }
+.cb-page :is(.hero-video__glow, .video-glow)::after { display: none; }
+
+/* FAQ: no boxes, hairline separators only */
+.cb-page .faq-item { background: transparent; border: 0; border-bottom: 1px solid var(--cb-line); border-radius: 0; box-shadow: none; margin: 0; }
+.cb-page .faq-item__trigger { background: transparent; }
+
+/* Nested wells: the warm off-white */
+.cb-page :is(.dash__kpi, .mock__prompt, .aix-prompt, .orbit-node, .orbit__core, .ai-tab, .chip, .dim__toggle, .path-course__step, .train-row__chip) {
+  background: var(--cb-panel);
+  border-color: var(--cb-line);
+}
+.cb-page .ai-tab[data-state="active"] { background: var(--cb-bg); box-shadow: var(--cb-shadow); }
+.cb-page .chip[aria-pressed="true"] { background: var(--cb-accent); color: var(--cb-on-accent); }
+
+/* ───────── Buttons: pills. Primary is coral with ink text (hover: ink), the rest a ringed card ───────── */
+.cb-page :is(.ma-btn, .cb-btn):not(.ma-btn--bare) {
+  border-radius: var(--cb-radius-pill);
+  font-family: var(--cb-font); font-weight: 500;
+  text-shadow: none;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.cb-page .ma-btn:not(.ma-btn--bare, .ma-btn--primary) {
+  background: var(--cb-bg); color: var(--cb-ink); border: 0; box-shadow: var(--cb-shadow);
+}
+.cb-page .ma-btn--primary:not(.ma-btn--bare) { background: var(--cb-accent); color: var(--cb-on-accent); border: 0; box-shadow: none; }
+@media (hover: hover) {
+  .cb-page .ma-btn:not(.ma-btn--bare, .ma-btn--primary):hover { box-shadow: var(--cb-shadow-hover); }
+  .cb-page .ma-btn--primary:not(.ma-btn--bare):hover { background: var(--cb-ink); color: var(--cb-on-ink); }
+}
+.cb-page .ma-btn:not(.ma-btn--bare):active { transform: scale(.98); }
+.cb-page .ma-btn:not(.ma-btn--bare):focus-visible { outline: 2px solid var(--cb-accent); outline-offset: 3px; }
+
+/* ───────── Inputs: pill wells ───────── */
+.cb-page :is(.ma-input, .ma-select) {
+  border-radius: 12px;
+  background: var(--cb-bg);
+  border: 1px solid var(--cb-line-strong);
+  color: var(--cb-ink);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.cb-page :is(.ma-input, .ma-select):focus {
+  outline: none;
+  border-color: var(--cb-accent);
+  box-shadow: 0 0 0 3px var(--cb-accent-soft);
+}
+.cb-page .ma-input::placeholder { color: var(--cb-faint); }
+.cb-page .country-select__list { background: var(--cb-bg); border-color: var(--cb-line); border-radius: 12px; box-shadow: var(--cb-shadow-float); }
+
+/* ───────── Tags: small mono labels ───────── */
+.cb-page .ma-tag {
+  border-radius: var(--cb-radius-pill);
+  background: var(--cb-panel); color: var(--cb-muted); border: 1px solid var(--cb-line);
+}
+.cb-page .ma-tag--coral { background: var(--cb-accent); color: var(--cb-on-accent); border-color: transparent; }
+
+/* ───────── Footer ─────────
+   The kit footer is built for an ink background (white text at fixed alphas); here it sits on the
+   warm header panel, so every text colour follows the page tokens in both themes. */
+.cb-page .footer {
+  background: var(--cb-header); color: var(--cb-ink);
+  border-top: 1px solid var(--cb-line);
+  padding-block: clamp(56px, 6vw, 80px) 48px;
+}
+.cb-page .footer .ma-logo { color: var(--cb-ink); --logo-mark: var(--cb-accent); }
+.cb-page .footer__brand p { color: var(--cb-muted); }
+.cb-page .footer__col h4 { color: var(--cb-faint); font-family: var(--cb-font); font-weight: 500; }
+.cb-page .footer__col a,
+.cb-page .footer__contact,
+.cb-page .footer__accr-item { color: var(--cb-muted); }
+.cb-page .footer__col a:hover { color: var(--cb-ink); }
+.cb-page .footer__link--cta { color: var(--cb-accent-text) !important; }
+.cb-page .footer__link:hover svg { color: var(--cb-accent-text); }
+.cb-page .footer :is(h4, .footer__accr-item) svg { color: var(--cb-accent-text); }
+.cb-page .footer__bottom { color: var(--cb-faint); border-block-start-color: var(--cb-line); }
+/* Accreditation logos are drawn for white: keep the tiles white with a hairline ring in both themes. */
+.cb-page .footer__accr .logo-tile { background: #fff; border: 0; box-shadow: var(--cb-ring); border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-page :is(.ma-btn, .ma-card, .plan, .addon) { transition: none; }
+  .cb-page .ma-btn:active { transform: none; }
+}
+
+/* ───────── Steps, compare and AI grids (CbSections): tiles with mini demos ───────── */
+.cb-page :is(.cmp-tile, .aix-tile) {
+  padding: clamp(18px, 2vw, 24px);
+  background: var(--cb-bg);
+  border: 0;
+  border-radius: var(--cb-radius-card);
+  box-shadow: var(--cb-shadow);
+  transition: box-shadow .15s ease;
+}
+@media (hover: hover) {
+  .cb-page :is(.cmp-tile, .aix-tile):hover { transform: none; border-color: transparent; box-shadow: var(--cb-shadow-hover); }
+}
+/* Four compare tiles: two by two (one column on phones); AI: one column per visible capability. */
+.cb-page .cb-cmp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cb-page .cb-cmp-grid > .cmp-tile,
+.cb-page .cb-cmp-grid > .cmp-tile:nth-child(n + 4) { grid-column: auto; }
+.cb-page .cb-aix-grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+@media (max-width: 767px) {
+  .cb-page :is(.cb-cmp-grid, .cb-aix-grid) { grid-template-columns: minmax(0, 1fr); }
+}
+.cb-page :is(.cmp-tile__title, .aix-tile__title) { font-weight: 500; color: var(--cb-ink); }
+.cb-page .cmp-tile__icon { background: var(--cb-accent-soft); color: var(--cb-accent-text); }
+.cb-page .cmp-tile__old { color: var(--cb-faint); }
+.cb-page .cmp-tile__new { font-weight: 500; }
+.cb-page .aix-stage__kicker { color: var(--cb-accent-text); font-weight: 500; }
+.cb-page .aix-tile__sub { color: var(--cb-muted); }
+/* The demo well: warm panel with a hairline */
+.cb-page :is(.cmp-tile__demo, .aix-tile__demo) {
+  background: var(--cb-panel);
+  border: 0;
+  box-shadow: var(--cb-ring);
+  border-radius: 12px;
+}
+/* Mini parts painted coral: ink on top (the kit rule for text on coral), in both themes. */
+.cb-page :is(.mini-check, .mini-coach__icon, .mini-cost__new) { color: var(--cb-on-accent); }
+.cb-page .mini { font-family: var(--cb-font); }
+.cb-page .aix-tile__models { color: var(--cb-muted); unicode-bidi: isolate; }
+/* The ChatGPT mark is black: on the dark theme it is inverted so it stays visible. */
+[data-theme="dark"] .cb-page img[src*="openai"] { filter: invert(1); }

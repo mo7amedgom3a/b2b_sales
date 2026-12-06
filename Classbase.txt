@@ -1,0 +1,35 @@
+The look is a minimal monochrome "editorial SaaS" style, close to Linear and Vercel: white background, near-black text, warm greys, hairline borders and big soft-cornered panels. The only colour is one brand gradient.
+
+Design system
+
+Fonts
+
+Thmanyah Sans (weights 300–700) for Arabic. It's the font from Thmanyah (ثمانية), and it gives the big hero line "تدريب يدير نفسه." its character.
+General Sans for Latin text.
+IBM Plex Mono for code and labels.
+The hero heading is 72px, weight 500 (medium, not bold), with a line height of 1.35.
+
+Colours (almost all neutral)
+
+Ink #0a0a0a, background #fff, header #fafafa
+Panel #f4f4f3 and well #ececea, which are warm off-whites
+Muted text #5f5f5c, faint text #8f8f8b
+Borders are semi-transparent black, not grey: #00000014 (8%) and #00000024 (14%)
+Brand gradient (--agent): conic-gradient(from 210deg, #3b5bff, #8b5cf6, #ff6a3d, #ffb547), blue → violet → orange → amber. It's only used for the AI-agent orb and accent lines.
+
+Shape and depth
+
+Corner radius: cards 16px, big panels 28px (20px on mobile), buttons are pills
+Shadows: a 1px ring plus a tiny drop shadow (0 0 0 1px #00000014, 0 1px 2px …). Floating panels get a larger shadow, roughly 0 24px 48px -12px.
+Layout: max width 1240px, side padding 24px (16px on mobile), header 68px tall, 4px spacing scale
+Animation style
+
+The site uses no animation library (no GSAP, Framer Motion, Lenis or AOS). Everything is hand-written CSS keyframes and transitions, with small Astro scripts adding classes. It also respects the "reduce motion" setting.
+
+Scroll reveals: fade in from blur. Elements start at opacity: 0; filter: blur(8px) and sharpen over 0.7s when they scroll into view. The easing is cubic-bezier(.16, 1, .3, 1), which is fast at first and settles gently. This is the site's main motion.
+Small rise-ins for UI parts: cb-rise moves things up just 6px while fading in, over 0.2–0.4s, and dialogs scale from 0.97 to 1. Movements are tiny and quick.
+Animated product mockups: the hero is a fake app screen that runs on its own. It has a typing cursor (cb-blink), checklist items that appear one after another, a spinner, a scanning line (cbp-scan), and "data flow" shimmers sliding along connector lines (xa-flow, with right-to-left versions for Arabic).
+Status effects: a green ping pulse for "live" dots, a shake for security alerts, and pop-ins for badges.
+Charts drawing themselves: bar widths and heights grow over 0.9s, and SVG lines draw in over 1.2s using stroke-dashoffset.
+Slow ambient spins: the gradient orb rotates over 6s, and decorative rings over 24–30s.
+Hover states: 0.15s changes to colour, shadow and transform. Nothing bouncy.

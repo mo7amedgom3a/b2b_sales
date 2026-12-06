@@ -72,6 +72,7 @@
   --rule-accent: 3px;
   --font-sans: "Neue Montreal", "Helvetica Neue", Arial, sans-serif;
   --font-arabic: "MA Digits", "Swissra", "IBM Plex Sans Arabic", "Helvetica Neue LT Arabic", Tahoma, sans-serif;
+  --font-body: "MA Digits", "IBM Plex Sans Arabic", "Helvetica Neue LT Arabic", Tahoma, sans-serif;
   --font-condensed: "Kaneda Gothic", "Arial Narrow", sans-serif-condensed, sans-serif;
   --font-raleway: "Raleway", "Helvetica Neue", Arial, sans-serif;
   --font-plex: "IBM Plex Sans Arabic", Tahoma, sans-serif;
@@ -97,7 +98,7 @@
 .t-ar-display { font-family: var(--font-arabic); font-size: 64px; line-height: 80px; font-weight: 700; }
 .t-ar-h1 { font-family: var(--font-arabic); font-size: 40px; line-height: 56px; font-weight: 700; }
 .t-ar-h2 { font-family: var(--font-arabic); font-size: 28px; line-height: 40px; font-weight: 500; }
-.t-ar-body { font-family: var(--font-arabic); font-size: 17px; line-height: 28px; font-weight: 400; }
-.t-ar-caption { font-family: var(--font-arabic); font-size: 13px; line-height: 20px; font-weight: 400; }
+.t-ar-body { font-family: var(--font-body); font-size: 17px; line-height: 28px; font-weight: 400; }
+.t-ar-caption { font-family: var(--font-body); font-size: 13px; line-height: 20px; font-weight: 400; }
 .t-poster { font-family: var(--font-condensed); font-size: 72px; line-height: 68px; font-weight: 700; }
 .t-poster { text-transform: uppercase; }

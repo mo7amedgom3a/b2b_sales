@@ -18,6 +18,9 @@ https://:version.:project.pages.dev/*
 # Rebrand sample (Liquid Glass): reviewable by link, never indexed.
 /sample_liqude
   X-Robots-Tag: noindex, nofollow
+# Style sample (Classbase): reviewable by link, never indexed.
+/sample_classbase
+  X-Robots-Tag: noindex, nofollow
 
 /*
   X-Content-Type-Options: nosniff

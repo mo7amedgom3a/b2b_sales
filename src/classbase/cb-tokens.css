@@ -1,0 +1,110 @@
+/* Classbase sample (/sample_classbase): minimal monochrome "editorial SaaS", per Classbase.txt.
+   White ground, near-black ink, warm greys, hairline borders, big soft-cornered panels.
+   Colour comes from the Mastery palette: coral as the accent, the brights on the agent orb and lines.
+   Everything is scoped to `.cb-page` and prefixed `--cb-`; light only (the page ignores the
+   site's dark toggle, so it does not offer one). */
+
+/* ───────── Type: Thmanyah Sans for Arabic (self-hosted), a system grotesk for Latin, a mono for labels ─────────
+   General Sans and IBM Plex Mono are not bundled: the stacks fall back to the platform's own. */
+@font-face {
+  font-family: "CB Thmanyah";
+  src: url("/fonts/thmanyah-sans-400.woff2") format("woff2");
+  font-weight: 300 449; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "CB Thmanyah";
+  src: url("/fonts/thmanyah-sans-500.woff2") format("woff2");
+  font-weight: 450 599; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "CB Thmanyah";
+  src: url("/fonts/thmanyah-sans-700.woff2") format("woff2");
+  font-weight: 600 800; font-style: normal; font-display: swap;
+}
+
+.cb-page {
+  /* Mastery palette (src/styles/tokens.css): ink #17161b, coral #ff6555, cream-tinted surfaces. */
+  --cb-ink: #17161b;
+  --cb-bg: #ffffff;
+  --cb-header: #fffdf7;
+  --cb-panel: #faf8f1;
+  --cb-well: #f1eee4;
+  --cb-muted: #5e5d63;
+  --cb-faint: #8e8d92;
+  --cb-line: rgba(23, 22, 27, 0.09);
+  --cb-line-strong: rgba(23, 22, 27, 0.16);
+  --cb-live: #12b76a;
+  --cb-alert: #d63d2e;
+  --cb-alert-bg: #fff0ee;
+  /* Coral is the accent: CTAs, ticks, the weakest bar, marks. Text on coral is ink (kit rule);
+     coral as text on white uses the deeper shade so it stays readable. */
+  --cb-accent: #ff6555;
+  --cb-accent-hover: #ff7a6b;
+  --cb-on-accent: #17161b;
+  --cb-accent-text: #d63d2e;
+  --cb-accent-soft: rgba(255, 101, 85, 0.12);
+  /* Text on an ink fill (ticked checks, pressed chips), and the ink fill's hover. */
+  --cb-on-ink: #ffffff;
+  --cb-ink-hover: #2c2a32;
+  --cb-scan: rgba(255, 101, 85, 0.07);
+  --cb-scan-edge: rgba(255, 101, 85, 0.25);
+
+  /* The agent orb and accent lines: the Mastery brights. */
+  --cb-agent: conic-gradient(from 210deg, #ff6555, #ffcd4c, #fd4b7d, #e89cff, #5b5bd6, #ff6555);
+  --cb-agent-line: linear-gradient(90deg, #ff6555, #ffcd4c);
+
+  --cb-font: "CB Thmanyah", "General Sans", "Helvetica Neue", Arial, sans-serif;
+  --cb-font-latin: "General Sans", "Helvetica Neue", Arial, "CB Thmanyah", sans-serif;
+  --cb-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --cb-radius-card: 16px;
+  --cb-radius-panel: 28px;
+  --cb-radius-pill: 999px;
+
+  /* A 1px ring plus a tiny drop; floating panels get the long soft one. */
+  --cb-ring: 0 0 0 1px var(--cb-line);
+  --cb-shadow: 0 0 0 1px var(--cb-line), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --cb-shadow-hover: 0 0 0 1px var(--cb-line-strong), 0 2px 8px rgba(0, 0, 0, 0.05);
+  --cb-shadow-float: 0 0 0 1px var(--cb-line), 0 24px 48px -12px rgba(0, 0, 0, 0.14);
+
+  --cb-max: 1240px;
+  --cb-gutter: 24px;
+  --cb-header-h: 68px;
+  --cb-ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+@media (max-width: 767px) {
+  .cb-page { --cb-radius-panel: 20px; --cb-gutter: 16px; }
+}
+
+/* ───────── Dark: the same system inverted. Near-black ground, off-white ink, white hairlines.
+   The site toggle (useTheme) sets data-theme on <html>, from the saved choice or the OS setting. ───────── */
+[data-theme="dark"] .cb-page {
+  --cb-ink: #ffffff;
+  --cb-bg: #0e0d11;
+  --cb-header: #121116;
+  --cb-panel: #17161b;
+  --cb-well: #222027;
+  --cb-muted: #a8a7ad;
+  --cb-faint: #77767c;
+  --cb-line: rgba(255, 255, 255, 0.09);
+  --cb-line-strong: rgba(255, 255, 255, 0.16);
+  --cb-live: #1fed8b;
+  --cb-alert: #ff8a7d;
+  --cb-alert-bg: #2b1512;
+  --cb-accent-text: #ff6555;
+  --cb-accent-soft: rgba(255, 101, 85, 0.16);
+  --cb-on-ink: #17161b;
+  --cb-ink-hover: #e9e8ec;
+  --cb-scan: rgba(255, 101, 85, 0.09);
+  --cb-scan-edge: rgba(255, 101, 85, 0.3);
+  /* On black a drop shadow reads as nothing: depth comes from the ring and a lighter surface. */
+  --cb-shadow: 0 0 0 1px var(--cb-line), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --cb-shadow-hover: 0 0 0 1px var(--cb-line-strong), 0 2px 8px rgba(0, 0, 0, 0.6);
+  --cb-shadow-float: 0 0 0 1px var(--cb-line), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+/* The body sits outside .cb-page: match its ground so overscroll never flashes another surface. */
+body.cb-body { background: #ffffff; }
+[data-theme="dark"] body.cb-body { background: #0e0d11; }

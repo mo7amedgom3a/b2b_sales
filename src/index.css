@@ -38,8 +38,9 @@
   --color-lilac: #e89cff;
   --color-green: #1fed8b;
 
+  /* Client, 2026-12-06: headings in Swissra (--font-arabic / --font-display), all text in IBM Plex Sans Arabic (--font-body). */
   --font-arabic: "MA Digits", "Swissra", "IBM Plex Sans Arabic", "Helvetica Neue LT Arabic", Tahoma, sans-serif;
-  --font-body: "MA Digits", "Swissra", "IBM Plex Sans Arabic", "Helvetica Neue LT Arabic", Tahoma, sans-serif;
+  --font-body: "MA Digits", "IBM Plex Sans Arabic", "Helvetica Neue LT Arabic", Tahoma, sans-serif;
   --font-display: "MA Digits", "Swissra", "IBM Plex Sans Arabic", "Helvetica Neue LT Arabic", Tahoma, sans-serif;
 
   --radius-tag: 6px;

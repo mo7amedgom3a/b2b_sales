@@ -1,0 +1,61 @@
+/* «من التشخيص إلى الأثر» steps grid and its mini demos (CbStepMinis), scoped to `.cb-page`.
+   Shares the `.mini-*` base from styles/sections/scroll-stack.css; Mastery colours throughout. */
+
+/* The prompt each step answers, quoted under the step name */
+.cb-page .cb-step__prompt {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0;
+  font-size: 14px; line-height: 1.6; color: var(--cb-muted);
+}
+.cb-page .cb-step__prompt svg { flex: none; width: 15px; height: 15px; margin-top: 4px; color: var(--cb-accent-text); }
+.cb-page .cb-steps-grid .cmp-tile__demo { min-height: 200px; }
+
+/* Shared rows: avatar · name · track · end */
+.cb-page .cbm-rows { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cb-page .cbm-rows li { display: flex; align-items: center; gap: 8px; }
+.cb-page .cbm-rows li > b { width: 44px; flex: none; font-size: 12px; font-weight: 500; }
+.cb-page .cbm-rows .ma-avatar { flex: none; font-size: 11px; }
+
+/* تشخيص: fill and status follow the score */
+.cb-page .cbm-fill--gap { background: var(--cb-accent); }
+.cb-page .cbm-fill--mid { background: var(--yellow); }
+.cb-page .cbm-fill--good { background: var(--green); }
+.cb-page .cbm-status {
+  width: 74px; flex: none; text-align: center;
+  padding: 2px 6px; border-radius: 99px; font-size: 10.5px; font-weight: 600;
+}
+.cb-page .cbm-status--gap { background: var(--cb-accent-soft); color: var(--cb-accent-text); }
+.cb-page .cbm-status--mid { background: color-mix(in srgb, var(--yellow) 24%, transparent); color: var(--cb-ink); }
+.cb-page .cbm-status--good { background: color-mix(in srgb, var(--green) 22%, transparent); color: var(--cb-ink); }
+
+/* مسار: a vertical line through four courses */
+.cb-page .cbm-path { align-items: stretch; }
+.cb-page .cbm-path .mini-pill { align-self: center; }
+.cb-page .cbm-path__list { position: relative; display: flex; flex-direction: column; gap: 9px; margin: 6px 0 0; padding: 0; list-style: none; }
+.cb-page .cbm-path__line {
+  position: absolute; inset-inline-start: 8px; top: 9px; bottom: 9px; width: 2px;
+  background: color-mix(in srgb, var(--cb-accent) 45%, transparent); transform-origin: top;
+}
+.cb-page .cbm-path__list li { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.cb-page .cbm-path__list li > span:nth-child(2) { flex: 1; min-width: 0; }
+.cb-page .cbm-path__list li small { flex: none; }
+
+/* التدريب: lesson chip + 15-minute track + done */
+.cb-page .cbm-train__head { align-self: center; }
+.cb-page .cbm-train__head b { color: var(--cb-accent-text); font-size: 13px; }
+.cb-page .cbm-chip {
+  flex: none; padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 600;
+  background: var(--cb-accent-soft); color: var(--cb-accent-text);
+}
+
+/* لوحة المؤشرات: KPI over five rising bars, the top rep in coral */
+.cb-page .cbm-dash { align-items: stretch; gap: 10px; }
+.cb-page .cbm-dash__kpi { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cb-page .cbm-dash__kpi .mini-big { font-size: 24px; }
+.cb-page .cbm-dash__bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 104px; align-items: end; border-bottom: 1px solid var(--cb-line); }
+.cb-page .cbm-dash__col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+.cb-page .cbm-dash__col i {
+  display: block; width: 100%; max-height: calc(100% - 20px); border-radius: 6px 6px 2px 2px;
+  background: color-mix(in srgb, var(--cb-accent) 32%, transparent); transform-origin: bottom;
+}
+.cb-page .cbm-dash__col i.is-top { background: var(--cb-accent); }
+.cb-page .cbm-dash__col small { font-size: 10.5px; white-space: nowrap; }

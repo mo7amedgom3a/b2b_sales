@@ -10,6 +10,8 @@ const MinimalLanding = lazy(() => import('./landings/MinimalLanding'))
 const DirectLanding = lazy(() => import('./landings/DirectLanding'))
 /** Rebrand sample: the homepage in the Liquid Glass design system (not indexed). */
 const LiquidPage = lazy(() => import('./liquid/LiquidPage'))
+/** Style sample: the homepage in the Classbase editorial-monochrome look (not indexed). */
+const ClassbasePage = lazy(() => import('./classbase/ClassbasePage'))
 
 /** Indexed topic pages (see src/config/pages.json); each is its own chunk. */
 const topicRoutes: Record<string, ReturnType<typeof lazy>> = {
@@ -115,6 +117,14 @@ export default function App() {
     return (
       <Suspense fallback={<LandingFallback />}>
         <LiquidPage />
+      </Suspense>
+    )
+  }
+
+  if (path === '/sample_classbase') {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <ClassbasePage />
       </Suspense>
     )
   }

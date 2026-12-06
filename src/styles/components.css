@@ -20,7 +20,7 @@
   line-height: 24px;
   -webkit-font-smoothing: antialiased;
 }
-.ma-page[dir="rtl"], [dir="rtl"] .ma-page, .ma-ar { font-family: var(--font-arabic); font-size: 17px; line-height: 28px; }
+.ma-page[dir="rtl"], [dir="rtl"] .ma-page, .ma-ar { font-family: var(--font-body); font-size: 17px; line-height: 28px; }
 .is-focus, :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
