@@ -13,7 +13,7 @@ import type { Plugin } from 'vite'
 import * as ar from '../src/content/ar.ts'
 import { topicPages } from '../src/config/pages.ts'
 
-export const DEFAULT_SITE_URL = 'https://www.emasteryacademy.com'
+export const DEFAULT_SITE_URL = 'https://business.sales.emasteryacademy.com'
 
 /** Public profiles for Organization.sameAs. Add them as they are confirmed. */
 const SAME_AS: string[] = []

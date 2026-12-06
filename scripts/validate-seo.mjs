@@ -14,7 +14,7 @@ const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist
 const topicPages = JSON.parse(
   await readFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/config/pages.json'), 'utf8'),
 ).pages
-const siteUrl = (process.env.SITE_URL || 'https://www.emasteryacademy.com').trim().replace(/\/+$/, '')
+const siteUrl = (process.env.SITE_URL || 'https://business.sales.emasteryacademy.com').trim().replace(/\/+$/, '')
 const failures = []
 const check = (ok, message) => {
   if (!ok) failures.push(message)

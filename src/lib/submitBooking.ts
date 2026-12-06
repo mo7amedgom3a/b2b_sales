@@ -1,5 +1,6 @@
 import { readAttribution } from './attribution'
 import type { BookingPayload, BookingSource } from './booking'
+import { trackLead } from './tracking'
 
 function newIdempotencyKey(): string {
   try {
@@ -54,6 +55,7 @@ export async function submitBooking(
     const data = (await response.json()) as { ok?: boolean }
     if (!data?.ok) throw new Error('BOOKING_FAILED')
     identifyVisitor(payload.email)
+    trackLead(source)
     return { ok: true }
   } finally {
     window.clearTimeout(timeout)
