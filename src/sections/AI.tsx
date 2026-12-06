@@ -17,18 +17,17 @@ import {
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ai, demoPeople } from '../content/ar'
 import { formatNumber } from '../lib/format'
 import { cn } from '../lib/cx'
 import { useDemoSequence } from '../motion/useDemoSequence'
 import { useInViewAutoplay } from '../motion/useInViewAutoplay'
+import { useStackScroll } from '../motion/useStackScroll'
 import { TypewriterChars } from '../motion/TypewriterText'
 import { Avatar } from '../ui/Avatar'
 import { LearnMore } from '../ui/LearnMore'
 import { SecHead } from '../ui/SecHead'
-import { useLoop } from '../motion/useLoop'
-import { aiMinis } from './minis/registry'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const face = (n: number) => `/assets/avatars/a${String(n).padStart(2, '0')}.webp`
@@ -521,40 +520,26 @@ export function McpMock(props: MockProps & { onModel: (id: ModelId) => void }) {
 
 const tabIcons: Record<TabId, LucideIcon> = { sim: Bot, lesson: BookOpenCheck, mcp: Network }
 
-/**
- * One capability as a grid tile: its label, title and line, then a small looping
- * demonstration that plays only while the tile is on screen (the full demos are on /ai).
- */
-function AiTile({ tab }: { tab: (typeof ai.tabs)[number] }) {
-  const { ref, paused } = useInViewAutoplay<HTMLElement>({ threshold: 0.3 })
-  const { Mini, ms } = aiMinis[tab.id]
-  const run = useLoop(paused, ms)
-  const Icon = tabIcons[tab.id]
-  return (
-    <article className="aix-tile" ref={ref} role="listitem">
-      <p className="aix-stage__kicker">
-        <Icon aria-hidden="true" />
-        {tab.label}
-      </p>
-      <h3 className="aix-tile__title">{tab.title}</h3>
-      <p className="aix-tile__sub">{tab.short}</p>
-      <div className="aix-tile__demo tcard-dots" aria-hidden="true">
-        {run >= 0 ? <Mini key={run} /> : null}
-      </div>
-    </article>
-  )
-}
+type Tab = (typeof ai.tabs)[number]
 
-/** «الذكاء الاصطناعي» on home: the three capabilities as a grid of tiles with small demos. */
+/**
+ * «الذكاء الاصطناعي»: the three capabilities as a stacked scroll. Each card (its header,
+ * one line, chips and live demo) sticks under the header and the next one slides over it,
+ * pushing it back a step (see useStackScroll). Each demo plays only while its card is on screen.
+ */
 export function AI({ sectionIndex = '07' }: { sectionIndex?: string } = {}) {
+  const stackRef = useStackScroll<HTMLDivElement>()
+
   return (
     <section className="section ai aix" id="ai">
       <div className="ma-container">
-        <SecHead index={sectionIndex} title={ai.title} lead={ai.lead} icon={Bot} center />
+        <SecHead index={sectionIndex} title={ai.title} lead={ai.lead} icon={Bot} />
 
-        <div className="aix-grid" role="list" aria-label="حلول الذكاء الاصطناعي">
-          {ai.tabs.map((tab) => (
-            <AiTile tab={tab} key={tab.id} />
+        <div className="aix-stack" ref={stackRef}>
+          {ai.tabs.map((tab, index) => (
+            <div className="aix-stack__item" style={{ '--i': index } as CSSProperties} key={tab.id}>
+              <AiStackCard tab={tab} index={index} total={ai.tabs.length} />
+            </div>
           ))}
         </div>
 
@@ -566,6 +551,62 @@ export function AI({ sectionIndex = '07' }: { sectionIndex?: string } = {}) {
         <LearnMore page="ai" />
       </div>
     </section>
+  )
+}
+
+function AiStackCard({ tab, index, total }: { tab: Tab; index: number; total: number }) {
+  const { ref, paused } = useInViewAutoplay<HTMLElement>({ threshold: 0.4 })
+  const [model, setModel] = useState<ModelId>('claude')
+  const onCycle = useCallback(() => {}, [])
+  const onProgress = useCallback((_value: number) => {}, [])
+  const onModel = useCallback((id: ModelId) => setModel(id), [])
+  const mockProps = { paused, onCycle, onProgress }
+  const Icon = tabIcons[tab.id]
+  const titleId = `aix-card-${tab.id}`
+
+  return (
+    <article className="aix-stage aix-stack__card" ref={ref} aria-labelledby={titleId}>
+      <div className="aix-stack__tag">
+        <span className="aix-stack__icon" aria-hidden="true">
+          <Icon />
+        </span>
+        {tab.label}
+        <span className="aix-stack__count" dir="ltr" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+      </div>
+      <div className="tcard-head">
+        <div className="tcard-head__main">
+          <h3 className="tcard-head__title" id={titleId}>
+            {tab.title}
+            {tab.id === 'mcp' ? (
+              <span className="aix-models">
+                {ai.models.map((m) => (
+                  <span className={cn('aix-models__item', m.id === model && 'is-active')} key={m.id}>
+                    <ModelLogo id={m.id} size={20} />
+                    {m.name}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </h3>
+          <p className="tcard-head__sub">{tab.short}</p>
+        </div>
+        <ul className="aix-chips aix-chips--badges">
+          {tab.chips.map((chip) => (
+            <li key={chip}>
+              {tab.id === 'mcp' && chip === 'صلاحيات الشركة' ? <ShieldCheck aria-hidden="true" /> : <Check aria-hidden="true" />}
+              {chip}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {tab.id === 'sim' ? <SimMock {...mockProps} /> : null}
+      {tab.id === 'lesson' ? <LessonMock {...mockProps} /> : null}
+      {tab.id === 'mcp' ? <McpMock {...mockProps} onModel={onModel} /> : null}
+      <span className="aix-stage__note">مثال توضيحي</span>
+    </article>
   )
 }
 

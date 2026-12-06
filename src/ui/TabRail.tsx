@@ -6,8 +6,12 @@ import { cn } from '../lib/cx'
 
 export type TabRailItem = { key: string; label: string; Icon: LucideIcon }
 
-/** Time left on the active tab: a CSS run of `ms` (re-keyed by `runKey`), or a live 0..1 `progress`. */
-type Timer = { paused: boolean } & ({ ms: number; runKey: string } | { progress: number })
+/**
+ * Time left on the active tab: a CSS run of `ms` (re-keyed by `runKey`), a live 0..1
+ * `progress`, or `scroll`: the share of the tab scrolled through (`--step-progress`,
+ * set by useScrollSteps on an ancestor).
+ */
+type Timer = { paused: boolean } & ({ ms: number; runKey: string } | { progress: number } | { scroll: true })
 
 type Props = {
   items: readonly TabRailItem[]
@@ -90,7 +94,9 @@ export function TabRail({ items, active, onSelect, label, controls, id, timer, c
                 aria-hidden="true"
               >
                 {timer && !reduce ? (
-                  'ms' in timer ? (
+                  'scroll' in timer ? (
+                    <span className="trail__timer trail__timer--scroll" />
+                  ) : 'ms' in timer ? (
                     <span
                       className="trail__timer"
                       key={timer.runKey}

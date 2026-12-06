@@ -28,6 +28,10 @@
   max-width: 900px;
   margin: clamp(24px, 3.4vw, 40px) auto 0;
 }
+/* The same table inside «من التشخيص إلى الأثر» (HowWeWork), where the orbit used to be. */
+.how-demo { max-width: 1040px; margin: clamp(20px, 3vw, 36px) auto 0; }
+.how-demo .demo__prompt { font-size: clamp(14px, 1.1vw, 16px); }
+
 /* Prompt line: a touch larger so the slower typing reads as writing. */
 .demo-section .demo__prompt { font-size: clamp(14px, 1.1vw, 16px); }
 
@@ -108,6 +112,8 @@
   animation: ma-step-progress 7s linear both;
 }
 @keyframes ma-step-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Scroll mode (useScrollSteps): the line follows the share of the step scrolled through. */
+.demo-rail__timer--scroll { animation: none; transform: scaleX(var(--step-progress, 0)); }
 
 .demo--v2 .demo__input { min-height: 56px; padding-inline: 14px 8px; border-radius: 14px; }
 .demo--v2 .demo__result--v2 { min-height: 340px; padding-block-start: 4px; border: 0; }
@@ -259,7 +265,7 @@
   .dres-ring--lg { width: 130px; height: 130px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .demo-rail__item.is-active .demo-rail__icon svg, .dres-card__icon svg, .demo-rail__timer { animation: none; }
+  .demo-rail__item.is-active .demo-rail__icon svg, .dres-card__icon svg, .demo-rail__timer:not(.demo-rail__timer--scroll) { animation: none; }
   .demo--v2 .demo__answer, .dres-people__item, .dres-step, .dres-card, .dres-chat .bubble { animation: none; }
 }
 

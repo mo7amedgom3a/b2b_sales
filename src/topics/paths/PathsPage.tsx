@@ -45,8 +45,8 @@ const jumpItems: JumpItem[] = [
 const initialOf = (name: string | null) => Array.from((name ?? '').replace(/^(د|أ|م)\.?\s*/u, '').trim())[0] ?? 'م'
 
 /** One competency with a few programs from the synced B2B library (name + trainer only). */
-function CompetencyCard({ option, term, track }: { option: string; term: string; track?: string }) {
-  const { courses } = usePathCourses(term, term, track)
+function CompetencyCard({ option }: { option: string }) {
+  const { courses } = usePathCourses(option)
   const list = courses.slice(0, 3)
   return (
     <article className="tp-option tp-option--wide">
@@ -113,10 +113,10 @@ export default function PathsPage() {
           >
             <div className={dim.key === 'competency' ? 'tp-options tp-options--wide' : 'tp-options'}>
               {dim.options.map((option, optionIndex) => {
-                if (dim.key === 'competency' && 'terms' in dim) {
+                if (dim.key === 'competency') {
                   return (
                     <Reveal key={option} delay={optionIndex * 0.03}>
-                      <CompetencyCard option={option} term={dim.terms[optionIndex] ?? option} track={dim.tracks[optionIndex]} />
+                      <CompetencyCard option={option} />
                     </Reveal>
                   )
                 }
@@ -138,7 +138,7 @@ export default function PathsPage() {
         )
       })}
 
-      <Paths showLearnMore={false} />
+      <Paths variant="full" showLearnMore={false} />
       <Trainers />
       <Library />
       <Booking />

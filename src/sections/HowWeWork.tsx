@@ -4,7 +4,7 @@ import { useCardStack } from '../motion/useCardStack'
 import { Reveal } from '../motion/Reveal'
 import { LearnMore } from '../ui/LearnMore'
 import { SecHead } from '../ui/SecHead'
-import { HowOrbit } from './how/HowOrbit'
+import { DemoTable } from './demo/DemoTable'
 import { CompareProcess } from './how/compare/CompareProcess'
 
 const deliveryIcons = { clock: Clock, live: Radio, spark: Sparkles } as const
@@ -16,8 +16,9 @@ export function HowWeWork({ sectionIndex = '04' }: { sectionIndex?: string } = {
       <div className="ma-container">
         <SecHead index={sectionIndex} title={how.title} lead={how.lead} icon={Workflow} />
 
-        {/* The five-pillar strip (HowPillars) was removed on the client's request (2026-12-02). */}
-        <HowOrbit />
+        {/* The five-pillar strip (HowPillars) was removed on the client's request (2026-12-02).
+            The four-step orbit (HowOrbit) gave way to the platform table (2026-12-03). */}
+        <DemoTable frameClassName="how-demo focus-glow" />
 
         <div className="delivery">
           <div className="delivery__head">

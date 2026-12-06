@@ -17,7 +17,7 @@ import {
   Video,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Bar,
@@ -39,6 +39,7 @@ import { formatNumber } from '../../lib/format'
 import { useInViewAutoplay } from '../../motion/useInViewAutoplay'
 import { TypewriterChars } from '../../motion/TypewriterText'
 import { useDemoSequence } from '../../motion/useDemoSequence'
+import { useScrollSteps } from '../../motion/useScrollSteps'
 import { Avatar } from '../../ui/Avatar'
 import { Tag } from '../../ui/Tag'
 import { AnimateIcon, AnimatedAlert, AnimatedCheck, AnimatedMinus } from '../../ui/animated-icons'
@@ -356,12 +357,23 @@ const CLEAR_MS = 160
 /** How long the answer stays readable after it appears. */
 const READ_MS = 4000
 
-export function DemoTable() {
+/**
+ * `frameClassName` styles the block that holds the table (its stage and glow); on desktop
+ * that block pins while scrolling walks through the five tabs.
+ */
+export function DemoTable({ frameClassName }: { frameClassName?: string } = {}) {
   const { ref, paused, hoverProps } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.4 })
   const [pressed, setPressed] = useState(false)
   const { courses, live } = useDemoCourses(6)
+  const goToRef = useRef<(index: number) => void>(() => {})
+  const scroll = useScrollSteps({
+    count: heroDemoSteps.length,
+    onStep: useCallback((index: number) => goToRef.current(index), []),
+  })
   // Scene = type the question → answer. Each tab lasts one typed prompt + its read time.
+  // In scroll mode the answer stays up: the scroll position picks the next tab.
   const demo = useDemoSequence(prompts, {
+    autoplay: !scroll.enabled,
     paused,
     typeMs: TYPE_MS,
     jitterMs: JITTER_MS,
@@ -372,8 +384,12 @@ export function DemoTable() {
   const current = heroDemoSteps[demo.step] ?? heroDemoSteps[0]
   const sceneMs = Array.from(current.prompt).length * (TYPE_MS + 8) + WORKING_MS + READ_MS + CLEAR_MS
 
+  useEffect(() => {
+    goToRef.current = demo.goTo
+  }, [demo.goTo])
+
   const jumpTo = (index: number) => {
-    demo.goTo(index)
+    if (!scroll.goTo(index)) demo.goTo(index)
     setPressed(true)
     window.setTimeout(() => setPressed(false), 180)
   }
@@ -392,6 +408,8 @@ export function DemoTable() {
   }, [demo.step])
 
   return (
+    <div ref={scroll.trackRef} style={scroll.trackStyle}>
+    <div className={frameClassName} ref={scroll.pinRef} style={scroll.pinStyle}>
     <div className="demo demo--v2" ref={ref} {...hoverProps} aria-label="عرض تفاعلي لمنصة ماستري">
       <div className="demo__body">
         {/* The five capabilities as one segmented rail; a gradient glider slides to the active one. */}
@@ -416,7 +434,11 @@ export function DemoTable() {
                       transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}
                       aria-hidden="true"
                     >
-                      <span className="demo-rail__timer" key={demo.resultKey} style={{ animationDuration: `${sceneMs}ms` }} />
+                      {scroll.enabled ? (
+                        <span className="demo-rail__timer demo-rail__timer--scroll" />
+                      ) : (
+                        <span className="demo-rail__timer" key={demo.resultKey} style={{ animationDuration: `${sceneMs}ms` }} />
+                      )}
                     </motion.span>
                   ) : null}
                   <span className="demo-rail__icon">
@@ -468,9 +490,11 @@ export function DemoTable() {
         <p className="demo__hint">
           <MousePointerClick size={12} aria-hidden="true" />
           {live ? 'برامج حقيقية من مكتبة ماستري للأعمال · ' : ''}
-          مثال توضيحي · اضغط أي خطوة لتجربتها
+          مثال توضيحي · {scroll.enabled ? 'مرّر للخطوة التالية أو اضغط أي خطوة' : 'اضغط أي خطوة لتجربتها'}
         </p>
       </div>
+    </div>
+    </div>
     </div>
   )
 }

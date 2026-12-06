@@ -14,9 +14,7 @@ export function Demo() {
           <h2 className="demo-section__title">{demo.title}</h2>
           <p className="demo-section__lead">{demo.lead}</p>
         </header>
-        <div className="demo-section__stage focus-glow">
-          <DemoTable />
-        </div>
+        <DemoTable frameClassName="demo-section__stage focus-glow" />
       </div>
     </section>
   )

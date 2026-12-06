@@ -15,6 +15,8 @@ type CompareCardProps = {
   tabpanel?: { id: string; labelledBy: string }
   /** /how prints the two claims as the section's own heading, so the card shows only the scene. */
   hideClaim?: boolean
+  /** The «01 / 05» badge when the card shows a subset of rows (home); defaults to the row of all eight. */
+  position?: { at: number; of: number }
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -24,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * Mastery way underlined, then the live scene that proves it. Used by the tabbed
  * `CompareProcess` on the home page and once per section on /how.
  */
-export function CompareCard({ index, runKey, paused, onHold, tabpanel, hideClaim }: CompareCardProps) {
+export function CompareCard({ index, runKey, paused, onHold, tabpanel, hideClaim, position }: CompareCardProps) {
   const [label, traditional, mastery] = how.compare[index]
   const StepIcon = compareIcons[index] ?? Clock
   const { Scene } = scenes[index]
@@ -43,7 +45,7 @@ export function CompareCard({ index, runKey, paused, onHold, tabpanel, hideClaim
             {label}
           </h3>
           <span className="tcard-badge" dir="ltr">
-            {pad(index + 1)} / {pad(how.compare.length)}
+            {pad(position ? position.at : index + 1)} / {pad(position ? position.of : how.compare.length)}
           </span>
         </div>
 

@@ -4,8 +4,11 @@ import {
   Building2,
   CalendarClock,
   Globe,
+  Goal,
+  IdCard,
   Link2,
   Mail,
+  MailPlus,
   Map,
   Package,
   PenLine,
@@ -15,11 +18,21 @@ import {
   TriangleAlert,
   User,
   Users,
+  UsersRound,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { booking } from '../content/ar'
-import { OTHER_SECTOR, isPersonalComplete, isPhoneComplete, planRangeText, prepareBooking, toBookingPayload } from '../lib/booking'
+import {
+  DECISION_PARTNERS,
+  JOB_TITLES,
+  OTHER_SECTOR,
+  START_TIMELINES,
+  isPersonalComplete,
+  isPhoneComplete,
+  prepareBooking,
+  toBookingPayload,
+} from '../lib/booking'
 import type { BookingField, BookingForm } from '../lib/booking'
 import { onBookingEmail, takePendingBookingEmail } from '../lib/bookingIntent'
 import { scrollToElement } from '../lib/scroll'
@@ -31,6 +44,7 @@ import { submitBooking } from '../lib/submitBooking'
 import { GlassText } from '../motion/GlassText'
 import { Reveal } from '../motion/Reveal'
 import { BookingSuccessDialog } from '../ui/BookingSuccessDialog'
+import { ChoiceInput } from '../ui/ChoiceInput'
 import { FormSection } from '../ui/FormSection'
 import { PhoneInput } from '../ui/PhoneInput'
 import { PlanInput } from '../ui/PlanInput'
@@ -48,12 +62,16 @@ const fieldIcons = {
   email: Mail,
   employees: Users,
   salesEmployees: Target,
-  trainees: Users,
   country: Globe,
   sector: Briefcase,
   sectorOther: PenLine,
   plan: Package,
   website: Link2,
+  jobTitle: IdCard,
+  challenge: Goal,
+  decisionPartner: UsersRound,
+  startTimeline: CalendarClock,
+  inviteEmail: MailPlus,
 } as const
 
 const initialForm: BookingForm = {
@@ -61,21 +79,28 @@ const initialForm: BookingForm = {
   fullName: '',
   phone: '',
   email: '',
-  /** Derived from `trainees` on submit (see `prepareBooking`). */
+  /** Derived from the package on submit (see `prepareBooking`). */
   employees: '',
   salesEmployees: '',
   /** Dial-code country of the phone; Saudi Arabia until the visitor picks another. */
   country: 'SA',
   sector: '',
   sectorOther: '',
-  trainees: '',
   plan: '',
   website: '',
+  jobTitle: '',
+  challenge: '',
+  decisionPartner: '',
+  startTimeline: '',
+  inviteEmail: '',
 }
 
-const PERSONAL_FIELDS: readonly Field[] = ['fullName', 'email', 'phone']
-const COMPANY_FIELDS: readonly Field[] = ['company', 'sector', 'plan', 'trainees']
-const COMPANY_FIELDS_OTHER: readonly Field[] = ['company', 'sector', 'sectorOther', 'plan', 'trainees']
+const PERSONAL_FIELDS: readonly Field[] = ['fullName', 'jobTitle', 'email', 'phone']
+const COMPANY_FIELDS: readonly Field[] = ['company', 'sector', 'plan']
+const COMPANY_FIELDS_OTHER: readonly Field[] = ['company', 'sector', 'sectorOther', 'plan']
+/** Required fields of step 03 (the decision partner and the invite are optional). */
+const GOAL_FIELDS: readonly Field[] = ['challenge', 'startTimeline']
+const GOAL_STEP_FIELDS: readonly Field[] = ['challenge', 'decisionPartner', 'startTimeline', 'inviteEmail']
 
 export function Booking() {
   const [form, setForm] = useState<BookingForm>(initialForm)
@@ -85,6 +110,7 @@ export function Booking() {
   const [countries, setCountries] = useState<readonly Country[]>(fallbackCountries)
   const [personalOpen, setPersonalOpen] = useState(true)
   const [companyOpen, setCompanyOpen] = useState(false)
+  const [goalsOpen, setGoalsOpen] = useState(false)
   const [successOpen, setSuccessOpen] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
 
@@ -141,6 +167,8 @@ export function Booking() {
   // opens the company step, even if the name or email still needs fixing.
   const phoneComplete = isPhoneComplete(form.country, dialCode, form.phone)
   const companyComplete = companyFilled === companyFields.length
+  const goalsFilled = GOAL_FIELDS.filter((field) => form[field].trim() !== '').length
+  const goalsComplete = goalsFilled === GOAL_FIELDS.length
 
   // The company step opens itself once the first step is filled; a manual close
   // is respected because this effect only reacts to the filled/empty change.
@@ -150,6 +178,12 @@ export function Booking() {
     const timer = window.setTimeout(() => setCompanyOpen(true), 260)
     return () => window.clearTimeout(timer)
   }, [phoneComplete])
+  // Picking the package is the last company choice: step 03 glides open after it.
+  useEffect(() => {
+    if (!companyComplete) return
+    const timer = window.setTimeout(() => setGoalsOpen(true), 260)
+    return () => window.clearTimeout(timer)
+  }, [companyComplete])
   const firstName = form.fullName.trim().split(/\s+/)[0] ?? ''
 
   // A plan card's CTA («اختر باقة النمو» …) carries data-plan: pick that package in the form.
@@ -167,15 +201,14 @@ export function Booking() {
     // Normalise Arabic-Indic digits as they are typed; everything else is
     // validated on submit so a decimal ("1.5") is rejected instead of silently
     // becoming another number.
-    const next = field === 'phone' || field === 'trainees' ? toLatinDigits(value) : value
+    const next = field === 'phone' ? toLatinDigits(value) : value
 
     setForm((current) => ({ ...current, [field]: next }))
     setSubmitError(null)
     setErrors((current) => {
-      const stale = field === 'plan' ? [field, 'trainees' as const] : [field]
-      if (!stale.some((key) => key in current)) return current
+      if (!(field in current)) return current
       const copy = { ...current }
-      for (const key of stale) delete copy[key]
+      delete copy[field]
       return copy
     })
   }
@@ -193,9 +226,11 @@ export function Booking() {
       const first =
         PERSONAL_FIELDS.find((field) => nextErrors[field]) ??
         companyFields.find((field) => nextErrors[field]) ??
+        GOAL_STEP_FIELDS.find((field) => nextErrors[field]) ??
         (Object.keys(nextErrors) as Field[])[0]
       if (first) {
         if (PERSONAL_FIELDS.includes(first)) setPersonalOpen(true)
+        else if (GOAL_STEP_FIELDS.includes(first)) setGoalsOpen(true)
         else setCompanyOpen(true)
         // Let the collapsible panel finish opening before moving focus into it.
         window.setTimeout(() => document.getElementById(first)?.focus(), 320)
@@ -226,6 +261,7 @@ export function Booking() {
     setSuccessOpen(false)
     setPersonalOpen(true)
     setCompanyOpen(false)
+    setGoalsOpen(false)
     if (focus) {
       window.setTimeout(() => {
         document.getElementById(focus === 'first' ? 'fullName' : 'booking-form-submit')?.focus()
@@ -320,6 +356,20 @@ export function Booking() {
                         />
                       </FieldWrap>
 
+                      <FieldWrap field="jobTitle" label={booking.fields.jobTitle} error={errors.jobTitle} required>
+                        <ChoiceInput
+                          id="jobTitle"
+                          required
+                          value={form.jobTitle}
+                          options={JOB_TITLES}
+                          placeholder={booking.placeholders.jobTitle}
+                          invalid={Boolean(errors.jobTitle)}
+                          describedBy={errors.jobTitle ? 'jobTitle-error' : undefined}
+                          onChange={(value) => update('jobTitle', value)}
+                        />
+                      </FieldWrap>
+
+                      <div className="span-2">
                       <FieldWrap field="email" label={booking.fields.email} error={errors.email} required>
                         <input
                           className="ma-input"
@@ -337,6 +387,7 @@ export function Booking() {
                           aria-describedby={errors.email ? 'email-error' : undefined}
                         />
                       </FieldWrap>
+                      </div>
 
                       <div className="span-2">
                         <FieldWrap
@@ -392,7 +443,7 @@ export function Booking() {
                         </FieldWrap>
                       </div>
 
-                      <div>
+                      <div className={form.sector === OTHER_SECTOR ? undefined : 'span-2'}>
                         <FieldWrap field="sector" label={booking.fields.sector} error={errors.sector} required>
                           <SectorInput
                             id="sector"
@@ -426,8 +477,8 @@ export function Booking() {
                         </FieldWrap>
                       ) : null}
 
-                      {/* Package first; the team size is then typed inside its range. */}
-                      <div>
+                      {/* One list: the package and the team size it covers (10–49, 50–99, 100+). */}
+                      <div className="span-2">
                         <FieldWrap field="plan" label={booking.fields.plan} error={errors.plan} required>
                           <PlanInput
                             id="plan"
@@ -438,52 +489,95 @@ export function Booking() {
                           />
                         </FieldWrap>
                       </div>
+                    </div>
+                  </FormSection>
 
-                      <div className={form.sector === OTHER_SECTOR ? undefined : 'span-2'}>
-                        <FieldWrap field="trainees" label={booking.fields.trainees} error={errors.trainees} required>
+                  <FormSection
+                    id="booking-goals"
+                    step="03"
+                    title={booking.steps.goalsTitle}
+                    hint={booking.steps.goalsHint}
+                    icon={Goal}
+                    open={goalsOpen}
+                    onToggle={() => setGoalsOpen((value) => !value)}
+                    complete={goalsComplete}
+                    filled={goalsFilled}
+                    total={GOAL_FIELDS.length}
+                  >
+                    <div className="form-grid">
+                      <div className="span-2">
+                        <FieldWrap field="challenge" label={booking.fields.challenge} error={errors.challenge} required>
                           <input
                             className="ma-input"
-                            id="trainees"
-                            name="trainees"
-                            type="text"
-                            inputMode="numeric"
-                            dir="ltr"
+                            id="challenge"
+                            name="challenge"
                             autoComplete="off"
-                            maxLength={6}
+                            maxLength={300}
                             required
-                            disabled={!form.plan}
-                            placeholder={form.plan ? planRangeText(form.plan) : booking.placeholders.traineesNoPlan}
-                            value={form.trainees}
-                            onChange={(event) => update('trainees', event.target.value)}
-                            aria-invalid={Boolean(errors.trainees)}
-                            aria-describedby={errors.trainees ? 'trainees-error' : undefined}
+                            placeholder={booking.placeholders.challenge}
+                            value={form.challenge}
+                            onChange={(event) => update('challenge', event.target.value)}
+                            aria-invalid={Boolean(errors.challenge)}
+                            aria-describedby={errors.challenge ? 'challenge-error' : undefined}
                           />
                         </FieldWrap>
                       </div>
 
+                      <div className="span-2">
+                      <FieldWrap
+                        field="decisionPartner"
+                        label={booking.fields.decisionPartner}
+                        error={errors.decisionPartner}
+                        optional
+                      >
+                        <ChoiceInput
+                          id="decisionPartner"
+                          value={form.decisionPartner}
+                          options={DECISION_PARTNERS}
+                          placeholder={booking.placeholders.decisionPartner}
+                          invalid={Boolean(errors.decisionPartner)}
+                          describedBy={errors.decisionPartner ? 'decisionPartner-error' : undefined}
+                          onChange={(value) => update('decisionPartner', value)}
+                        />
+                      </FieldWrap>
+                      </div>
+
+                      <div className="span-2">
+                      <FieldWrap field="startTimeline" label={booking.fields.startTimeline} error={errors.startTimeline} required>
+                        <ChoiceInput
+                          id="startTimeline"
+                          required
+                          value={form.startTimeline}
+                          options={START_TIMELINES}
+                          placeholder={booking.placeholders.startTimeline}
+                          invalid={Boolean(errors.startTimeline)}
+                          describedBy={errors.startTimeline ? 'startTimeline-error' : undefined}
+                          onChange={(value) => update('startTimeline', value)}
+                        />
+                      </FieldWrap>
+                      </div>
 
                       <div className="span-2">
                         <FieldWrap
-                          field="website"
-                          label={booking.fields.website}
-                          error={errors.website}
-                          help={booking.help.website}
+                          field="inviteEmail"
+                          label={booking.fields.inviteEmail}
+                          error={errors.inviteEmail}
+                          help={booking.help.inviteEmail}
                           optional
                         >
                           <input
                             className="ma-input"
-                            id="website"
-                            name="website"
-                            type="url"
-                            inputMode="url"
+                            id="inviteEmail"
+                            name="inviteEmail"
+                            type="email"
                             dir="ltr"
-                            autoComplete="url"
-                            maxLength={300}
-                            placeholder={booking.placeholders.website}
-                            value={form.website}
-                            onChange={(event) => update('website', event.target.value)}
-                            aria-invalid={Boolean(errors.website)}
-                            aria-describedby={errors.website ? 'website-error' : 'website-help'}
+                            autoComplete="off"
+                            maxLength={254}
+                            placeholder={booking.placeholders.inviteEmail}
+                            value={form.inviteEmail}
+                            onChange={(event) => update('inviteEmail', event.target.value)}
+                            aria-invalid={Boolean(errors.inviteEmail)}
+                            aria-describedby={errors.inviteEmail ? 'inviteEmail-error' : 'inviteEmail-help'}
                           />
                         </FieldWrap>
                       </div>
@@ -522,6 +616,10 @@ export function Booking() {
                   {booking.submit}
                   {status === 'idle' ? <ArrowRight className="btn-arrow" size={18} aria-hidden="true" /> : null}
                 </button>
+                <p className="form-decision-note">
+                  <UsersRound aria-hidden="true" />
+                  {booking.decisionNote}
+                </p>
                 <p className="form-note">{booking.note}</p>
               </form>
             </div>

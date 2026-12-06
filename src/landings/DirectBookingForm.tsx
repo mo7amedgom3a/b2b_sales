@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Briefcase,
   Building2,
+  IdCard,
   Mail,
   Package,
   PenLine,
@@ -14,7 +15,7 @@ import {
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { booking } from '../content/ar'
-import { OTHER_SECTOR, isPersonalComplete, isPhoneComplete, planRangeText, prepareBooking, toBookingPayload } from '../lib/booking'
+import { JOB_TITLES, OTHER_SECTOR, isPersonalComplete, isPhoneComplete, prepareBooking, toBookingPayload } from '../lib/booking'
 import type { BookingField, BookingForm } from '../lib/booking'
 import { fallbackCountries, loadCountries } from '../lib/countries'
 import type { Country } from '../lib/countries'
@@ -22,6 +23,7 @@ import { cn } from '../lib/cx'
 import { toLatinDigits } from '../lib/digits'
 import { submitBooking } from '../lib/submitBooking'
 import { BookingSuccessDialog } from '../ui/BookingSuccessDialog'
+import { ChoiceInput } from '../ui/ChoiceInput'
 import { FormSection } from '../ui/FormSection'
 import { PhoneInput } from '../ui/PhoneInput'
 import { PlanInput } from '../ui/PlanInput'
@@ -34,21 +36,26 @@ const initialForm: BookingForm = {
   fullName: '',
   phone: '',
   email: '',
-  /** Derived from `trainees` on submit (see `prepareBooking`). */
+  /** Derived from the package on submit (see `prepareBooking`). */
   employees: '',
   salesEmployees: '',
   /** Dial-code country of the phone; Saudi Arabia until the visitor picks another. */
   country: 'SA',
   sector: '',
   sectorOther: '',
-  trainees: '',
   plan: '',
   website: '',
+  jobTitle: '',
+  /** The «ما تريد أن تحققه» step lives on the full booking section only. */
+  challenge: '',
+  decisionPartner: '',
+  startTimeline: '',
+  inviteEmail: '',
 }
 
-const PERSONAL_FIELDS: readonly BookingField[] = ['fullName', 'email', 'phone']
-const COMPANY_FIELDS: readonly BookingField[] = ['company', 'sector', 'plan', 'trainees']
-const COMPANY_FIELDS_OTHER: readonly BookingField[] = ['company', 'sector', 'sectorOther', 'plan', 'trainees']
+const PERSONAL_FIELDS: readonly BookingField[] = ['fullName', 'jobTitle', 'email', 'phone']
+const COMPANY_FIELDS: readonly BookingField[] = ['company', 'sector', 'plan']
+const COMPANY_FIELDS_OTHER: readonly BookingField[] = ['company', 'sector', 'sectorOther', 'plan']
 
 const fieldIcons = {
   company: Building2,
@@ -57,7 +64,7 @@ const fieldIcons = {
   email: Mail,
   employees: Users,
   salesEmployees: Target,
-  trainees: Users,
+  jobTitle: IdCard,
   sector: Briefcase,
   sectorOther: PenLine,
   plan: Package,
@@ -113,14 +120,13 @@ export function DirectBookingForm() {
   }, [phoneComplete])
 
   const update = (field: BookingField, value: string) => {
-    const next = field === 'phone' || field === 'trainees' ? toLatinDigits(value) : value
+    const next = field === 'phone' ? toLatinDigits(value) : value
     setForm((current) => ({ ...current, [field]: next }))
     setSubmitError(null)
     setErrors((current) => {
-      const stale = field === 'plan' ? [field, 'trainees' as const] : [field]
-      if (!stale.some((key) => key in current)) return current
+      if (!(field in current)) return current
       const copy = { ...current }
-      for (const key of stale) delete copy[key]
+      delete copy[field]
       return copy
     })
   }
@@ -148,7 +154,7 @@ export function DirectBookingForm() {
     if (status !== 'idle') return
 
     const country = countries.find((entry) => entry.code === form.country)
-    const { complete, errors: nextErrors } = prepareBooking(form, country?.dial ?? '')
+    const { complete, errors: nextErrors } = prepareBooking(form, country?.dial ?? '', { goals: false })
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
       setSubmitError(null)
@@ -234,6 +240,20 @@ export function DirectBookingForm() {
                   />
                 </Field>
 
+                <Field field="jobTitle" label={booking.fields.jobTitle} error={errors.jobTitle} required>
+                  <ChoiceInput
+                    id="jobTitle"
+                    required
+                    value={form.jobTitle}
+                    options={JOB_TITLES}
+                    placeholder={booking.placeholders.jobTitle}
+                    invalid={Boolean(errors.jobTitle)}
+                    describedBy={errors.jobTitle ? 'jobTitle-error' : undefined}
+                    onChange={(value) => update('jobTitle', value)}
+                  />
+                </Field>
+
+                <div className="span-2">
                 <Field field="email" label={booking.fields.email} error={errors.email} required>
                   <input
                     className="ma-input"
@@ -251,6 +271,7 @@ export function DirectBookingForm() {
                     aria-describedby={errors.email ? 'email-error' : undefined}
                   />
                 </Field>
+                </div>
 
                 <div className="span-2">
                   <Field field="phone" label={booking.fields.phone} error={errors.phone} help={booking.help.phone} required>
@@ -340,29 +361,6 @@ export function DirectBookingForm() {
                     />
                   </Field>
                 </div>
-
-                <div className={'span-2'}>
-                  <Field field="trainees" label={booking.fields.trainees} error={errors.trainees} required>
-                    <input
-                      className="ma-input"
-                      id="trainees"
-                      name="trainees"
-                      type="text"
-                      inputMode="numeric"
-                      dir="ltr"
-                      autoComplete="off"
-                      maxLength={6}
-                      required
-                      disabled={!form.plan}
-                      placeholder={form.plan ? planRangeText(form.plan) : booking.placeholders.traineesNoPlan}
-                      value={form.trainees}
-                      onChange={(event) => update('trainees', event.target.value)}
-                      aria-invalid={Boolean(errors.trainees)}
-                      aria-describedby={errors.trainees ? 'trainees-error' : undefined}
-                    />
-                  </Field>
-                </div>
-
 
               </div>
             </FormSection>

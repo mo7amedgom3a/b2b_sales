@@ -25,8 +25,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { paths } from '../content/ar'
 import { SITE_URL } from '../lib/api'
-import { useB2BTrack, usePathCourses } from '../lib/usePathCourses'
-import type { PathCourse } from '../lib/usePathCourses'
+import { useB2BTrack, useComposedPath } from '../lib/usePathCourses'
+import type { PathCourse, PathDim } from '../lib/usePathCourses'
 import { useInViewAutoplay } from '../motion/useInViewAutoplay'
 import { TypewriterChars } from '../motion/TypewriterText'
 import { useExitGhosts, useTypewriter } from '../motion/useTypewriter'
@@ -57,6 +57,14 @@ function initialOf(name: string | null) {
   return Array.from(cleaned)[0] ?? 'م'
 }
 
+/** The icon of the pick a course answers (the environment uses its own option icon). */
+function ReasonIcon({ reason }: { reason: NonNullable<PathCourse['reason']> }) {
+  const env = dimByKey('env')
+  const envIndex = reason.dim === 'env' && env ? env.options.findIndex((option) => option === reason.option) : -1
+  const Icon = reason.dim === 'env' ? (envIcons[envIndex] ?? MapPin) : (dimensionIcons[reason.dim] ?? Target)
+  return <Icon aria-hidden="true" />
+}
+
 function CourseRow({ course, index }: { course: PathCourse; index: number }) {
   return (
     <motion.li
@@ -82,9 +90,15 @@ function CourseRow({ course, index }: { course: PathCourse; index: number }) {
         >
           {course.title}
         </a>
-        {course.instructor ? (
+        {course.instructor || course.reason ? (
           <span className="path-course__meta">
-            <span className="path-course__trainer">{course.instructor}</span>
+            {course.instructor ? <span className="path-course__trainer">{course.instructor}</span> : null}
+            {course.reason ? (
+              <span className={`path-course__reason path-course__reason--${course.reason.dim}`}>
+                <ReasonIcon reason={course.reason} />
+                {course.reason.option}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </span>
@@ -114,8 +128,26 @@ function TrainerStack({ courses }: { courses: PathCourse[] }) {
   )
 }
 
-/** `showLearnMore={false}` on /paths itself, where the link would point back to the same page. */
-export function Paths({ sectionIndex = '05', showLearnMore = true }: { sectionIndex?: string; showLearnMore?: boolean } = {}) {
+type PathsProps = { sectionIndex?: string; showLearnMore?: boolean; variant?: 'teaser' | 'full' }
+
+/**
+ * Home shows only the heading and «اعرف المزيد» (client, 2026-12-03); the live builder
+ * lives on /paths (`variant="full"`, `showLearnMore={false}` there, where the link would
+ * point back to the same page).
+ */
+export function Paths({ sectionIndex = '05', showLearnMore = true, variant = 'teaser' }: PathsProps = {}) {
+  if (variant === 'full') return <PathsBuilder sectionIndex={sectionIndex} showLearnMore={showLearnMore} />
+  return (
+    <section className="section section--band paths paths--teaser" id="paths">
+      <div className="ma-container">
+        <SecHead index={sectionIndex} title={paths.title} lead={paths.lead} icon={Route} />
+        {showLearnMore ? <LearnMore page="paths" /> : null}
+      </div>
+    </section>
+  )
+}
+
+function PathsBuilder({ sectionIndex, showLearnMore }: { sectionIndex: string; showLearnMore: boolean }) {
   const reduce = useReducedMotion()
   const { ref, paused, hoverProps } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.25 })
   /** Expanded option groups: «الفجوات والجدارات» starts open, the rest show only their pick. */
@@ -142,13 +174,16 @@ export function Paths({ sectionIndex = '05', showLearnMore = true }: { sectionIn
   }
 
   const competencyDim = paths.dimensions.find((item) => item.key === 'competency')
-  const competencyTerm =
-    (competencyDim && 'terms' in competencyDim ? competencyDim.terms[selection.competency ?? 0] : undefined) ??
-    optionOf('competency')
   const trackKey =
     competencyDim && 'tracks' in competencyDim ? competencyDim.tracks[selection.competency ?? 0] : undefined
-  // The gap and the competency are one skill now: search it once, not twice.
-  const { courses, status } = usePathCourses(competencyTerm, competencyTerm, trackKey)
+  // One course per pick (skill, sector, level, environment), so every change shows in the list.
+  const pathPicks: Record<PathDim, string> = {
+    competency: optionOf('competency'),
+    sector: optionOf('sector'),
+    level: optionOf('level'),
+    env: optionOf('env'),
+  }
+  const { courses, status } = useComposedPath(pathPicks)
   const track = useB2BTrack(trackKey)
 
   const composed = `مسار ${optionOf('level')} (${optionOf('env')}) في ${optionOf('sector')} — يبني جدارة «${optionOf('competency')}» ويعالج فجوتها.`

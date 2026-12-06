@@ -47,8 +47,15 @@ export function PlanCard({ plan }: { plan: Plan }) {
         <span className="plan__amount" dir="ltr">
           {plan.price}
         </span>
-        <span className="plan__unit">ريال شهرياً للموظف</span>
+        <span className="plan__unit">ريال للموظف شهرياً</span>
       </div>
+      <p className="plan__vat">غير شامل الضريبة</p>
+      {plan.save ? (
+        <span className="plan__save">
+          <PiggyBank aria-hidden="true" />
+          {plan.save}
+        </span>
+      ) : null}
       <div className="plan__terms">
         <Tag tone="soft" className="plan__commit" icon={<CalendarCheck aria-hidden="true" />}>
           التزام سنوي
@@ -66,13 +73,6 @@ export function PlanCard({ plan }: { plan: Plan }) {
           </li>
         ))}
       </ul>
-
-      {plan.save ? (
-        <span className="plan__save">
-          <PiggyBank aria-hidden="true" />
-          {plan.save}
-        </span>
-      ) : null}
 
       {plan.badge ? (
         <div className="plan__badge">

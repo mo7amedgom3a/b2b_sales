@@ -1,22 +1,12 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { story } from '../content/ar'
 import { Reveal } from '../motion/Reveal'
-import {
-  ArrowLeft,
-  MessagesSquare,
-  Quote,
-  SearchCheck,
-  TrendingUp,
-  TriangleAlert,
-  Trophy,
-  Wrench,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, MessagesSquare, Quote, TrendingUp, Trophy } from 'lucide-react'
 import { Avatar } from '../ui/Avatar'
 import { SecHead } from '../ui/SecHead'
 import { Tag } from '../ui/Tag'
 import { InlineVideo } from '../ui/InlineVideo'
 import { MonoLogo } from '../ui/MonoLogo'
-import { Marquee } from '../motion/Marquee'
 
 export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } = {}) {
   const [playing, setPlaying] = useState(false)
@@ -32,34 +22,6 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
     <section className="section story" id="stories">
       <div className="ma-container">
         <SecHead index={sectionIndex} title={story.title} lead={story.challenge} icon={Trophy} />
-
-        <div className="story__grid">
-          <Reveal>
-            <div className="gap-table">
-              <div className="gap-row gap-row--head">
-                <span>
-                  <SearchCheck aria-hidden="true" /> الفجوة التي كشفها التشخيص
-                </span>
-                <span>
-                  <Wrench aria-hidden="true" /> الحل
-                </span>
-              </div>
-              {story.rows.map(([gap, solution]) => (
-                <div className="gap-row" key={gap} data-fx="rise">
-                  <span className="gap-row__gap">
-                    <TriangleAlert aria-hidden="true" />
-                    {gap}
-                  </span>
-                  <span className="gap-row__solution">
-                    <ArrowLeft className="gap-row__arrow" aria-hidden="true" />
-                    {solution}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-        </div>
 
         <div className="story-video">
           <Reveal>
@@ -112,36 +74,118 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
         </Reveal>
 
         <div className="testimonials">
-          <div className="testimonials__head">
-            <h3>
-              <MessagesSquare aria-hidden="true" />
-              {story.testimonialsTitle}
-            </h3>
-          </div>
-          {/* An endless, slowly moving belt (slows on hover, pauses off-screen); see Marquee. */}
-          <Marquee className="testimonials__belt" label={story.testimonialsTitle}>
-            {story.testimonials.map((item) => (
-              <article className="testimonial" dir="rtl" key={item.name}>
-                <span className="testimonial__mark" aria-hidden="true">
-                  <Quote />
-                </span>
-                <p className="testimonial__quote">{item.quote}</p>
-                <div className="testimonial__person">
-                  {'logo' in item ? (
-                    <MonoLogo className="testimonial__logo" src={item.logo} label={item.company} />
-                  ) : (
-                    <Avatar initial={item.initial} tone={item.tone} size={36} />
-                  )}
-                  <div>
-                    <div className="testimonial__name">{item.name}</div>
-                    <div className="testimonial__role">{item.role}</div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </Marquee>
+          <TestimonialCarousel />
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * «آراء عملاء آخرين»: a row of cards moved one at a time by the arrows (and by swipe or
+ * trackpad, which scroll-snap keeps on a card edge). Three per view on desktop, two on
+ * tablets, one on phones. RTL-aware: «التالي» moves toward the reading end.
+ */
+function TestimonialCarousel() {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ start: true, end: false })
+
+  const measure = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return
+    // In RTL scrollLeft runs 0 → negative, so compare magnitudes.
+    const offset = Math.abs(track.scrollLeft)
+    setEdges({ start: offset <= 2, end: offset + track.clientWidth >= track.scrollWidth - 2 })
+  }, [])
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    measure()
+    track.addEventListener('scroll', measure, { passive: true })
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    return () => {
+      track.removeEventListener('scroll', measure)
+      observer.disconnect()
+    }
+  }, [measure])
+
+  const move = (direction: 1 | -1) => {
+    const track = trackRef.current
+    const card = track?.firstElementChild as HTMLElement | null
+    if (!track || !card) return
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+    const rtl = getComputedStyle(track).direction === 'rtl'
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.scrollBy({ left: (rtl ? -1 : 1) * direction * (card.offsetWidth + gap), behavior: reduce ? 'auto' : 'smooth' })
+  }
+
+  return (
+    <>
+      <div className="testimonials__head">
+        <h3>
+          <MessagesSquare aria-hidden="true" />
+          {story.testimonialsTitle}
+        </h3>
+        <div className="testimonials__nav">
+          <button
+            type="button"
+            className="testimonials__arrow"
+            onClick={() => move(-1)}
+            disabled={edges.start}
+            aria-label="الرأي السابق"
+            aria-controls="testimonials-track"
+          >
+            <ChevronRight className="testimonials__arrow-icon" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="testimonials__arrow"
+            onClick={() => move(1)}
+            disabled={edges.end}
+            aria-label="الرأي التالي"
+            aria-controls="testimonials-track"
+          >
+            <ChevronLeft className="testimonials__arrow-icon" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="testimonials__track"
+        id="testimonials-track"
+        ref={trackRef}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={story.testimonialsTitle}
+        tabIndex={0}
+      >
+        {story.testimonials.map((item, index) => (
+          <article
+            className="testimonial"
+            key={item.name}
+            aria-roledescription="slide"
+            aria-label={`${index + 1} من ${story.testimonials.length}`}
+          >
+            <span className="testimonial__mark" aria-hidden="true">
+              <Quote />
+            </span>
+            <p className="testimonial__quote">{item.quote}</p>
+            <div className="testimonial__person">
+              {'logo' in item ? (
+                <MonoLogo className="testimonial__logo" src={item.logo} label={item.company} />
+              ) : (
+                <Avatar initial={item.initial} tone={item.tone} size={36} />
+              )}
+              <div>
+                <div className="testimonial__name">{item.name}</div>
+                <div className="testimonial__role">{item.role}</div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
   )
 }

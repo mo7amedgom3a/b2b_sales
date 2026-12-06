@@ -3,7 +3,7 @@
 :root[data-theme="dark"] .aix-head svg.lucide { color: currentColor; }
 
 /* Tile tabs (TabRail) above the card; the card opens with its header (title, line, chips). */
-.aix-tabs { max-width: 960px; margin: clamp(22px, 3vw, 34px) auto clamp(14px, 2vw, 20px); }
+.aix-tabs { margin: clamp(22px, 3vw, 34px) auto clamp(14px, 2vw, 20px); }
 .aix-stage > .tcard-head { position: relative; z-index: 1; }
 .aix-stage > .tcard-head .aix-models { font-size: 24px; }
 .aix-chips--badges { justify-content: flex-end; }
@@ -11,10 +11,6 @@
 .aix-stage .aix-result { margin-inline: -8px; padding: 4px 8px; border-radius: 14px; }
 @media (max-width: 767px) {
   .aix-chips--badges { justify-content: flex-start; }
-  /* Three narrow tiles: the active icon sits above its label instead of squeezing it. */
-  .aix-tabs .trail__tab { flex-direction: column; min-height: 64px; }
-  .aix-tabs .trail__tab .trail__icon { width: 24px; height: 0; }
-  .aix-tabs .trail__tab.is-active .trail__icon { height: 24px; margin: 0 0 4px; }
 }
 
 .aix-head {
@@ -72,6 +68,8 @@
 
 /* Stage */
 .aix-stage-wrap { max-width: 960px; margin-inline: auto; }
+/* Home AI section: heading on the start side like the other sections, card across the full container. */
+.aix-pin .aix-stage-wrap { max-width: none; }
 .aix-stage {
   position: relative;
   display: flex;
@@ -304,4 +302,72 @@
   .aix-head, .aix-stage { animation: none; }
   .aix-hub__flow, .aix-lesson__thumb span { animation: none; }
   .aix-hub__comet { display: none; }
+}
+
+/* ---------- Home AI: stacked-scroll cards (src/motion/useStackScroll.ts) ----------
+   A plain list on phones / short screens; from 768px wide and 600px tall each card sticks a
+   little lower than the one before, and the cards behind shrink and dim as the next slides over. */
+.aix-stack {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+  margin-block-start: clamp(22px, 3vw, 34px);
+}
+.aix-stack__card {
+  --stack-dim: 0;
+  min-height: 0;
+  animation: none;
+  box-shadow: 0 -10px 40px -24px color-mix(in srgb, var(--ink) 35%, transparent);
+  will-change: transform;
+}
+/* The dimming veil over a card that has slipped behind the next one. */
+.aix-stack__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: var(--surface);
+  opacity: calc(var(--stack-dim) * .55);
+  pointer-events: none;
+}
+.aix-stack__tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 5%, var(--surface));
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+}
+[dir="rtl"] .aix-stack__tag { padding: 4px 4px 4px 14px; }
+.aix-stack__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(110deg, var(--coral), color-mix(in srgb, var(--coral) 55%, var(--yellow)) 60%, var(--yellow));
+  color: var(--ink);
+}
+.aix-stack__icon svg { width: 16px; height: 16px; }
+:root[data-theme="dark"] .aix-stack__icon svg.lucide { color: var(--ink); }
+.aix-stack__count { display: inline-block; direction: ltr; unicode-bidi: isolate; color: var(--text-muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.aix-stack .aix-result { min-height: 280px; }
+
+@media (min-width: 768px) and (min-height: 600px) {
+  .aix-stack { display: block; }
+  .aix-stack__item {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 16px + var(--i, 0) * 18px);
+    z-index: calc(var(--i, 0) + 1);
+    margin-block-end: clamp(24px, 6vh, 64px);
+  }
+  .aix-stack__item:last-child { margin-block-end: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aix-stack__card { will-change: auto; }
+  .aix-stack__card::after { display: none; }
 }

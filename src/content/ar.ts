@@ -72,7 +72,7 @@ export const heroVisual = {
 } as const
 
 export const demo = {
-  kicker: 'المنصة من الداخل',
+  kicker: 'حلول أكاديمية المبيعات وخدمة العملاء',
   title: 'اطلب ما تحتاجه… والمنصة تجيبك بالأرقام',
   lead: 'من تشخيص الفجوات إلى لوحة المؤشرات، كل خطوة في تطوير فريقك على شاشة واحدة.',
 } as const
@@ -178,29 +178,53 @@ export const gaps = {
       key: 'sales',
       label: 'فجوات المبيعات',
       short: 'المبيعات',
-      /** The pill that travels the pipeline and fades at every gap. */
-      traveler: 'فرصة جديدة',
       outcome: 'خرجت الفرصة بدون صفقة',
+      /** The journey panel: what is being lost, and the meter that falls at every gap. */
+      journey: 'فرصة بيع جديدة',
+      meter: 'احتمال الإغلاق',
+      /** Last line of the illustrative chat, under the outcome. */
+      end: 'غادر العميل المحادثة',
       cards: [
         {
           icon: 'percent',
+          stage: 'عرض السعر',
+          channel: 'store',
           title: 'الخصم أصبح أداة الإغلاق الوحيدة',
           body: 'الفريق لا يدافع عن القيمة، فتتآكل الهوامش.',
+          msgs: [
+            { who: 'customer', name: 'العميل', text: 'السعر أعلى من العرض اللي وصلني من غيركم.' },
+            { who: 'team', name: 'مندوب المبيعات', text: 'ولا يهمك، أنزّل لك السعر إذا أكدت اليوم.', marked: true },
+          ],
         },
         {
           icon: 'phone',
+          stage: 'المتابعة',
+          channel: 'phone',
           title: '«خلني أفكر فيها»… ولا يعود العميل',
           body: 'متابعة بلا خطة، فتتبخّر الفرصة.',
+          msgs: [
+            { who: 'customer', name: 'العميل', text: 'خلني أفكر فيها.', marked: true },
+            { who: 'event', text: 'مرّت أيام… ولم تُرسل أي متابعة' },
+          ],
         },
         {
           icon: 'shuffle',
+          stage: 'أول لقاء',
+          channel: 'field',
           title: 'كل موظف مبيعات يبيع بطريقته',
           body: 'بلا منهجية مدروسة.',
+          msgs: [
+            { who: 'team', name: 'مندوب آخر', text: 'مرحباً، معك فريق المبيعات. وش اللي تبحث عنه بالضبط؟', marked: true },
+            { who: 'customer', name: 'العميل', text: 'شرحت هذا لزميلك من قبل.' },
+          ],
         },
         {
           icon: 'hourglass',
+          stage: 'أسئلة العميل',
+          channel: 'chat',
           title: 'موظف المبيعات الجديد يحتاج شهوراً ليبدأ',
           body: 'وكل شهر انتظار يكلّفك إيراداً.',
+          msgs: [{ who: 'team', name: 'موظف جديد', text: 'لحظة، أتأكد من الباقات وأرجع لك.', marked: true }],
         },
       ],
     },
@@ -208,28 +232,51 @@ export const gaps = {
       key: 'service',
       label: 'فجوات خدمة العملاء',
       short: 'خدمة العملاء',
-      traveler: 'محادثة عميل',
       outcome: 'خرج العميل بدون رضا',
+      journey: 'طلب عميل',
+      meter: 'رضا العميل',
+      end: 'أُغلقت المحادثة دون حل',
       cards: [
         {
           icon: 'headset',
+          stage: 'شرح المشكلة',
+          channel: 'callcenter',
           title: 'العميل يشرح مشكلته… والفريق يبحث عن الإجابة',
           body: 'بلا مرجع موحّد، يطول الاتصال وتتكرر الأسئلة.',
+          msgs: [
+            { who: 'customer', name: 'العميل', text: 'المبلغ انخصم من حسابي مرتين.' },
+            { who: 'team', name: 'موظف الخدمة', text: 'لحظة، أبحث عن الإجراء وأرجع لك.', marked: true },
+          ],
         },
         {
           icon: 'message',
+          stage: 'التحويل',
+          channel: 'branch',
           title: 'كل موظف خدمة يرد بأسلوبه',
           body: 'بلا معايير موحّدة، تضيع تجربة العميل من موظف لآخر.',
+          msgs: [
+            { who: 'event', text: 'تحويل إلى موظف آخر' },
+            { who: 'team', name: 'موظف آخر', text: 'ممكن تشرح لي المشكلة من البداية؟', marked: true },
+          ],
         },
         {
           icon: 'repeat',
+          stage: 'إغلاق الشكوى',
+          channel: 'email',
           title: 'الشكوى تُغلق… ثم تعود من باب آخر',
           body: 'سببها الجذري بلا علاج، فتتكرر باستمرار.',
+          msgs: [
+            { who: 'event', text: 'أُغلقت التذكرة' },
+            { who: 'customer', name: 'العميل، الشهر التالي', text: 'نفس المشكلة رجعت.', marked: true },
+          ],
         },
         {
           icon: 'hourglass',
+          stage: 'أول رد',
+          channel: 'chat',
           title: 'الموظف الجديد يتعلّم على حساب العميل',
           body: 'كل خطأ في تعلّمه يكلّفك رضا عميل.',
+          msgs: [{ who: 'team', name: 'موظف جديد', text: 'أعتذر، ما زلت أتعلّم النظام.', marked: true }],
         },
       ],
     },
@@ -241,6 +288,16 @@ export const gaps = {
   },
   transitionLead: 'ليست مشكلة أشخاص، بل غياب نظام تطوير مستمر.',
   transitionMark: 'وهذا بالضبط ما تبنيه ماستري لفريقك.',
+  /** Where these moments happen: never only in a chat. */
+  channels: {
+    store: 'في المعرض',
+    phone: 'عبر الهاتف',
+    field: 'في الميدان',
+    chat: 'محادثة إلكترونية',
+    callcenter: 'مركز الاتصال',
+    branch: 'في الفرع',
+    email: 'البريد الإلكتروني',
+  },
   closeLead: 'قبل أن تجلب عملاء أكثر…',
   closeMark: 'جهّز من يقابلهم.',
 } as const
@@ -312,7 +369,7 @@ export const video = {
 } as const
 
 export const how = {
-  title: 'من التشخيص إلى الأثر — في أربع خطوات',
+  title: 'من التشخيص إلى الأثر — بخطوات مدروسة',
   lead: 'كل ساعة تدريب مرتبطة بفجوة محددة في فريقك، ومستشار تدريب يرافقك من أول جلسة حتى آخر تقرير.',
   steps: [
     {
@@ -415,8 +472,6 @@ export const paths = {
         'خدمة العملاء',
         'الموارد البشرية',
       ],
-      /** Catalog search keyword per option (same order) for the live course list. */
-      terms: ['التنقيب', 'المحادثات', 'الاعتراضات', 'التفاوض', 'الإغلاق', 'المتابعة', 'خدمة العملاء', 'الموارد البشرية'],
       /** B2B library track (combined categories, `/api/v1/b2b/tracks`) per option (same order). */
       tracks: [
         'sales-growth',
@@ -453,6 +508,7 @@ export const paths = {
     { key: 'level', label: 'المستوى الإداري', dims: ['level'] },
     { key: 'env', label: 'بيئة البيع', dims: ['env'] },
   ],
+  /** Course pools per option come from `npm run sync:paths` (keyword rules in scripts/sync-path-courses.mjs, keyed by these labels). */
   coursesTitle: 'برامج من مكتبة ماستري للأعمال لهذا المسار',
   builder: {
     title: 'مسار مقترح',
@@ -709,9 +765,9 @@ export const pricing = {
     {
       id: 'start',
       name: 'انطلاق',
-      team: '10 – 19 موظفاً',
-      /** Per employee per month, billed on an annual commitment. */
-      price: '67',
+      team: '10 – 49 موظفاً',
+      /** Per employee per month, billed on an annual commitment, VAT excluded. */
+      price: '59',
       save: null,
       featured: false,
       tag: null,
@@ -720,6 +776,7 @@ export const pricing = {
         { label: 'مكتبة 188 دورة تدريبية', included: true },
         { label: 'مسار مبني على تشخيص الفريق', included: true },
         { label: 'كوتش الدرس الذكي', included: true },
+        { label: 'كوتش المحاكاة الذكي', included: true },
         { label: 'لوحة متابعة وتقارير', included: true },
         { label: 'شهادات معتمدة', included: true },
         { label: 'مدير حساب مخصص', included: true },
@@ -730,21 +787,20 @@ export const pricing = {
     {
       id: 'growth',
       name: 'نمو',
-      team: '20 – 99 موظفاً',
-      /** Per employee per month, billed on an annual commitment. */
-      price: '50',
-      save: 'وفّر 25% مقارنة بانطلاق',
+      team: '50 – 99 موظفاً',
+      /** Per employee per month, billed on an annual commitment, VAT excluded. */
+      price: '49',
+      save: 'وفّر 17% مقارنة بانطلاق',
       featured: true,
       tag: 'الأكثر طلباً',
       cta: 'اختر باقة النمو',
       features: [
         { label: 'كل مزايا انطلاق', included: true },
-        { label: 'كوتش المحاكاة الذكي — سيناريوهات حسب قطاعك', included: true },
         { label: 'بث مباشر تفاعلي', included: true },
         { label: 'مستشار تدريب', included: true },
         { label: 'مصفوفة جدارات وتحليل احتياج تدريبي (TNA)', included: true },
         { label: 'دعم ملف الإفصاح في «قوى»', included: true },
-        { label: 'تقارير فورية عبر Claude وMCP', included: true },
+        { label: 'تقارير وأوامر فورية عبر MCP', included: true },
       ],
       badge: null,
     },
@@ -752,9 +808,9 @@ export const pricing = {
       id: 'lead',
       name: 'ريادة',
       team: '100 موظف فأعلى',
-      /** Per employee per month, billed on an annual commitment. */
-      price: '42',
-      save: 'وفّر 16% مقارنة بنمو (37% مقارنة بانطلاق)',
+      /** Per employee per month, billed on an annual commitment, VAT excluded. */
+      price: '85',
+      save: null,
       featured: false,
       tag: null,
       cta: 'تحدث مع مستشار',
@@ -769,10 +825,10 @@ export const pricing = {
       badge: 'ادعُ شركة صديقة لتستفيد معك من نفس الباقة والحساب التدريبي.',
     },
   ],
-  note: 'الأسعار غير شاملة ضريبة القيمة المضافة. تبدأ باقة انطلاق من 7,990 ريال سنوياً لفريق من 10 موظفين.',
+  note: 'الأسعار غير شاملة ضريبة القيمة المضافة. تبدأ باقة انطلاق من 7,080 ريال سنوياً لفريق من 10 موظفين.',
   friendNote: 'في باقة ريادة تستطيع دعوة شركة صديقة للاستفادة من نفس الباقة والحساب التدريبي، فتشاركها المزايا والسعر نفسه.',
   matrix: [
-    { label: 'حجم الفريق', values: ['10 – 19 موظفاً', '20 – 99 موظفاً', '100 موظف فأعلى'] },
+    { label: 'حجم الفريق', values: ['10 – 49 موظفاً', '50 – 99 موظفاً', '100 موظف فأعلى'] },
     { label: 'مكتبة 188 دورة تدريبية', values: ['✓', '✓', '✓'] },
     { label: 'مسار مبني على تشخيص الفريق', values: ['✓', '✓', '✓'] },
     { label: 'كوتش الدرس الذكي', values: ['✓', '✓', '✓'] },
@@ -780,22 +836,18 @@ export const pricing = {
     { label: 'شهادات معتمدة', values: ['✓', '✓', '✓'] },
     { label: 'مدير حساب مخصص', values: ['✓', '✓', '✓'] },
     { label: 'بوابة دخول مخصصة', values: ['✓', '✓', '✓'] },
-    { label: 'كوتش المحاكاة الذكي', values: ['—', 'سيناريوهات حسب قطاعك', 'سيناريوهات مخصصة لبيئة شركتك'] },
+    { label: 'كوتش المحاكاة الذكي', values: ['✓', 'سيناريوهات حسب قطاعك', 'سيناريوهات مخصصة لبيئة شركتك'] },
     { label: 'بث مباشر تفاعلي', values: ['—', '✓', '✓'] },
     { label: 'مستشار تدريب', values: ['—', '✓', '✓'] },
     { label: 'مصفوفة جدارات وتحليل احتياج تدريبي (TNA)', values: ['—', '✓', '✓'] },
     { label: 'دعم ملف الإفصاح في «قوى»', values: ['—', '✓', '✓'] },
-    { label: 'تقارير فورية عبر Claude وMCP', values: ['—', '✓', '✓'] },
+    { label: 'تقارير وأوامر فورية عبر MCP', values: ['—', '✓', '✓'] },
     { label: 'تكامل مع أنظمتك', values: ['—', '—', '✓'] },
     { label: 'كوتشينج جماعي مع خبير', values: ['—', '—', '✓'] },
     { label: 'برامج ودبلومات معتمدة من CPD', values: ['—', '—', '✓'] },
     { label: 'دعوة شركة صديقة للاستفادة من نفس الباقة والحساب التدريبي', values: ['—', '—', '✓'] },
-    { label: 'السعر للموظف شهرياً (التزام سنوي)', values: ['67 ريال', '50 ريال', '42 ريال'] },
-    { label: 'ما يعادل شهرياً', values: ['67 ريال للموظف', '50 ريال للموظف', '42 ريال للموظف'] },
-    {
-      label: 'نسبة التوفير',
-      values: ['—', 'وفّر 25% مقارنة بانطلاق', 'وفّر 16% مقارنة بنمو (37% مقارنة بانطلاق)'],
-    },
+    { label: 'السعر للموظف شهرياً (التزام سنوي، غير شامل الضريبة)', values: ['59 ريال', '49 ريال', '85 ريال'] },
+    { label: 'نسبة التوفير', values: ['—', 'وفّر 17% مقارنة بانطلاق', '—'] },
   ],
   addonsTitle: 'تدريب موجّه',
   addonsLead: 'تُضاف لأي باقة حسب احتياج فريقك، وتُسعّر بشكل مستقل.',
@@ -877,8 +929,10 @@ export const booking = {
   /** Shorter line for the /direct hero card. */
   formSubDirect: 'جلسة استشارية مع مستشار متخصص في قطاعك.',
   steps: {
-    personalHint: 'الاسم والبريد ورقم الجوال',
-    companyHint: 'الشركة، القطاع، حجم الفريق',
+    personalHint: 'الاسم والمسمى الوظيفي والبريد والجوال',
+    companyHint: 'الشركة، القطاع، الباقة',
+    goalsTitle: 'ما تريد أن تحققه',
+    goalsHint: 'التحدي، من يشاركك القرار، موعد البدء',
   },
   fields: {
     company: 'اسم الشركة',
@@ -886,31 +940,37 @@ export const booking = {
     phone: 'رقم الجوال',
     phoneCountry: 'رمز الدولة',
     email: 'البريد الإلكتروني للعمل',
-    trainees: 'عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم',
+    jobTitle: 'المسمى الوظيفي',
     sector: 'قطاع الشركة',
     sectorOther: 'اكتب القطاع',
-    plan: 'الباقة التي تحتاجها',
-    website: 'الموقع الإلكتروني',
+    plan: 'الباقة وعدد موظفي المبيعات وخدمة العملاء المطلوب تدريبهم',
+    challenge: 'ما أبرز تحدٍ تريد حله في فريقك؟',
+    decisionPartner: 'من سيشاركك قرار التدريب في الجلسة؟',
+    startTimeline: 'متى تخطط لبدء التدريب؟',
+    inviteEmail: 'قم بدعوة متخذ قرار',
   },
   placeholders: {
     company: 'اسم المنشأة',
     fullName: 'الاسم الأول واسم العائلة',
     phone: '501234567',
     email: 'name@company.com',
-    trainees: 'مثال: 25',
-    traineesNoPlan: 'اختر الباقة أولاً',
+    jobTitle: 'اختر مسماك الوظيفي',
     sector: 'اختر القطاع',
     sectorOther: 'مثال: الخدمات اللوجستية',
-    plan: 'اختر الباقة',
-    website: 'company.com',
+    plan: 'اختر الباقة حسب حجم الفريق',
+    challenge: 'مثال: الفريق يخسر الصفقات عند اعتراض السعر',
+    decisionPartner: 'اختر (اختياري)',
+    startTimeline: 'اختر الموعد',
+    inviteEmail: 'name@company.com',
   },
   help: {
     fullName: 'اكتب الاسم الأول واسم العائلة، مع مسافة بينهما.',
     phone: 'سيتواصل معك المستشار على هذا الرقم لتحديد موعد الجلسة.',
-    website: 'مثال: company.com',
+    inviteEmail: 'نرسل له دعوة لحضور الجلسة معك.',
   },
   requiredNote: 'الحقول المعلّمة بـ * مطلوبة.',
   submit: 'احجز الجلسة الاستشارية',
+  decisionNote: 'نوصيك بحضور صاحب القرار ليخرج الاجتماع بخطوات واضحة.',
   note: 'بياناتك سرية ولا تُشارك مع أي جهة.',
   success: 'شكراً، وصل طلبك. سيتواصل معك مستشارك لتحديد موعد الجلسة الذي يناسبك.',
   error: 'تعذّر إرسال الطلب. جرّب مرة أخرى بعد قليل.',
@@ -1029,22 +1089,22 @@ export const pages = {
       title: 'باقة تناسب حجم فريقك',
       mark: 'وطموحه',
       stats: [
-        { value: '67', label: 'ريال شهرياً للموظف · انطلاق' },
-        { value: '50', label: 'ريال شهرياً للموظف · نمو' },
-        { value: '42', label: 'ريال شهرياً للموظف · ريادة' },
+        { value: '59', label: 'ريال شهرياً للموظف · انطلاق' },
+        { value: '49', label: 'ريال شهرياً للموظف · نمو' },
+        { value: '85', label: 'ريال شهرياً للموظف · ريادة' },
       ],
     },
     jumpLabel: 'أقسام الباقات',
     /** Per plan id: who it fits, from the plan's own features and team size. */
     plans: {
       start: {
-        lead: 'لفرق المبيعات التي تريد أن تبدأ بخطة مبنية على تشخيص، بمكتبة كاملة وشهادات معتمدة ومدير حساب مخصص.',
-        fits: ['فريقك بين 10 و19 موظفاً', 'تريد مساراً مبنياً على تشخيص الفريق', 'تريد متابعة التقدّم بلوحة وتقارير'],
+        lead: 'لفرق المبيعات التي تريد أن تبدأ بخطة مبنية على تشخيص، بمكتبة كاملة وكوتش المحاكاة الذكي وشهادات معتمدة ومدير حساب مخصص.',
+        fits: ['فريقك بين 10 و49 موظفاً', 'تريد مساراً مبنياً على تشخيص الفريق وتمريناً مع كوتش المحاكاة الذكي', 'تريد متابعة التقدّم بلوحة وتقارير'],
       },
       growth: {
-        lead: 'للفرق التي تريد التدريب العملي اليومي: كوتش المحاكاة الذكي، وبث مباشر تفاعلي، ومستشار تدريب يرافقك.',
+        lead: 'للفرق التي تريد التدريب العملي اليومي: محاكاة على سيناريوهات قطاعك، وبث مباشر تفاعلي، ومستشار تدريب يرافقك.',
         fits: [
-          'فريقك بين 20 و99 موظفاً',
+          'فريقك بين 50 و99 موظفاً',
           'تحتاج محاكاة على سيناريوهات قطاعك',
           'تحتاج مصفوفة جدارات وتحليل احتياج تدريبي، ودعم ملف الإفصاح في «قوى»',
         ],

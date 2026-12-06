@@ -3,9 +3,10 @@ import { normalizePhone, toLatinDigits } from './digits.ts'
 /**
  * Booking fields. `country` is no longer a visible field: it is the country of the
  * phone's dial code (picked next to the number), which still fills ADDRESS_COUNTRY.
- * The forms ask one number, `trainees` (employees to train); `employees` (its band)
- * and `salesEmployees` (the exact count) are derived from it in `prepareBooking`, so
- * the payload the server and CRM read keeps its shape.
+ * The team size is no longer typed: the package list carries it (10–49, 50–99, 100+),
+ * and `prepareBooking` derives `employees` (band) and `salesEmployees` (the package's
+ * lower bound) from it, so the payload the server and CRM read keeps its shape.
+ * `website` stays in the payload for older pages; the forms no longer ask it.
  */
 export type BookingField =
   | 'company'
@@ -17,9 +18,13 @@ export type BookingField =
   | 'country'
   | 'sector'
   | 'sectorOther'
-  | 'trainees'
   | 'plan'
   | 'website'
+  | 'jobTitle'
+  | 'challenge'
+  | 'decisionPartner'
+  | 'startTimeline'
+  | 'inviteEmail'
 
 export type BookingForm = Record<BookingField, string>
 
@@ -51,15 +56,39 @@ export const PLANS = [
   { value: 'lead', label: 'باقة ريادة (100 موظف فأكثر)', min: 100, max: 100000 },
 ] as const
 
+type Option = { readonly value: string; readonly label: string }
+
+/** «المسمى الوظيفي» of the person booking (label is what reaches the CRM). */
+export const JOB_TITLES = [
+  { value: 'general-manager', label: 'مدير عام' },
+  { value: 'sales-manager', label: 'مدير مبيعات' },
+  { value: 'hr', label: 'موارد بشرية' },
+  { value: 'decision-maker', label: 'أنا صاحب القرار' },
+] as const satisfies readonly Option[]
+
+/** «من سيشاركك قرار التدريب في الجلسة؟» (optional). */
+export const DECISION_PARTNERS = [
+  { value: 'general-manager', label: 'المدير العام' },
+  { value: 'sales-manager', label: 'مدير المبيعات' },
+  { value: 'hr-manager', label: 'مدير الموارد البشرية' },
+  { value: 'decision-maker', label: 'أنا صاحب القرار' },
+] as const satisfies readonly Option[]
+
+/** «متى تخطط لبدء التدريب؟» */
+export const START_TIMELINES = [
+  { value: 'month', label: 'خلال شهر' },
+  { value: '3-months', label: 'خلال 3 أشهر' },
+  { value: 'exploring', label: 'أستكشف فقط' },
+] as const satisfies readonly Option[]
+
+const optionLabel = (options: readonly Option[], value: string) =>
+  options.find((item) => item.value === value)?.label ?? ''
+/** The payload carries labels; map one back to its option value (unknown text stays as is, and fails validation). */
+const optionValue = (options: readonly Option[], label: string) =>
+  options.find((item) => item.label === label.trim())?.value ?? label.trim()
+
 export function planById(value: string) {
   return PLANS.find((item) => item.value === value)
-}
-
-/** «من 10 إلى 49» / «100 أو أكثر»: the team sizes a package takes. */
-export function planRangeText(value: string): string {
-  const plan = planById(value)
-  if (!plan) return ''
-  return plan.max >= 100000 ? `${plan.min} أو أكثر` : `من ${plan.min} إلى ${plan.max}`
 }
 
 /** National number length (digits after the dial code, no leading 0) for the common countries. */
@@ -118,6 +147,16 @@ export type BookingPayload = {
   /** Package the visitor wants (option label). */
   plan?: string
   website?: string
+  /** «المسمى الوظيفي» (option label). */
+  jobTitle?: string
+  /** «ما أبرز تحدٍ تريد حله في فريقك؟» */
+  challenge?: string
+  /** Who joins the training decision in the session (option label). */
+  decisionPartner?: string
+  /** When the visitor plans to start (option label). */
+  startTimeline?: string
+  /** A decision maker the visitor invites to the session. */
+  inviteEmail?: string
   /** Which landing form sent it (CRM source label). */
   source?: BookingSource
   /** First-touch UTM / click ids / referrer (see `attribution.ts`). */
@@ -280,44 +319,30 @@ export function employeesBandFor(count: number): EmployeeRange | undefined {
   return EMPLOYEE_RANGES.find((range) => count >= range.min && count <= range.max)
 }
 
-/** «عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم»: a whole number inside the picked package's range. */
-export function validateTrainees(input: string, planValue = ''): string | undefined {
-  const value = toLatinDigits(input).trim()
-  const plan = planById(planValue)
-  if (!value) return plan ? 'أدخل عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم.' : 'اختر الباقة أولاً، ثم أدخل العدد.'
-  if (!/^\d+$/.test(value)) return 'أدخل عدداً صحيحاً، مثل 25.'
-  const count = Number(value)
-  if (count < 1) return 'أدخل موظفاً واحداً على الأقل.'
-  if (count > 100000) return 'العدد كبير جداً.'
-  if (plan && (count < plan.min || count > plan.max)) {
-    const name = plan.label.replace(/ \(.*\)$/, '')
-    const size = plan.max >= 100000 ? `من ${plan.min} موظف أو أكثر` : `من ${plan.min} إلى ${plan.max} موظفاً`
-    return `${name} لفريق ${size}. غيّر العدد أو الباقة.`
-  }
-  return undefined
-}
-
 /**
  * The form as the visitor filled it → the payload-shaped form (full phone number,
- * employee band and count derived from `trainees`) and every error, keyed by the
- * visible field.
+ * employee band and count derived from the package) and every error, keyed by the
+ * visible field. `goals: false` for forms without the «ما تريد أن تحققه» step (/direct).
  */
-export function prepareBooking(form: BookingForm, dial: string): {
+export function prepareBooking(
+  form: BookingForm,
+  dial: string,
+  { goals = true }: { goals?: boolean } = {},
+): {
   complete: BookingForm
   errors: Partial<Record<BookingField, string>>
 } {
-  const traineesError = validateTrainees(form.trainees, form.plan)
-  const count = traineesError ? 0 : Number(toLatinDigits(form.trainees).trim())
+  const plan = planById(form.plan)
   const complete: BookingForm = {
     ...form,
     phone: composePhone(dial, form.phone),
-    employees: traineesError ? '' : (employeesBandFor(count)?.value ?? ''),
-    salesEmployees: traineesError ? '' : String(count),
+    employees: plan ? (employeesBandFor(plan.min)?.value ?? '') : '',
+    salesEmployees: plan ? String(plan.min) : '',
   }
-  const errors = validateBooking(complete)
+  const errors = validateBooking(complete, { goalsRequired: goals })
+  // Derived from the package: an error there is the package's.
   delete errors.employees
   delete errors.salesEmployees
-  if (traineesError) errors.trainees = traineesError
   return { complete, errors }
 }
 
@@ -328,7 +353,12 @@ export function prepareBooking(form: BookingForm, dial: string): {
  */
 export function validateBooking(
   form: BookingForm,
-  { sectorRequired = true, planRequired = true }: { sectorRequired?: boolean; planRequired?: boolean } = {},
+  {
+    sectorRequired = true,
+    planRequired = true,
+    jobTitleRequired = true,
+    goalsRequired = true,
+  }: { sectorRequired?: boolean; planRequired?: boolean; jobTitleRequired?: boolean; goalsRequired?: boolean } = {},
 ): Partial<Record<BookingField, string>> {
   const errors: Partial<Record<BookingField, string>> = {}
   const company = form.company.trim()
@@ -403,6 +433,35 @@ export function validateBooking(
     else if (!normalizeWebsite(form.website)) errors.website = 'أدخل رابطاً صحيحاً، مثل company.com.'
   }
 
+  const jobTitle = form.jobTitle.trim()
+  if (jobTitle || jobTitleRequired) {
+    if (!jobTitle) errors.jobTitle = 'اختر مسماك الوظيفي.'
+    else if (!optionLabel(JOB_TITLES, jobTitle)) errors.jobTitle = 'اختر مسمى من القائمة.'
+  }
+
+  const challenge = form.challenge.trim()
+  if (challenge || goalsRequired) {
+    if (!challenge) errors.challenge = 'اكتب أبرز تحدٍ تريد حله في فريقك.'
+    else if (challenge.length < 3) errors.challenge = 'اكتب التحدي بكلمات أكثر قليلاً.'
+    else if (challenge.length > 300) errors.challenge = 'اختصر التحدي في 300 حرف.'
+  }
+
+  const partner = form.decisionPartner.trim()
+  if (partner && !optionLabel(DECISION_PARTNERS, partner)) errors.decisionPartner = 'اختر من القائمة.'
+
+  const timeline = form.startTimeline.trim()
+  if (timeline || goalsRequired) {
+    if (!timeline) errors.startTimeline = 'اختر متى تخطط لبدء التدريب.'
+    else if (!optionLabel(START_TIMELINES, timeline)) errors.startTimeline = 'اختر من القائمة.'
+  }
+
+  const invite = form.inviteEmail.trim()
+  if (invite) {
+    if (invite.length > 254) errors.inviteEmail = 'البريد الإلكتروني طويل جداً.'
+    else if (!EMAIL_PATTERN.test(invite)) errors.inviteEmail = 'أدخل بريداً صحيحاً، مثل name@company.com.'
+    else if (invite.toLowerCase() === email.toLowerCase()) errors.inviteEmail = 'أدخل بريد شخص آخر غير بريدك.'
+  }
+
   return errors
 }
 
@@ -419,6 +478,11 @@ export function toBookingPayload(form: BookingForm, countryName?: string): Booki
     sector: sectorLabel(form) || undefined,
     plan: planLabel(form.plan) || undefined,
     website: normalizeWebsite(form.website) || undefined,
+    jobTitle: optionLabel(JOB_TITLES, form.jobTitle) || undefined,
+    challenge: form.challenge.trim().replace(/\s+/g, ' ') || undefined,
+    decisionPartner: optionLabel(DECISION_PARTNERS, form.decisionPartner) || undefined,
+    startTimeline: optionLabel(START_TIMELINES, form.startTimeline) || undefined,
+    inviteEmail: form.inviteEmail.trim() || undefined,
   }
 }
 
@@ -450,13 +514,22 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
         : asString(record.salesEmployees),
     country: asString(record.country),
     ...sectorFormFields(asString(record.sector)),
-    trainees: '',
     plan: PLANS.find((item) => item.label === asString(record.plan).trim())?.value ?? asString(record.plan),
     website: asString(record.website),
+    jobTitle: asString(record.jobTitle) ? optionValue(JOB_TITLES, asString(record.jobTitle)) : '',
+    challenge: asString(record.challenge),
+    decisionPartner: asString(record.decisionPartner) ? optionValue(DECISION_PARTNERS, asString(record.decisionPartner)) : '',
+    startTimeline: asString(record.startTimeline) ? optionValue(START_TIMELINES, asString(record.startTimeline)) : '',
+    inviteEmail: asString(record.inviteEmail),
   }
 
-  // Pages built before a field existed don't send it; accept those leads.
-  const errors = validateBooking(form, { sectorRequired: 'sector' in record, planRequired: 'plan' in record })
+  // Pages built before a field existed don't send it (and /direct has no goals step); accept those leads.
+  const errors = validateBooking(form, {
+    sectorRequired: 'sector' in record,
+    planRequired: 'plan' in record,
+    jobTitleRequired: false,
+    goalsRequired: false,
+  })
   if (Object.keys(errors).length > 0) throw new Error('INVALID_BOOKING')
 
   const payload = toBookingPayload(form, asString(record.countryName))
@@ -481,7 +554,7 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
  * - UF_CRM_1763654826992   ← No_of_employees free text (exact band)
  * - UF_CRM_1762887230142   ← Country enum (SA/BH/QA only)
  * - ADDRESS_COUNTRY[_CODE] ← every country
- * - COMMENTS               ← employees to train + sector + package (no dedicated lead fields exist)
+ * - COMMENTS               ← package + sector + job title + goals step (no dedicated lead fields exist)
  */
 export function buildLeadFields(
   payload: BookingPayload,
@@ -503,9 +576,13 @@ export function buildLeadFields(
     ADDRESS_COUNTRY_CODE: payload.country,
     UF_CRM_1763654826992: range?.label ?? '',
     COMMENTS: [
-      `عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم: ${payload.salesEmployees}`,
+      payload.plan ? `الباقة: ${payload.plan}` : `عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم: ${payload.salesEmployees}`,
       payload.sector ? `القطاع: ${payload.sector}` : '',
-      payload.plan ? `الباقة: ${payload.plan}` : '',
+      payload.jobTitle ? `المسمى الوظيفي: ${payload.jobTitle}` : '',
+      payload.challenge ? `أبرز تحدٍ يريد حله: ${payload.challenge}` : '',
+      payload.decisionPartner ? `يشاركه قرار التدريب: ${payload.decisionPartner}` : '',
+      payload.startTimeline ? `موعد بدء التدريب: ${payload.startTimeline}` : '',
+      payload.inviteEmail ? `دعوة متخذ قرار: ${payload.inviteEmail}` : '',
     ]
       .filter(Boolean)
       .join('\n'),

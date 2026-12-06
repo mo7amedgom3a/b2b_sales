@@ -3,21 +3,7 @@
 /* Icons inherit their text colour here (the dark theme otherwise paints every icon coral). */
 :root[data-theme="dark"] .cmp svg.lucide { color: currentColor; }
 
-/* Tile tabs (TabRail): 4 × 2 on desktop, one scrolling row on phones. */
-.cmp-tabs { --trail-cols: 4; }
-.cmp-tabs .trail__tab { min-height: 54px; font-size: 15px; }
-@media (max-width: 767px) {
-  .trail.cmp-tabs {
-    display: flex;
-    margin-inline: calc(-1 * var(--space-4));
-    padding: 2px var(--space-4) 6px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-  .cmp-tabs::-webkit-scrollbar { display: none; }
-  .cmp-tabs .trail__tab { flex: none; min-height: 48px; padding-inline: 16px; scroll-snap-align: center; white-space: nowrap; }
-}
+/* Tabs (TabRail): the shared segmented pill; it scrolls on its own on phones. */
 .cmp-stage__icon { width: 20px; height: 20px; color: var(--coral) !important; }
 
 /* Stage: claim on top, scene underneath. */
