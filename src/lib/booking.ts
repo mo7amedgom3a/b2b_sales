@@ -159,25 +159,39 @@ export type BookingPayload = {
   inviteEmail?: string
   /** Which landing form sent it (CRM source label). */
   source?: BookingSource
-  /** First-touch UTM / click ids / referrer (see `attribution.ts`). */
+  /** First-touch UTM / click ids / referrer, kept 90 days (see `attribution.ts`). */
   attribution?: Attribution
+  /** Last-touch campaign visit of the session (see `attribution.ts`). */
+  lastTouch?: Attribution
+  /** Behaviour flags collected on the page (see `markBehavior` in `tracking.ts`). */
+  behavior?: string[]
   /** Honeypot: must stay empty. */
   hp?: string
 }
 
 export type BookingSource = 'booking_form' | 'direct_form'
 
-/** First-touch campaign attribution, captured in the browser by `attribution.ts`. */
+/** Campaign attribution (first or last touch), captured in the browser by `attribution.ts`. */
 export type Attribution = {
   utm_source?: string
   utm_medium?: string
   utm_campaign?: string
   utm_content?: string
   utm_term?: string
+  utm_id?: string
   gclid?: string
+  gbraid?: string
+  wbraid?: string
   fbclid?: string
+  msclkid?: string
+  ttclid?: string
+  li_fat_id?: string
+  /** Snapchat click id (`ScCid`). */
+  sccid?: string
   referrer?: string
   landing_path?: string
+  /** ISO timestamp of the visit. */
+  captured_at?: string
 }
 
 const SOURCE_LABELS: Record<BookingSource, string> = {
@@ -191,13 +205,21 @@ const ATTRIBUTION_LIMITS: Record<keyof Attribution, number> = {
   utm_campaign: 200,
   utm_content: 200,
   utm_term: 200,
+  utm_id: 200,
   gclid: 300,
+  gbraid: 300,
+  wbraid: 300,
   fbclid: 300,
+  msclkid: 300,
+  ttclid: 300,
+  li_fat_id: 300,
+  sccid: 300,
   referrer: 1000,
   landing_path: 500,
+  captured_at: 40,
 }
 
-function parseAttribution(raw: unknown): Attribution | undefined {
+export function parseAttribution(raw: unknown): Attribution | undefined {
   if (!raw || typeof raw !== 'object') return undefined
   const record = raw as Record<string, unknown>
   const out: Attribution = {}
@@ -206,6 +228,24 @@ function parseAttribution(raw: unknown): Attribution | undefined {
     if (typeof value === 'string' && value.trim()) out[key] = value.trim().slice(0, max)
   }
   return Object.keys(out).length > 0 ? out : undefined
+}
+
+/** A behaviour flag code, e.g. `pricing_click_growth`. */
+export const BEHAVIOR_PATTERN = /^[a-z0-9_]{2,40}$/
+export const BEHAVIOR_MAX = 30
+
+/** Valid, deduplicated behaviour codes (at most `BEHAVIOR_MAX`), or undefined when none. */
+export function parseBehavior(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: string[] = []
+  for (const item of raw) {
+    if (typeof item !== 'string') continue
+    const code = item.trim()
+    if (!BEHAVIOR_PATTERN.test(code) || out.includes(code)) continue
+    out.push(code)
+    if (out.length >= BEHAVIOR_MAX) break
+  }
+  return out.length > 0 ? out : undefined
 }
 
 /**
@@ -539,6 +579,8 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
     ...payload,
     source,
     attribution: parseAttribution(record.attribution),
+    lastTouch: parseAttribution(record.lastTouch),
+    behavior: parseBehavior(record.behavior),
     hp: asString(record.hp).slice(0, 200),
   }
 }
@@ -555,7 +597,14 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
  * - UF_CRM_1762887230142   ← Country enum (SA/BH/QA only)
  * - ADDRESS_COUNTRY[_CODE] ← every country
  * - COMMENTS               ← package + sector + job title + goals step (no dedicated lead fields exist)
+ *                            + a short "Source:" line from the first touch
  */
+/** "Source: google / cpc / spring" from the first touch, or '' when it carries no UTM tags. */
+function sourceLine(utm: Attribution | undefined): string {
+  const parts = [utm?.utm_source, utm?.utm_medium, utm?.utm_campaign].map((part) => part ?? '-')
+  return parts.some((part) => part !== '-') ? `Source: ${parts.join(' / ')}` : ''
+}
+
 export function buildLeadFields(
   payload: BookingPayload,
   options: { fallback?: boolean } = {},
@@ -583,6 +632,7 @@ export function buildLeadFields(
       payload.decisionPartner ? `يشاركه قرار التدريب: ${payload.decisionPartner}` : '',
       payload.startTimeline ? `موعد بدء التدريب: ${payload.startTimeline}` : '',
       payload.inviteEmail ? `دعوة متخذ قرار: ${payload.inviteEmail}` : '',
+      sourceLine(payload.attribution),
     ]
       .filter(Boolean)
       .join('\n'),

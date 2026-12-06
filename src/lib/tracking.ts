@@ -1,3 +1,6 @@
+import { BEHAVIOR_MAX, BEHAVIOR_PATTERN } from './booking'
+import { isPrerender } from './prerender'
+
 /**
  * Conversion events for the ad pixels loaded in index.html (Meta Pixel via
  * VITE_META_PIXEL_IDS, Google tag via VITE_GTAG_IDS). Each call is a no-op when its
@@ -15,6 +18,120 @@ export function trackLead(source: string): void {
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'generate_lead', { form_source: source })
     }
+  } catch {
+    /* tracking is best effort */
+  }
+}
+
+/**
+ * Ties this browser's ActiveCampaign site-tracking history to the contact the backend
+ * creates for the booking (index.html loads `vgo` when VITE_AC_ACCOUNT_ID is set).
+ * Tracking never affects the booking result.
+ */
+export function identifyVisitor(email: string): void {
+  try {
+    if (typeof window.vgo !== 'function' || !email) return
+    window.vgo('setEmail', email.trim())
+    window.vgo('process')
+  } catch {
+    /* tracking is best effort */
+  }
+}
+
+export type TrackParams = Record<string, string | number | boolean>
+
+/**
+ * A page interaction (see docs/segmntations.md §2.2): pushed to `dataLayer` (GTM),
+ * sent to the Google tag and to the Meta Pixel as a custom event when they are loaded.
+ * ActiveCampaign needs nothing here: its site tracking already records the page views.
+ */
+export function track(name: string, params: TrackParams = {}): void {
+  // The build-time snapshot (scripts/prerender.mjs) is not a visitor.
+  if (isPrerender) return
+  try {
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({ event: name, ...params })
+  } catch {
+    /* tracking is best effort */
+  }
+  try {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params)
+  } catch {
+    /* tracking is best effort */
+  }
+  try {
+    if (typeof window.fbq === 'function') window.fbq('trackCustom', name, params)
+  } catch {
+    /* tracking is best effort */
+  }
+}
+
+const BEHAVIOR_KEY = 'mastery.behavior.v1'
+const BEHAVIOR_TTL_MS = 90 * 24 * 60 * 60 * 1000
+
+type StoredBehavior = { expires: number; codes: string[] }
+
+function behaviorStorage(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    try {
+      return window.sessionStorage
+    } catch {
+      return null
+    }
+  }
+}
+
+/** The behaviour flags of this browser (last 90 days), oldest first. */
+export function readBehavior(): string[] {
+  try {
+    const storage = behaviorStorage()
+    const raw = storage?.getItem(BEHAVIOR_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as Partial<StoredBehavior> | null
+    if (!parsed || !Array.isArray(parsed.codes)) return []
+    if (typeof parsed.expires === 'number' && parsed.expires < Date.now()) {
+      storage?.removeItem(BEHAVIOR_KEY)
+      return []
+    }
+    return parsed.codes.filter((code): code is string => typeof code === 'string' && BEHAVIOR_PATTERN.test(code))
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Remembers a segmentation signal (e.g. `pricing_click_growth`, `faq_qiwa`) for the
+ * booking payload. Deduplicated; the newest flags win once the list is full.
+ */
+export function markBehavior(code: string): void {
+  try {
+    if (!BEHAVIOR_PATTERN.test(code)) return
+    const codes = readBehavior()
+    if (codes.includes(code)) return
+    const next = [...codes, code].slice(-BEHAVIOR_MAX)
+    const record: StoredBehavior = { expires: Date.now() + BEHAVIOR_TTL_MS, codes: next }
+    behaviorStorage()?.setItem(BEHAVIOR_KEY, JSON.stringify(record))
+  } catch {
+    /* tracking is best effort */
+  }
+}
+
+/** Topic pages that count as a visit signal (`visited_how`, …). */
+const TOPIC_BEHAVIOR: Record<string, string> = {
+  '/how': 'visited_how',
+  '/ai': 'visited_ai',
+  '/paths': 'visited_paths',
+  '/pricing': 'visited_pricing',
+}
+
+/** Call once at startup: landing on a topic page marks its `visited_*` flag. */
+export function markTopicVisit(): void {
+  try {
+    const path = window.location.pathname.replace(/\/+$/, '') || '/'
+    const code = TOPIC_BEHAVIOR[path]
+    if (code) markBehavior(code)
   } catch {
     /* tracking is best effort */
   }

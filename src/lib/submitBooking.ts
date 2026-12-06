@@ -1,27 +1,12 @@
-import { readAttribution } from './attribution'
+import { readAttribution, readLastTouch } from './attribution'
 import type { BookingPayload, BookingSource } from './booking'
-import { trackLead } from './tracking'
+import { identifyVisitor, readBehavior, track, trackLead } from './tracking'
 
 function newIdempotencyKey(): string {
   try {
     return crypto.randomUUID()
   } catch {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
-  }
-}
-
-/**
- * Ties this browser's ActiveCampaign site-tracking history to the contact the backend
- * creates for the booking (index.html loads `vgo` when VITE_AC_ACCOUNT_ID is set).
- * Tracking never affects the booking result.
- */
-function identifyVisitor(email: string): void {
-  try {
-    if (typeof window.vgo !== 'function' || !email) return
-    window.vgo('setEmail', email.trim())
-    window.vgo('process')
-  } catch {
-    /* tracking is best effort */
   }
 }
 
@@ -47,7 +32,13 @@ export async function submitBooking(
         Accept: 'application/json',
         'Idempotency-Key': idempotencyKey,
       },
-      body: JSON.stringify({ ...payload, source, attribution: readAttribution() }),
+      body: JSON.stringify({
+        ...payload,
+        source,
+        attribution: readAttribution(),
+        lastTouch: readLastTouch(),
+        behavior: readBehavior(),
+      }),
       signal: controller.signal,
     })
     if (!response.ok) throw new Error(`BOOKING_FAILED_${response.status}`)
@@ -56,6 +47,7 @@ export async function submitBooking(
     if (!data?.ok) throw new Error('BOOKING_FAILED')
     identifyVisitor(payload.email)
     trackLead(source)
+    track('lead_submit', { source })
     return { ok: true }
   } finally {
     window.clearTimeout(timeout)

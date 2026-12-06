@@ -41,6 +41,7 @@ import type { Country } from '../lib/countries'
 import { cn } from '../lib/cx'
 import { toLatinDigits } from '../lib/digits'
 import { submitBooking } from '../lib/submitBooking'
+import { track } from '../lib/tracking'
 import { GlassText } from '../motion/GlassText'
 import { Reveal } from '../motion/Reveal'
 import { BookingSuccessDialog } from '../ui/BookingSuccessDialog'
@@ -113,6 +114,8 @@ export function Booking() {
   const [goalsOpen, setGoalsOpen] = useState(false)
   const [successOpen, setSuccessOpen] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
+  // Funnel events fire once per form fill (reset after a successful booking).
+  const trackedRef = useRef({ started: false, steps: new Set<number>() })
 
   useEffect(() => {
     let active = true
@@ -186,6 +189,16 @@ export function Booking() {
   }, [companyComplete])
   const firstName = form.fullName.trim().split(/\s+/)[0] ?? ''
 
+  useEffect(() => {
+    const done = [personalComplete, companyComplete, goalsComplete]
+    done.forEach((complete, index) => {
+      const step = index + 1
+      if (!complete || trackedRef.current.steps.has(step)) return
+      trackedRef.current.steps.add(step)
+      track('form_step_complete', { step, form: 'booking_form' })
+    })
+  }, [personalComplete, companyComplete, goalsComplete])
+
   // A plan card's CTA («اختر باقة النمو» …) carries data-plan: pick that package in the form.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -202,6 +215,10 @@ export function Booking() {
     // validated on submit so a decimal ("1.5") is rejected instead of silently
     // becoming another number.
     const next = field === 'phone' ? toLatinDigits(value) : value
+    if (!trackedRef.current.started) {
+      trackedRef.current.started = true
+      track('form_start', { form: 'booking_form' })
+    }
 
     setForm((current) => ({ ...current, [field]: next }))
     setSubmitError(null)
@@ -228,6 +245,8 @@ export function Booking() {
         companyFields.find((field) => nextErrors[field]) ??
         GOAL_STEP_FIELDS.find((field) => nextErrors[field]) ??
         (Object.keys(nextErrors) as Field[])[0]
+      const errorStep = first && PERSONAL_FIELDS.includes(first) ? 1 : first && GOAL_STEP_FIELDS.includes(first) ? 3 : 2
+      track('form_error', { step: errorStep, fields: Object.keys(nextErrors).join(','), form: 'booking_form' })
       if (first) {
         if (PERSONAL_FIELDS.includes(first)) setPersonalOpen(true)
         else if (GOAL_STEP_FIELDS.includes(first)) setGoalsOpen(true)
@@ -254,6 +273,7 @@ export function Booking() {
   }
 
   const reset = (focus: 'submit' | 'first' | null = null) => {
+    trackedRef.current = { started: false, steps: new Set<number>() }
     setForm(initialForm)
     setErrors({})
     setStatus('idle')
@@ -394,7 +414,6 @@ export function Booking() {
                           field="phone"
                           label={booking.fields.phone}
                           error={errors.phone}
-                          help={booking.help.phone}
                           required
                         >
                           <PhoneInput
@@ -403,7 +422,7 @@ export function Booking() {
                             country={form.country}
                             countries={countries}
                             invalid={Boolean(errors.phone)}
-                            describedBy={errors.phone ? 'phone-error' : 'phone-help'}
+                            describedBy={errors.phone ? 'phone-error' : undefined}
                             onChange={(value) => update('phone', value)}
                             onCountryChange={(code) => update('country', code)}
                           />

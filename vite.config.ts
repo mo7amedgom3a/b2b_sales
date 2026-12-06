@@ -5,6 +5,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
 import { submitLead } from './functions/_lib/leads.ts'
+import { submitVisitor } from './functions/_lib/visitors.ts'
 import { fetchCountries } from './functions/_lib/countries.ts'
 import type { CountryRecord } from './functions/_lib/countries.ts'
 import { seo } from './scripts/seo-plugin.ts'
@@ -12,6 +13,7 @@ import { seo } from './scripts/seo-plugin.ts'
 type Next = (error?: unknown) => void
 
 const MAX_BODY = 20_000
+const MAX_VISITOR_BODY = 4_000
 
 function sendJson(
   res: ServerResponse,
@@ -38,13 +40,13 @@ function sameOrigin(req: IncomingMessage): boolean {
   }
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readJson(req: IncomingMessage, max = MAX_BODY): Promise<unknown> {
   const chunks: Buffer[] = []
   let size = 0
   for await (const chunk of req) {
     const buffer = typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer)
     size += buffer.length
-    if (size > MAX_BODY) throw new Error('PAYLOAD_TOO_LARGE')
+    if (size > max) throw new Error('PAYLOAD_TOO_LARGE')
     chunks.push(buffer)
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
@@ -54,7 +56,7 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
  * Local stand-in for the Pages Functions in `functions/api/`.
  *
  * `npm run dev` / `npm run preview` keep working without Wrangler: this
- * middleware serves `/api/leads` and `/api/countries` with the same handlers and
+ * middleware serves `/api/leads`, `/api/visitors` and `/api/countries` with the same handlers and
  * reads the secrets from `.env.local`. Everything else under `/api` still goes
  * to the catalog API through the proxy below.
  */
@@ -99,6 +101,33 @@ function localApi(mode: string): Plugin {
       return
     }
 
+    if (pathname === '/api/visitors') {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { error: 'method_not_allowed' })
+        return
+      }
+      if (!sameOrigin(req)) {
+        sendJson(res, 403, { error: 'forbidden' })
+        return
+      }
+      let body: unknown
+      try {
+        body = await readJson(req, MAX_VISITOR_BODY)
+      } catch (error) {
+        const tooLarge = error instanceof Error && error.message === 'PAYLOAD_TOO_LARGE'
+        sendJson(res, tooLarge ? 413 : 400, { error: tooLarge ? 'payload_too_large' : 'bad_request' })
+        return
+      }
+      const result = await submitVisitor(leadEnv, body)
+      if (!result.ok) {
+        sendJson(res, 400, { error: result.error })
+        return
+      }
+      if (result.via === 'backend') console.info('[local-api] known visitor sent to the backend')
+      sendJson(res, 202, { ok: true })
+      return
+    }
+
     if (req.method !== 'GET') {
       sendJson(res, 405, { error: 'method_not_allowed' })
       return
@@ -121,7 +150,7 @@ function localApi(mode: string): Plugin {
 
   const middleware = (req: IncomingMessage, res: ServerResponse, next: Next): void => {
     const pathname = (req.url ?? '/').split('?')[0]
-    if (pathname !== '/api/leads' && pathname !== '/api/countries') {
+    if (pathname !== '/api/leads' && pathname !== '/api/visitors' && pathname !== '/api/countries') {
       next()
       return
     }

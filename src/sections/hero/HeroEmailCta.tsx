@@ -4,6 +4,8 @@ import type { FormEvent } from 'react'
 import { booking } from '../../content/ar'
 import { EMAIL_PATTERN } from '../../lib/booking'
 import { requestBookingWithEmail } from '../../lib/bookingIntent'
+import { identifyKnownVisitor } from '../../lib/knownVisitor'
+import { track } from '../../lib/tracking'
 
 /**
  * The hero's primary action: capture the work email, then hand it to the booking
@@ -27,6 +29,8 @@ export function HeroEmailCta() {
     }
     setError(null)
     requestBookingWithEmail(value)
+    track('hero_email_submit')
+    identifyKnownVisitor(value, 'hero')
   }
 
   return (

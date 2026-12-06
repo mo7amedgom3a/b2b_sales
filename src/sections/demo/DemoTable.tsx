@@ -36,6 +36,7 @@ import type { HeroDemoKind } from '../../content/ar'
 import { useDemoCourses } from '../../lib/demoCourses'
 import type { DemoCourse } from '../../lib/demoCourses'
 import { formatNumber } from '../../lib/format'
+import { track } from '../../lib/tracking'
 import { useInViewAutoplay } from '../../motion/useInViewAutoplay'
 import { TypewriterChars } from '../../motion/TypewriterText'
 import { useDemoSequence } from '../../motion/useDemoSequence'
@@ -425,7 +426,10 @@ export function DemoTable({ frameClassName }: { frameClassName?: string } = {}) 
                   aria-selected={active}
                   className={active ? 'demo-rail__item is-active' : 'demo-rail__item'}
                   key={item.pill}
-                  onClick={() => jumpTo(index)}
+                  onClick={() => {
+                    track('how_step_click', { step: index + 1, kind: item.kind })
+                    jumpTo(index)
+                  }}
                 >
                   {active ? (
                     <motion.span

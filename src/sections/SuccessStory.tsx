@@ -7,6 +7,7 @@ import { SecHead } from '../ui/SecHead'
 import { Tag } from '../ui/Tag'
 import { InlineVideo } from '../ui/InlineVideo'
 import { MonoLogo } from '../ui/MonoLogo'
+import { markBehavior, track } from '../lib/tracking'
 
 export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } = {}) {
   const [playing, setPlaying] = useState(false)
@@ -14,6 +15,10 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
 
   // The side button starts the video in place and brings the frame into view.
   const play = () => {
+    if (!playing) {
+      track('story_video_play')
+      markBehavior('story_video_watched')
+    }
     setPlaying(true)
     frameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }

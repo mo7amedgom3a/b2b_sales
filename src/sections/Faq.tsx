@@ -6,8 +6,25 @@ import { Reveal } from '../motion/Reveal'
 import { Button } from '../ui/Button'
 import { SecHead } from '../ui/SecHead'
 import { isPrerender } from '../lib/prerender'
+import { markBehavior, track } from '../lib/tracking'
 
 type FaqItem = (typeof faq.items)[number]
+
+/** Segmentation signals of single questions, matched by their text (not their position). */
+function faqBehavior(question: string): string | null {
+  if (question.includes('«قوى»')) return 'faq_qiwa'
+  if (question.includes('ماذا لو لم تتحقق النتائج المتوقعة')) return 'faq_risk'
+  return null
+}
+
+/** `faq_open` with the question's number in the full FAQ (1-based), also on /pricing's subset. */
+function trackFaqOpen(item: FaqItem | undefined): void {
+  if (!item) return
+  const number = faq.items.indexOf(item) + 1
+  track('faq_open', { index: number, id: number > 0 ? `faq_${number}` : 'faq_other' })
+  const code = faqBehavior(item.q)
+  if (code) markBehavior(code)
+}
 
 type FaqProps = {
   sectionIndex?: string
@@ -35,7 +52,15 @@ export function Faq({ sectionIndex = '12', items = faq.items, title = faq.title 
           </Reveal>
 
           <Reveal delay={0.08}>
-            <Accordion className="faq__list" type="single" collapsible defaultValue="faq-0">
+            <Accordion
+              className="faq__list"
+              type="single"
+              collapsible
+              defaultValue="faq-0"
+              onValueChange={(value) => {
+                if (value) trackFaqOpen(items[Number(value.replace('faq-', ''))])
+              }}
+            >
               {items.map((item, index) => (
                 <AccordionItem value={`faq-${index}`} key={item.q}>
                   <AccordionTrigger

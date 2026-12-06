@@ -12,7 +12,7 @@ import {
   User,
   Users,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { booking } from '../content/ar'
 import { JOB_TITLES, OTHER_SECTOR, isPersonalComplete, isPhoneComplete, prepareBooking, toBookingPayload } from '../lib/booking'
@@ -22,6 +22,7 @@ import type { Country } from '../lib/countries'
 import { cn } from '../lib/cx'
 import { toLatinDigits } from '../lib/digits'
 import { submitBooking } from '../lib/submitBooking'
+import { track } from '../lib/tracking'
 import { BookingSuccessDialog } from '../ui/BookingSuccessDialog'
 import { ChoiceInput } from '../ui/ChoiceInput'
 import { FormSection } from '../ui/FormSection'
@@ -87,6 +88,7 @@ export function DirectBookingForm() {
   const [personalOpen, setPersonalOpen] = useState(true)
   const [companyOpen, setCompanyOpen] = useState(false)
   const [successOpen, setSuccessOpen] = useState(false)
+  const startedRef = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -121,6 +123,10 @@ export function DirectBookingForm() {
 
   const update = (field: BookingField, value: string) => {
     const next = field === 'phone' ? toLatinDigits(value) : value
+    if (!startedRef.current) {
+      startedRef.current = true
+      track('form_start', { form: 'direct_form' })
+    }
     setForm((current) => ({ ...current, [field]: next }))
     setSubmitError(null)
     setErrors((current) => {
@@ -132,6 +138,7 @@ export function DirectBookingForm() {
   }
 
   const resetForm = (focus: 'submit' | 'first' | null = null) => {
+    startedRef.current = false
     setForm(initialForm)
     setErrors({})
     setStatus('idle')
@@ -163,6 +170,8 @@ export function DirectBookingForm() {
         PERSONAL_FIELDS.find((field) => nextErrors[field]) ??
         companyFields.find((field) => nextErrors[field]) ??
         (Object.keys(nextErrors) as BookingField[])[0]
+      const errorStep = first && PERSONAL_FIELDS.includes(first) ? 1 : 2
+      track('form_error', { step: errorStep, fields: Object.keys(nextErrors).join(','), form: 'direct_form' })
       if (first) {
         if (PERSONAL_FIELDS.includes(first)) setPersonalOpen(true)
         if (companyFields.includes(first)) setCompanyOpen(true)
@@ -274,14 +283,14 @@ export function DirectBookingForm() {
                 </div>
 
                 <div className="span-2">
-                  <Field field="phone" label={booking.fields.phone} error={errors.phone} help={booking.help.phone} required>
+                  <Field field="phone" label={booking.fields.phone} error={errors.phone} required>
                     <PhoneInput
                       id="phone"
                       value={form.phone}
                       country={form.country}
                       countries={countries}
                       invalid={Boolean(errors.phone)}
-                      describedBy={errors.phone ? 'phone-error' : 'phone-help'}
+                      describedBy={errors.phone ? 'phone-error' : undefined}
                       onChange={(value) => update('phone', value)}
                       onCountryChange={(code) => update('country', code)}
                     />

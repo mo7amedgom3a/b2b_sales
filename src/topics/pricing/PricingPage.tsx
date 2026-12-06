@@ -13,7 +13,8 @@ import type { JumpItem } from '../../ui/SectionJump'
 const copy = pages.pricing
 const planIcons: Record<(typeof pricing.plans)[number]['id'], LucideIcon> = { start: Rocket, growth: Crown, lead: Package }
 const planId = (id: string) => `plan-${id}`
-const faqItems = faq.items.filter((item) => (copy.faqQuestions as readonly string[]).includes(item.q))
+/** In the order of `copy.faqQuestions`, not of the home FAQ. */
+const faqItems = copy.faqQuestions.flatMap((q) => faq.items.filter((item) => item.q === q))
 
 const jumpItems: JumpItem[] = [
   ...pricing.plans.map((plan) => ({ id: planId(plan.id), label: plan.name, Icon: planIcons[plan.id] })),

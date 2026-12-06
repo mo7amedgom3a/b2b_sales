@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { accreditations, footer, navLinks, site } from '../content/ar'
+import { markBehavior, track } from '../lib/tracking'
 
 export type FooterLink = { label: string; href: string }
 
@@ -74,7 +75,13 @@ export function Footer({
             </h4>
             <ul>
               <li>
-                <a href={site.phoneHref}>
+                <a
+                  href={site.phoneHref}
+                  onClick={() => {
+                    track('phone_click', { from: 'footer' })
+                    markBehavior('phone_click')
+                  }}
+                >
                   <span className="footer__contact"><Phone aria-hidden="true" /><span dir="ltr">{site.phoneNumber}</span></span>
                 </a>
               </li>

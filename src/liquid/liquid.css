@@ -1,0 +1,326 @@
+/* eMastery Liquid Glass — components (the design system's bundle.css, `em-*`) plus the
+   layout of the /sample_liqude page's own parts (`lq-*`). Everything is scoped to `.lq-page`. */
+
+/* Effects follow minimalist-ui.md: no decorative gradients, ultra-diffuse shadows, light frosting,
+   quiet ease-out motion on transform/opacity only. The glass and the coral light stay. */
+
+/* ───────── Page + scene ───────── */
+.lq-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  font-family: var(--lq-font-body);
+  color: var(--lq-ink);
+  background: var(--lq-bg-000);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The scene: the brand background image (coral light ribbons on black, rendered from background.svg), fixed behind everything.
+   Light theme uses the image as a luminance mask: the bright ribbons paint a soft coral on the
+   light canvas and the black stays transparent. */
+.lq-backdrop {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: #000 url('/liquid/background-hero.webp') center / cover no-repeat;
+}
+[data-theme="light"] .lq-backdrop {
+  background: #ff6555; opacity: .38;
+  -webkit-mask: url('/liquid/background-hero.webp') center / cover no-repeat;
+  mask: url('/liquid/background-hero.webp') center / cover no-repeat;
+  -webkit-mask-source-type: luminance; mask-mode: luminance;
+}
+
+/* ───────── Glass slab ───────── */
+.lq-page .em-glass {
+  position: relative;
+  background: var(--lq-cg-fill);
+  -webkit-backdrop-filter: var(--lq-cg-blur); backdrop-filter: var(--lq-cg-blur);
+  border: 1px solid var(--lq-cg-border);
+  border-radius: var(--lq-cg-radius);
+  box-shadow: var(--lq-cg-shadow);
+}
+/* The rim variant is a plain 1px edge: no gradient border. */
+.lq-page .em-glass--rim { border-color: var(--lq-glass-border-strong); }
+
+/* ───────── Card ───────── */
+.lq-page .em-card {
+  padding: var(--lq-space-8); overflow: hidden;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.lq-page .em-card:hover { background: var(--lq-cg-fill-hover); border-color: var(--lq-cg-border-hover); }
+.lq-page .em-card__eyebrow { font: 600 13px/1.5 var(--lq-font-heading); color: var(--lq-accent-text); margin: 0 0 4px; }
+.lq-page .em-card__title { font: 700 24px/1.4 var(--lq-font-heading); color: var(--lq-ink); margin: 0 0 var(--lq-space-4); }
+.lq-page .em-card__body { font-size: 15px; line-height: 1.6; color: var(--lq-ink-2); margin: 0; }
+/* Coral stays a signal, not a surface: a glass card with a coral numeral. */
+.lq-page .em-card--accent .em-card__eyebrow { color: var(--lq-ink-2); }
+
+/* ───────── Buttons ───────── */
+.lq-page .em-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 28px; border-radius: var(--lq-radius-pill);
+  font: 600 16px/1 var(--lq-font-heading); cursor: pointer; text-decoration: none; border: 0; white-space: nowrap;
+  transition: transform .2s var(--lq-ease), background-color .2s ease, border-color .2s ease;
+}
+.lq-page .em-btn svg { width: 20px; height: 20px; flex: none; }
+.lq-page .em-btn:active { transform: scale(.98); }
+.lq-page .em-btn:focus-visible { outline: 2px solid var(--lq-focus-ring); outline-offset: 3px; }
+.lq-page .em-btn--sm { min-height: 36px; padding: 0 18px; font-size: 14px; }
+.lq-page .em-btn--icon { width: 40px; min-height: 40px; padding: 0; }
+
+/* ───────── Badge ───────── */
+.lq-page .em-badge {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px;
+  border-radius: var(--lq-radius-pill); font: 500 12px/1 var(--lq-font-body); letter-spacing: .02em; color: var(--lq-ink-2);
+  background: var(--lq-glass-fill); border: 1px solid var(--lq-glass-border);
+}
+.lq-page .em-badge__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lq-brand-coral); }
+.lq-page .em-badge svg { width: 14px; height: 14px; color: var(--lq-accent-text); }
+
+/* ───────── Stat strip ───────── */
+.lq-page .em-stats { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); padding: var(--lq-space-8) var(--lq-space-4); border-radius: var(--lq-radius-xl); }
+.lq-page .em-stat { text-align: center; padding: 0 var(--lq-space-4); }
+.lq-page .em-stat + .em-stat { border-inline-start: 1px solid var(--lq-glass-border); }
+.lq-page .em-stat__value { display: block; font: 700 clamp(30px, 3.6vw, 44px)/1 var(--lq-font-numeric); color: var(--lq-accent-text); direction: ltr; unicode-bidi: isolate; }
+.lq-page .em-stat__label { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--lq-ink-2); }
+@media (max-width: 767px) {
+  .lq-page .em-stats { --cols: 2; row-gap: var(--lq-space-6); }
+  .lq-page .em-stat:nth-child(odd) { border-inline-start: 0; }
+}
+
+/* ───────── 3D objects: near-still, a slow 4px breath ───────── */
+.lq-page .em-object { display: block; width: var(--size, 96px); height: var(--size, 96px); }
+.lq-page .em-float { animation: em-breathe 9s ease-in-out infinite alternate; }
+@keyframes em-breathe { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+
+/* ───────── Reveal: fade up 12px, 600ms, staggered 80ms (index set by useReveal) ───────── */
+.lq-page .em-reveal {
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .6s var(--lq-ease), transform .6s var(--lq-ease);
+  transition-delay: calc(var(--index, 0) * 80ms);
+}
+.lq-page .em-reveal.is-visible { opacity: 1; transform: none; }
+
+/* ───────── Nav: a floating glass pill, inset from the edges ───────── */
+.lq-sentinel { position: absolute; top: 0; height: 1px; width: 1px; }
+.lq-header {
+  position: sticky; top: 0; z-index: 50;
+  padding-top: clamp(14px, 4.8vw, 70px);
+  pointer-events: none;
+  transition: padding-top .35s var(--lq-ease);
+}
+.lq-header.is-scrolled { padding-top: 14px; }
+.lq-page .em-nav {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: var(--lq-space-6);
+  max-width: 1076px; min-height: 54px; margin-inline: auto;
+  padding-block: 6px; padding-inline: 26px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--lq-cg-border);
+  background: rgba(10, 8, 9, .22);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), var(--lq-cg-shadow);
+  transition: background-color .3s ease, border-color .3s ease;
+}
+.lq-header.is-scrolled .em-nav { background: rgba(10, 8, 9, .55); border-color: var(--lq-cg-border-hover); }
+[data-theme="light"] .lq-page .em-nav { background: rgba(255, 255, 255, .45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), var(--lq-cg-shadow); }
+[data-theme="light"] .lq-header.is-scrolled .em-nav { background: rgba(255, 255, 255, .72); }
+.lq-page .em-nav__brand { display: flex; align-items: center; gap: 9px; font: 600 16px/1 var(--lq-font-heading); letter-spacing: -.01em; color: var(--lq-ink); white-space: nowrap; text-decoration: none; }
+.lq-page .em-nav__brand img { height: 17px; width: auto; }
+.lq-page .em-nav__links { display: flex; gap: clamp(4px, 1.4vw, 22px); margin: 0 auto; padding: 0; list-style: none; }
+.lq-page .em-nav__link { display: block; padding: 8px 12px; border-radius: 999px; font: 500 15px/1.4 var(--lq-font-heading); white-space: nowrap; color: var(--lq-ink); opacity: .88; text-decoration: none; transition: opacity .2s ease, background-color .2s ease; }
+.lq-page .em-nav__link:hover { opacity: 1; }
+.lq-page .em-nav__link[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .07); }
+[data-theme="light"] .lq-page .em-nav__link[aria-current="page"] { background: rgba(22, 18, 19, .06); }
+.lq-page .em-nav__actions { display: flex; align-items: center; gap: 6px; }
+/* Small icon buttons (theme, menu): bare until hovered, so the pill keeps the image's calm. */
+.lq-page .lq-nav__icon {
+  display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 1px solid transparent; border-radius: 999px; background: transparent;
+  color: var(--lq-ink); cursor: pointer; transition: background-color .2s ease, border-color .2s ease;
+}
+.lq-page .lq-nav__icon:hover { background: var(--lq-cg-fill); border-color: var(--lq-cg-border); }
+.lq-page .lq-nav__icon:focus-visible { outline: 2px solid var(--lq-brand-coral); outline-offset: 2px; }
+/* The CTA is the hero button, small. */
+.lq-page .lq-capsule__btn.lq-nav__cta { min-width: 0; min-height: 40px; margin: 0; padding: 0 20px; gap: 14px; font-size: 14px; text-decoration: none; }
+.lq-page .lq-capsule__btn.lq-nav__cta::after { width: .55em; height: .95em; }
+.lq-page .lq-nav__menu { display: none; }
+@media (max-width: 1023px) {
+  .lq-page .em-nav__links { display: none; }
+  .lq-page .lq-nav__menu { display: inline-grid; }
+  .lq-page .em-nav__actions { margin-inline-start: auto; }
+}
+@media (max-width: 767px) { .lq-page .em-nav { padding-inline: 18px 6px; } }
+@media (max-width: 479px) {
+  .lq-page .lq-capsule__btn.lq-nav__cta { display: none; }
+  .lq-page .em-nav__brand span { font-size: 14px; }
+}
+
+/* ───────── Hero: the rebrand key visual — full screen, centered, one capsule ───────── */
+.lq-page .lq-hero {
+  padding-block: clamp(56px, 13svh, 132px) clamp(40px, 5vw, 72px);
+}
+.lq-page .lq-hero__copy { display: grid; justify-items: center; text-align: center; max-width: 1120px; }
+.lq-page .lq-hero__eyebrow {
+  margin: 0 0 clamp(28px, 4vw, 52px);
+  font: 500 clamp(16px, 1.45vw, 21px)/1.4 var(--lq-font-heading); color: var(--lq-ink);
+  opacity: .92;
+}
+.lq-page .lq-hero__title {
+  margin: 0 0 clamp(48px, 6.5vw, 84px);
+  font: 500 clamp(32px, 4.1vw, 60px)/1.38 var(--lq-font-heading); letter-spacing: 0; color: var(--lq-ink);
+  text-wrap: balance;
+}
+.lq-page .lq-hero__title > span { display: block; }
+@media (min-width: 900px) { .lq-page .lq-hero__title > span { white-space: nowrap; } }
+
+/* The capsule: a hairline pill holding the email field, with the CTA as a glass pill at its inline end. */
+.lq-page .lq-capsule {
+  position: relative; display: flex; align-items: stretch;
+  width: min(100%, 490px); min-height: 72px; padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--lq-cg-border);
+  background: rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: var(--lq-cg-blur); backdrop-filter: var(--lq-cg-blur);
+}
+[data-theme="light"] .lq-page .lq-capsule { background: rgba(255, 255, 255, .55); }
+.lq-page .lq-capsule:focus-within { border-color: var(--lq-cg-border-hover); }
+.lq-page .lq-capsule__input {
+  flex: 1 1 auto; min-width: 0; padding: 0 28px;
+  border: 0; outline: 0; background: transparent; box-shadow: none;
+  font: 400 15px/1 var(--lq-font-body); color: var(--lq-ink);
+  text-align: right; unicode-bidi: plaintext;
+}
+.lq-page .lq-capsule__input::placeholder { color: var(--lq-ink-3); opacity: 1; }
+
+/* «احجز الآن»: dark frosted glass with a diagonal coral light streak behind the chevron. */
+.lq-page .lq-capsule__btn {
+  position: relative; isolation: isolate; overflow: hidden;
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 22px;
+  margin: -1px; min-width: 190px; padding: 0 30px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)), #121010;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 30px rgba(0, 0, 0, .25);
+  font: 500 19px/1 var(--lq-font-heading); color: #f2f2f2;
+  cursor: pointer; white-space: nowrap;
+  transition: border-color .2s ease, transform .16s ease;
+}
+/* The streak: a blurred diagonal coral band, physically placed at the chevron (left) side. */
+.lq-page .lq-capsule__btn::before {
+  content: ""; position: absolute; inset: -30%; z-index: -1; pointer-events: none;
+  background: linear-gradient(112deg,
+    transparent 20%, rgba(120, 18, 12, .45) 29%, rgba(214, 46, 32, .9) 36%,
+    rgba(255, 128, 108, .6) 40%, rgba(170, 30, 20, .5) 46%, rgba(60, 10, 8, .3) 53%, transparent 62%);
+  filter: blur(10px);
+  transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+/* Chevron after the label (the Button.svg polygon as a mask). */
+.lq-page .lq-capsule__btn::after {
+  content: ""; order: 2; width: .62em; height: 1.05em; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 41'%3E%3Cpolygon points='25.4 3.7 22 0 0 20.5 22 41 25.4 37.2 7.3 20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 41'%3E%3Cpolygon points='25.4 3.7 22 0 0 20.5 22 41 25.4 37.2 7.3 20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .2s ease;
+}
+@media (hover: hover) {
+  .lq-page .lq-capsule__btn:hover { border-color: rgba(255, 255, 255, .34); }
+  .lq-page .lq-capsule__btn:hover::before { transform: translateX(8%); }
+  .lq-page .lq-capsule__btn:hover::after { transform: translateX(-3px); }
+}
+.lq-page .lq-capsule__btn:active { transform: scale(.97); }
+.lq-page .lq-capsule__btn:focus-visible { outline: 2px solid var(--lq-brand-coral); outline-offset: 3px; }
+.lq-page .lq-capsule__error {
+  position: absolute; inset-block-start: calc(100% + 10px); inset-inline: 0;
+  margin: 0; text-align: center; font-size: 14px; color: var(--lq-accent-text);
+}
+@media (max-width: 479px) {
+  .lq-page .lq-capsule { min-height: 60px; }
+  .lq-page .lq-capsule__input { padding: 0 18px; font-size: 14px; }
+  .lq-page .lq-capsule__btn { min-width: 0; padding: 0 20px; gap: 14px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-page .lq-capsule__btn, .lq-page .lq-capsule__btn::before, .lq-page .lq-capsule__btn::after { transition: none; transform: none; }
+}
+
+/* ───────── Hero figures: the homepage HeroVisual, re-glazed (animations untouched) ───────── */
+.lq-page .lq-hero__figures { display: flex; justify-content: center; margin-top: clamp(56px, 7vw, 96px); }
+.lq-page .lq-hero__figures .hero-visual { width: min(960px, 100%); margin: 0; }
+/* Rings: hairlines in the page ink; the dashed ring and the bead stay coral. */
+.lq-page .hv-ring--outer { border-color: color-mix(in srgb, var(--lq-ink) 14%, transparent); }
+.lq-page .hv-glow { background: radial-gradient(closest-side, rgba(255, 101, 85, .38), transparent); }
+/* The dashboard frame is a css.glass slab. */
+.lq-page .hv-frame {
+  border: 1px solid var(--lq-cg-border); border-radius: var(--lq-cg-radius);
+  background: var(--lq-cg-fill);
+  -webkit-backdrop-filter: var(--lq-cg-blur); backdrop-filter: var(--lq-cg-blur);
+  box-shadow: var(--lq-cg-shadow);
+}
+/* Badges: dark frosted glass with the css.glass hairline, in both themes (they sit on the photo). */
+.lq-page .hvb__float {
+  background: rgba(18, 16, 17, .58);
+  border: 1px solid rgba(233, 233, 233, .2);
+  -webkit-backdrop-filter: var(--lq-cg-blur); backdrop-filter: var(--lq-cg-blur);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, .25);
+}
+.lq-page .hvb--close .hvb__float, .lq-page .hvb--skills .hvb__float, .lq-page .hvb--cert .hvb__float { border-radius: var(--lq-cg-radius); }
+.lq-page .hvb { font-family: var(--lq-font-body); }
+.lq-page .hero-visual__caption { color: var(--lq-ink-3); font-family: var(--lq-font-body); }
+
+/* ───────── Logos: plain, grayscale, faded edges ───────── */
+.lq-page .lq-logos { padding-block: 0 clamp(48px, 6vw, 88px); }
+.lq-page .lq-logos__title { margin: 0 0 var(--lq-space-6); text-align: center; font: 500 15px/1.5 var(--lq-font-body); color: var(--lq-ink-3); }
+.lq-page .lq-logos__belt {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.lq-page .lq-logos .proof-logo img { opacity: .6; filter: grayscale(1); transition: opacity .2s ease; }
+.lq-page .lq-logos .proof-logo:hover img { opacity: .9; }
+[data-theme="light"] .lq-page .lq-logos .proof-logo img { filter: grayscale(1) invert(1) brightness(.4); }
+
+/* ───────── Film ───────── */
+.lq-page .lq-film { padding-block: clamp(32px, 5vw, 72px); }
+.lq-page .lq-film__panel { padding: clamp(20px, 3vw, 40px); border-radius: var(--lq-radius-xl); display: grid; gap: var(--lq-space-6); }
+.lq-page .lq-film__head { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.lq-page .lq-film__title { margin: 0; font: 700 clamp(28px, 3.2vw, 44px)/1.25 var(--lq-font-heading); color: var(--lq-ink); }
+.lq-page .lq-film__line { margin: 0; color: var(--lq-ink-2); }
+
+/* ───────── Dark bands (both themes) ───────── */
+.lq-page .lq-band {
+  position: relative; isolation: isolate; color: var(--lq-ink);
+  background: #050505;
+  border-block: 1px solid var(--lq-glass-border);
+  overflow: clip;
+}
+/* One soft coral light spot per band (a radial light, not a decorative gradient). */
+.lq-page .lq-band::before {
+  content: ''; position: absolute; z-index: -1; width: 60vw; height: 60vw; border-radius: 50%;
+  top: -30vw; inset-inline-end: -10vw; background: var(--lq-brand-coral); opacity: .16; filter: blur(110px);
+  pointer-events: none;
+}
+.lq-page .lq-proof { padding-block: clamp(80px, 10vw, 140px); }
+.lq-page .lq-band__title { margin: 0; text-align: center; font: 700 clamp(30px, 3.4vw, 48px)/1.25 var(--lq-font-heading); color: var(--lq-ink); }
+.lq-page .lq-band__sub { margin: 12px 0 0; text-align: center; color: var(--lq-ink-3); }
+
+/* Jisr's very large numerals: no boxes, just type on the band */
+.lq-page .lq-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--lq-space-8); margin-block: clamp(48px, 6vw, 80px); }
+.lq-page .lq-number { text-align: center; }
+.lq-page .lq-number__value { display: block; white-space: nowrap; font: 700 clamp(40px, 5.2vw, 80px)/1 var(--lq-font-numeric); letter-spacing: -0.02em; color: var(--lq-ink); direction: ltr; unicode-bidi: isolate; }
+.lq-page .lq-number__label { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--lq-ink-2); }
+@media (max-width: 767px) {
+  .lq-page .lq-numbers { grid-template-columns: repeat(2, 1fr); row-gap: var(--lq-space-12); }
+}
+.lq-page .lq-footer { background: #050505; color: var(--lq-ink); border-top: 1px solid var(--lq-glass-border); }
+.lq-page .lq-proof__accr { padding: var(--lq-space-6); border-radius: var(--lq-radius-xl); }
+
+/* ───────── Accessibility fallbacks ───────── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lq-page .em-glass, .lq-page .em-nav, .lq-page .em-btn--glass, .lq-page .em-badge { background: var(--lq-surface-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lq-page .em-glass, .lq-page .em-nav, .lq-page .em-btn--glass, .lq-page .em-badge {
+    background: var(--lq-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-page .em-float { animation: none; }
+  .lq-page .em-reveal { opacity: 1; transform: none; transition: none; }
+  .lq-page .em-card, .lq-page .em-btn { transition: none; }
+}

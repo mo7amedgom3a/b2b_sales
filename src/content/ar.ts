@@ -159,6 +159,9 @@ export const clientLogos = [
   { name: 'MC', src: '/assets/logos/mc.webp' },
   { name: 'كحيلان', src: '/assets/logos/kaheel.webp' },
   { name: 'ألتفيت', src: '/assets/logos/ultivate.webp' },
+  { name: 'أصول الحديثة للتمويل', src: '/assets/logos/osoul-modern.webp' },
+  { name: 'ناتفور', src: '/assets/logos/natfur.webp' },
+  { name: 'مصدر', src: '/assets/logos/masdar.webp' },
 ] as const
 
 export const stats = [
@@ -543,6 +546,8 @@ export const ai = {
       chips: ['تقارير فورية', 'سيناريوهات للمجموعة', 'صلاحيات الشركة'],
     },
   ],
+  /** Tabs kept in the content but not shown for now (client, 2026-12-06: the simulation coach comes back later as a feature). */
+  hiddenTabs: ['sim'] as readonly string[],
   /** The assistants a company can connect to its Mastery account (MCP). */
   models: [
     { id: 'claude', name: 'Claude', logo: '/assets/logos/claude.svg' },
@@ -551,6 +556,9 @@ export const ai = {
   ],
   extra: 'ومعها مكتبة دورات في تطبيقات الذكاء الاصطناعي في المبيعات وخدمة العملاء.',
 } as const
+
+/** The AI tabs on screen: `ai.tabs` without `ai.hiddenTabs`. */
+export const visibleAiTabs = ai.tabs.filter((tab) => !ai.hiddenTabs.includes(tab.id))
 
 export const reports = {
   title: 'قرارات تدريب مبنية على بيانات… لا على انطباعات',
@@ -615,6 +623,8 @@ export const story = {
       role: 'استشاري مبيعات، شركة أصول الحديثة للتمويل',
       initial: 'م',
       tone: 'yellow',
+      company: 'أصول الحديثة للتمويل',
+      logo: '/assets/logos/mono/osoul-modern.webp',
     },
     {
       quote:
@@ -623,6 +633,8 @@ export const story = {
       role: 'مدير مصنع Natfur',
       initial: 'ع',
       tone: 'sky',
+      company: 'ناتفور',
+      logo: '/assets/logos/mono/natfur.webp',
     },
     {
       quote:
@@ -631,6 +643,8 @@ export const story = {
       role: 'مدير فريق المبيعات، شركة مصدر',
       initial: 'ه',
       tone: 'green',
+      company: 'مصدر',
+      logo: '/assets/logos/mono/masdar.webp',
     },
     {
       quote:
@@ -831,11 +845,11 @@ export const pricing = {
     { label: 'حجم الفريق', values: ['10 – 49 موظفاً', '50 – 99 موظفاً', '100 موظف فأعلى'] },
     { label: 'مكتبة 188 دورة تدريبية', values: ['✓', '✓', '✓'] },
     { label: 'مسار مبني على تشخيص الفريق', values: ['✓', '✓', '✓'] },
-    { label: 'كوتش الدرس الذكي', values: ['✓', '✓', '✓'] },
+    { label: 'كوتش الدرس الذكي', values: ['✓', '—', '✓'] },
     { label: 'لوحة متابعة وتقارير', values: ['✓', '✓', '✓'] },
     { label: 'شهادات معتمدة', values: ['✓', '✓', '✓'] },
     { label: 'مدير حساب مخصص', values: ['✓', '✓', '✓'] },
-    { label: 'بوابة دخول مخصصة', values: ['✓', '✓', '✓'] },
+    { label: 'بوابة دخول مخصصة', values: ['✓', '—', '✓'] },
     { label: 'كوتش المحاكاة الذكي', values: ['✓', 'سيناريوهات حسب قطاعك', 'سيناريوهات مخصصة لبيئة شركتك'] },
     { label: 'بث مباشر تفاعلي', values: ['—', '✓', '✓'] },
     { label: 'مستشار تدريب', values: ['—', '✓', '✓'] },
@@ -965,7 +979,6 @@ export const booking = {
   },
   help: {
     fullName: 'اكتب الاسم الأول واسم العائلة، مع مسافة بينهما.',
-    phone: 'سيتواصل معك المستشار على هذا الرقم لتحديد موعد الجلسة.',
     inviteEmail: 'نرسل له دعوة لحضور الجلسة معك.',
   },
   requiredNote: 'الحقول المعلّمة بـ * مطلوبة.',
@@ -1126,6 +1139,7 @@ export const pages = {
     faqQuestions: [
       'هل الاستثمار في تدريب المبيعات وخدمة العملاء يستحق فعلاً؟',
       'لماذا يبدأ حساب الشركات من 10 موظفين؟',
+      'هل المحتوى مخصص لقطاعنا؟',
       'هل يمكن أن تستفيد شركة أخرى من باقتنا؟',
       'شركتنا فيها أكثر من 50 موظفاً، هل يساعدنا البرنامج في الإفصاح عن التدريب عبر منصة «قوى»؟',
       'ماذا لو لم تتحقق النتائج المتوقعة؟',

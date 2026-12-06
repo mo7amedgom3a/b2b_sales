@@ -1,7 +1,7 @@
 import { BarChart3, BookOpenCheck, Bot, CalendarCheck, Check, Network, Quote, ShieldCheck, Sparkles, Trophy, UserRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { ai, demoPeople, pages, reports } from '../../content/ar'
+import { ai, demoPeople, pages, reports, visibleAiTabs } from '../../content/ar'
 import { cn } from '../../lib/cx'
 import { TopicGroupHead, TopicSection } from '../../landings/TopicSection'
 import { TopicHero } from '../../landings/TopicHero'
@@ -21,7 +21,7 @@ const tabIcons: Record<TabId, LucideIcon> = { sim: Bot, lesson: BookOpenCheck, m
 const viewIcons: LucideIcon[] = [Trophy, BarChart3, UserRound]
 
 const jumpItems: JumpItem[] = [
-  ...ai.tabs.map((tab) => ({ id: tab.id, label: tab.label, Icon: tabIcons[tab.id] })),
+  ...visibleAiTabs.map((tab) => ({ id: tab.id, label: tab.label, Icon: tabIcons[tab.id] })),
   ...copy.views.map((view, index) => ({ id: view.id, label: view.title, Icon: viewIcons[index] })),
   { id: 'booking', label: 'احجز جلسة', Icon: CalendarCheck },
 ]
@@ -72,11 +72,11 @@ export default function AiPage() {
         mark={copy.hero.mark}
         lead={ai.lead}
         stats={copy.hero.stats}
-        firstSection={ai.tabs[0].id}
+        firstSection={visibleAiTabs[0].id}
       />
       <SectionJump items={jumpItems} label={copy.jumpLabel} variant="nodes" />
 
-      {ai.tabs.map((tab, index) => (
+      {visibleAiTabs.map((tab, index) => (
         <TopicSection
           key={tab.id}
           id={tab.id}

@@ -32,6 +32,8 @@ export function GlassText({ children, className }: { children: ReactNode; classN
 
       // Plays on enter, replays when scrolled back to, resets once it leaves below.
       const mobile = window.matchMedia(MQ.mobile).matches
+      // Inside `data-motion="quiet"` (the /sample_liqude rebrand page): a plain 12px fade-up, no blur.
+      const quiet = el.closest('[data-motion="quiet"]') !== null
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: el,
@@ -44,8 +46,10 @@ export function GlassText({ children, className }: { children: ReactNode; classN
       timeline
         .fromTo(
           el,
-          mobile ? { y: 14, opacity: 0 } : { x: 28, opacity: 0, filter: 'blur(10px)' },
-          mobile
+          quiet ? { y: 12, opacity: 0 } : mobile ? { y: 14, opacity: 0 } : { x: 28, opacity: 0, filter: 'blur(10px)' },
+          quiet
+            ? { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' }
+            : mobile
             ? { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }
             : { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.9, ease: 'power3.out' },
         )

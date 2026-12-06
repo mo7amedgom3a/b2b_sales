@@ -60,7 +60,7 @@ jobs:
           VITE_AC_ACCOUNT_ID: ${{ vars.VITE_AC_ACCOUNT_ID }}
           # Public ad pixel ids baked into index.html (comma-separated; unset = no script).
           VITE_META_PIXEL_IDS: ${{ vars.VITE_META_PIXEL_IDS || '373844754386137' }}
-          VITE_GTAG_IDS: ${{ vars.VITE_GTAG_IDS }}
+          VITE_GTAG_IDS: ${{ vars.VITE_GTAG_IDS || 'AW-16538750283' }}
           CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
           BITRIX24_WEBHOOK_URL: ${{ secrets.BITRIX24_WEBHOOK_URL }}
           BITRIX24_FALLBACK_WEBHOOK_URL: ${{ secrets.BITRIX24_FALLBACK_WEBHOOK_URL }}

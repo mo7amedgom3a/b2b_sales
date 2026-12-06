@@ -6,6 +6,7 @@ import { useActiveSection } from '../hooks/useActiveSection'
 import { useMobileMenu } from '../hooks/useMobileMenu'
 import { useTheme } from '../hooks/useTheme'
 import { cn } from '../lib/cx'
+import { track } from '../lib/tracking'
 import { NavSheet } from '../ui/NavSheet'
 import { AnimateIcon, AnimatedMenu, AnimatedMoon, AnimatedSun, AnimatedX } from '../ui/animated-icons'
 
@@ -62,7 +63,10 @@ export function Nav() {
                   <a
                     href={link.href}
                     aria-current={active === link.href.slice(1) ? 'page' : undefined}
-                    onClick={close}
+                    onClick={() => {
+                      track('nav_click', { target: link.href.replace(/^#/, '') })
+                      close()
+                    }}
                   >
                     <Icon aria-hidden="true" />
                     {link.label}
@@ -92,7 +96,11 @@ export function Nav() {
             )}
           </button>
           <span className="nav__sep" aria-hidden="true" />
-          <a className="ma-btn ma-btn--primary ma-btn--sm nav__cta" href="#booking">
+          <a
+            className="ma-btn ma-btn--primary ma-btn--sm nav__cta"
+            href="#booking"
+            onClick={() => track('nav_click', { target: 'booking' })}
+          >
             احجز جلسة استشارية
           </a>
           <button
@@ -127,7 +135,13 @@ export function Nav() {
               const Icon = linkIcons[link.href as keyof typeof linkIcons] ?? Route
               return (
                 <li key={link.href} style={{ '--i': index } as CSSProperties}>
-                  <a href={link.href} onClick={close}>
+                  <a
+                    href={link.href}
+                    onClick={() => {
+                      track('nav_click', { target: link.href.replace(/^#/, '') })
+                      close()
+                    }}
+                  >
                     <Icon aria-hidden="true" />
                     <span>{link.label}</span>
                     <ArrowUpLeft size={16} aria-hidden="true" />
@@ -137,7 +151,14 @@ export function Nav() {
             })}
           </ul>
           <div className="nav__mobile-actions" style={{ '--i': navLinks.length } as CSSProperties}>
-            <a className={cn('ma-btn', 'ma-btn--primary', 'ma-btn--block')} href="#booking" onClick={close}>
+            <a
+              className={cn('ma-btn', 'ma-btn--primary', 'ma-btn--block')}
+              href="#booking"
+              onClick={() => {
+                track('nav_click', { target: 'booking' })
+                close()
+              }}
+            >
               احجز جلسة استشارية
             </a>
           </div>

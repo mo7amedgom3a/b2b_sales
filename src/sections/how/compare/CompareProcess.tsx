@@ -13,9 +13,10 @@ const HOLD_MS = 9000
 
 /**
  * Rows of `how.compare` shown on home (client, 2026-12-02: المراجعة, المتابعة and
- * التكلفة dropped here; all eight stay on /how).
+ * التكلفة dropped here; the rest stay on /how). Row 2 (التطبيق العملي) is hidden
+ * everywhere for now, see HIDDEN_COMPARE_ROWS.
  */
-const HOME_ROWS = [0, 1, 2, 3, 5] as const
+const HOME_ROWS = [0, 1, 3, 5] as const
 
 const tabs = HOME_ROWS.map((row) => ({ key: how.compare[row][0], label: how.compare[row][0], Icon: compareIcons[row] ?? Clock }))
 

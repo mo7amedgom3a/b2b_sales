@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { markBehavior, track } from '@/lib/tracking'
 import { gaps } from '../../content/ar'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { cn } from '../../lib/cx'
@@ -115,6 +116,10 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
     <section className="section gaps" id="problem" aria-labelledby="gaps-title">
       <div className="ma-container">
         <header className="gaps-head">
+          <span className="gaps-head__kicker">
+            <TriangleAlert aria-hidden="true" />
+            أين تضيع الصفقة؟
+          </span>
           <h2 className="ma-sechead__title gaps-head__title" id="gaps-title">
             <GlassText>{gaps.title}</GlassText>
             <span className="ma-sechead__mark">{gaps.titleMark}</span>
@@ -123,12 +128,12 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
         </header>
 
         <div
-          className="gaps-stage"
+          className="gaps-board gaps-stage"
           ref={stageRef}
           data-paused={paused ? 'true' : 'false'}
           style={{ '--hold': `${isOutcome ? HOLD_END_MS : HOLD_MS}ms` } as CSSProperties}
         >
-          <div className="gaps-pain-col">
+          <div className="gaps-board__bar">
             <ToggleGroup
               type="single"
               value={groupKey}
@@ -143,7 +148,17 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
               {gaps.groups.map((item) => {
                 const Icon = groupIcons[item.key]
                 return (
-                  <ToggleGroupItem value={item.key} key={item.key} showCheck={false} className="gaps-switch__tab">
+                  <ToggleGroupItem
+                    value={item.key}
+                    key={item.key}
+                    showCheck={false}
+                    className="gaps-switch__tab"
+                    onClick={() => {
+                      const tab = item.key === 'service' ? 'cs' : 'sales'
+                      track('gap_tab_click', { tab })
+                      markBehavior(tab === 'cs' ? 'gap_cs' : 'gap_sales')
+                    }}
+                  >
                     <Icon aria-hidden="true" />
                     {item.label}
                   </ToggleGroupItem>
@@ -152,6 +167,9 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
             </ToggleGroup>
 
             <div className="gaps-progress">
+              <span className="gaps-progress__label" aria-live="polite">
+                {isOutcome ? 'النتيجة' : `الفجوة ${ar(step + 1)} من ${ar(gapCount)}`}
+              </span>
               <div className="gaps-progress__bar">
                 {group.cards.map((item, k) => (
                   <button
@@ -170,67 +188,45 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
                   </button>
                 ))}
               </div>
-              <div className="gaps-progress__row">
-                <span className="gaps-progress__label" aria-live="polite">
-                  {isOutcome ? 'النتيجة' : `الفجوة ${ar(step + 1)} من ${ar(gapCount)}`}
-                </span>
-                {reduce ? null : (
-                  <button
-                    type="button"
-                    className="gaps-play"
-                    aria-pressed={userPaused}
-                    onClick={() => setUserPaused((value) => !value)}
-                  >
-                    {userPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                    {userPaused ? 'تشغيل' : 'إيقاف مؤقت'}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="gaps-pain-wrap">
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.div
-                  className={cn('gaps-pain', isOutcome && 'is-outcome')}
-                  key={`${groupKey}-${step}`}
-                  initial={reduce ? false : { opacity: 0, y: 28 }}
-                  animate={{ opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.12 } }}
-                  exit={reduce ? undefined : { opacity: 0, y: -22, transition: { duration: 0.3, ease: [0.7, 0, 0.84, 0] } }}
+              {reduce ? null : (
+                <button
+                  type="button"
+                  className="gaps-play"
+                  aria-pressed={userPaused}
+                  aria-label={userPaused ? 'تشغيل' : 'إيقاف مؤقت'}
+                  onClick={() => setUserPaused((value) => !value)}
                 >
-                  <h3>{card ? card.title : group.outcome}</h3>
-                  {card ? <p>{card.body}</p> : null}
-                </motion.div>
-              </AnimatePresence>
+                  {userPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                </button>
+              )}
             </div>
           </div>
 
-          <figure className="gaps-journey-col">
-            <div className={cn('gaps-journey', isOutcome && 'is-lost')}>
-              <div className="gaps-journey__head">
-                <span className="gaps-journey__title">
-                  {(() => {
-                    const Icon = groupIcons[group.key]
-                    return <Icon aria-hidden="true" />
-                  })()}
-                  {group.journey}
-                </span>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {card ? (
-                    <motion.span
-                      className="gaps-channel"
-                      key={`${groupKey}-${step}`}
-                      initial={reduce ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduce ? undefined : { opacity: 0, y: -8 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      {(() => {
-                        const Icon = channelIcons[channelOf(card)]
-                        return <Icon aria-hidden="true" />
-                      })()}
-                      {gaps.channels[channelOf(card)]}
-                    </motion.span>
-                  ) : null}
+          <div className="gaps-board__body">
+            <div className={cn('gaps-pain-panel', isOutcome && 'is-outcome')}>
+              <div className="gaps-pain-wrap">
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.div
+                    className={cn('gaps-pain', isOutcome && 'is-outcome')}
+                    key={`${groupKey}-${step}`}
+                    initial={reduce ? false : { opacity: 0, y: 28 }}
+                    animate={{ opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.12 } }}
+                    exit={reduce ? undefined : { opacity: 0, y: -22, transition: { duration: 0.3, ease: [0.7, 0, 0.84, 0] } }}
+                  >
+                    <span className="gaps-pain__num" aria-hidden="true">
+                      {isOutcome ? (
+                        <CircleX />
+                      ) : (
+                        <>
+                          {ar(step + 1)}
+                          <small>/ {ar(gapCount)}</small>
+                        </>
+                      )}
+                    </span>
+                    {card ? <span className="gaps-pain__stage">{card.stage}</span> : null}
+                    <h3>{card ? card.title : group.outcome}</h3>
+                    {card ? <p>{card.body}</p> : null}
+                  </motion.div>
                 </AnimatePresence>
               </div>
 
@@ -245,70 +241,105 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
                   <i />
                 </span>
               </div>
-
-              <ol className="gaps-moments">
-                {group.cards.map((item, k) => {
-                  const Icon = channelIcons[channelOf(item)]
-                  const state = isOutcome || k < step ? 'is-done' : k === step ? 'is-current' : 'is-next'
-                  return (
-                    <li className={cn('gaps-moment', state)} key={`${groupKey}-${item.title}`}>
-                      <span className="gaps-moment__dot" aria-hidden="true">
-                        {state === 'is-next' ? <Icon /> : <TriangleAlert />}
-                      </span>
-                      <div className="gaps-moment__body">
-                        <div className="gaps-moment__top">
-                          <b>{item.stage}</b>
-                          <small>
-                            <Icon aria-hidden="true" />
-                            {gaps.channels[channelOf(item)]}
-                          </small>
-                        </div>
-                        <AnimatePresence initial={false}>
-                          {state === 'is-current' ? (
-                            <motion.div
-                              className="gaps-moment__lines"
-                              key={`${groupKey}-${k}-${run}`}
-                              initial={reduce ? false : { opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={reduce ? undefined : { opacity: 0, height: 0 }}
-                              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                            >
-                              {(item.msgs as readonly Msg[]).map((msg, i) => (
-                                <MomentLine msg={msg} delay={reduce ? 0 : 0.35 + i * 0.7} key={i} />
-                              ))}
-                            </motion.div>
-                          ) : null}
-                        </AnimatePresence>
-                      </div>
-                      {state === 'is-next' ? null : <span className="gaps-moment__tag">فجوة</span>}
-                    </li>
-                  )
-                })}
-              </ol>
-
-              <AnimatePresence initial={false}>
-                {isOutcome ? (
-                  <motion.div
-                    className="gaps-journey__end"
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.35, delay: 0.15 }}
-                  >
-                    <CircleX aria-hidden="true" />
-                    {group.end}
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
             </div>
-            <figcaption className="gaps-journey__caption">
-              مثال توضيحي · الفجوة نفسها تتكرر في المعرض والميدان والهاتف والمحادثة
-            </figcaption>
-          </figure>
+
+            <figure className="gaps-journey-col">
+              <div className={cn('gaps-journey', isOutcome && 'is-lost')}>
+                <div className="gaps-journey__head">
+                  <span className="gaps-journey__title">
+                    {(() => {
+                      const Icon = groupIcons[group.key]
+                      return <Icon aria-hidden="true" />
+                    })()}
+                    {group.journey}
+                  </span>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {card ? (
+                      <motion.span
+                        className="gaps-channel"
+                        key={`${groupKey}-${step}`}
+                        initial={reduce ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduce ? undefined : { opacity: 0, y: -8 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        {(() => {
+                          const Icon = channelIcons[channelOf(card)]
+                          return <Icon aria-hidden="true" />
+                        })()}
+                        {gaps.channels[channelOf(card)]}
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+
+                <ol className="gaps-moments">
+                  {group.cards.map((item, k) => {
+                    const Icon = channelIcons[channelOf(item)]
+                    const state = isOutcome || k < step ? 'is-done' : k === step ? 'is-current' : 'is-next'
+                    return (
+                      <li className={cn('gaps-moment', state)} key={`${groupKey}-${item.title}`}>
+                        <span className="gaps-moment__dot" aria-hidden="true">
+                          {state === 'is-next' ? <Icon /> : <TriangleAlert />}
+                        </span>
+                        <div className="gaps-moment__body">
+                          <div className="gaps-moment__top">
+                            <b>{item.stage}</b>
+                            <small>
+                              <Icon aria-hidden="true" />
+                              {gaps.channels[channelOf(item)]}
+                            </small>
+                          </div>
+                          <AnimatePresence initial={false}>
+                            {state === 'is-current' ? (
+                              <motion.div
+                                className="gaps-moment__lines"
+                                key={`${groupKey}-${k}-${run}`}
+                                initial={reduce ? false : { opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={reduce ? undefined : { opacity: 0, height: 0 }}
+                                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                              >
+                                {(item.msgs as readonly Msg[]).map((msg, i) => (
+                                  <MomentLine msg={msg} delay={reduce ? 0 : 0.35 + i * 0.7} key={i} />
+                                ))}
+                              </motion.div>
+                            ) : null}
+                          </AnimatePresence>
+                        </div>
+                        {state === 'is-next' ? null : <span className="gaps-moment__tag">فجوة</span>}
+                      </li>
+                    )
+                  })}
+                </ol>
+
+                <AnimatePresence initial={false}>
+                  {isOutcome ? (
+                    <motion.div
+                      className="gaps-journey__end"
+                      initial={reduce ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? undefined : { opacity: 0 }}
+                      transition={{ duration: 0.35, delay: 0.15 }}
+                    >
+                      <CircleX aria-hidden="true" />
+                      {group.end}
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+              <figcaption className="gaps-journey__caption">
+                مثال توضيحي · الفجوة نفسها تتكرر في المعرض والميدان والهاتف والمحادثة
+              </figcaption>
+            </figure>
+          </div>
         </div>
 
         <p className="gaps__close">
-          {gaps.closeLead} <span>{gaps.closeMark}</span>
+          <TriangleAlert aria-hidden="true" />
+          <span>
+            {gaps.closeLead} <em>{gaps.closeMark}</em>
+          </span>
         </p>
       </div>
     </section>

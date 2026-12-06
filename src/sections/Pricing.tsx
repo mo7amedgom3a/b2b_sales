@@ -21,6 +21,7 @@ import { Button } from '../ui/Button'
 import { SecHead } from '../ui/SecHead'
 import { Tag } from '../ui/Tag'
 import { cn } from '../lib/cx'
+import { markBehavior, track } from '../lib/tracking'
 
 export type Plan = (typeof pricing.plans)[number]
 
@@ -87,6 +88,10 @@ export function PlanCard({ plan }: { plan: Plan }) {
           variant={plan.featured ? 'primary' : 'soft'}
           block
           data-plan={plan.id}
+          onClick={() => {
+            track('plan_cta_click', { plan: plan.id })
+            markBehavior(`pricing_click_${plan.id}`)
+          }}
         >
           {plan.id === 'lead' ? <MessageCircle aria-hidden="true" /> : <CalendarCheck aria-hidden="true" />}
           {plan.cta}
@@ -117,7 +122,14 @@ export function Pricing({ sectionIndex = '11' }: { sectionIndex?: string } = {})
         </Stagger>
 
         <div className="matrix">
-          <details className="matrix__details">
+          <details
+            className="matrix__details"
+            onToggle={(event) => {
+              if (!event.currentTarget.open) return
+              track('compare_click')
+              markBehavior('compare_click')
+            }}
+          >
             <summary className="matrix__summary">
               <span>
                 <ListChecks aria-hidden="true" /> قارن كل المزايا
@@ -173,7 +185,7 @@ export function FeatureTable() {
                 {value === '✓' ? (
                   <Check aria-label="مشمولة" />
                 ) : value === '—' ? (
-                  <Minus aria-label="غير مشمولة" />
+                  <span className="sr-only">غير مشمولة</span>
                 ) : (
                   <span className="fmatrix__pill">{value}</span>
                 )}
@@ -216,7 +228,17 @@ export function PricingAddons({ head = true }: { head?: boolean } = {}) {
       </div>
 
       <div className="addons__cta">
-        <Button href="#booking" variant="primary">
+        <Button
+          href="#booking"
+          variant="primary"
+          onClick={() => {
+            // «صمّم باقتك مع مستشار» is both the add-ons CTA and the advisor CTA.
+            track('addons_cta_click')
+            track('advisor_cta_click', { from: 'addons' })
+            markBehavior('addons_click')
+            markBehavior('advisor_cta')
+          }}
+        >
           <MessageCircle aria-hidden="true" />
           {pricing.addonsCta}
         </Button>

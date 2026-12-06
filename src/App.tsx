@@ -8,6 +8,8 @@ import { isPrerender } from './lib/prerender'
 const Below = lazy(() => import('./Below'))
 const MinimalLanding = lazy(() => import('./landings/MinimalLanding'))
 const DirectLanding = lazy(() => import('./landings/DirectLanding'))
+/** Rebrand sample: the homepage in the Liquid Glass design system (not indexed). */
+const LiquidPage = lazy(() => import('./liquid/LiquidPage'))
 
 /** Indexed topic pages (see src/config/pages.json); each is its own chunk. */
 const topicRoutes: Record<string, ReturnType<typeof lazy>> = {
@@ -105,6 +107,14 @@ export default function App() {
     return (
       <Suspense fallback={<LandingFallback />}>
         <DirectLanding />
+      </Suspense>
+    )
+  }
+
+  if (path === '/sample_liqude') {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <LiquidPage />
       </Suspense>
     )
   }

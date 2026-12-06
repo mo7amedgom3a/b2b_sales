@@ -1,12 +1,11 @@
-/* ---------- Gaps: «العميل وصل إلى فريقك… وخرج بدون صفقة» (after pains.html, themed) ----------
-   A self-playing diptych: the pain on the start side, the journey of one opportunity on the
-   end side (four moments in four channels, a meter that falls at each gap). Timing lives in Gaps.tsx;
-   each gap's progress segment fills over --hold while it is on screen. */
+/* ---------- Gaps: «العميل وصل إلى فريقك… وخرج بدون صفقة» ----------
+   Centred head, then one framed board: a bar (switch + progress), an ink panel with the
+   current gap and the falling meter, and the opportunity's journey beside it. Timing lives
+   in Gaps.tsx; each gap's progress segment fills over --hold while it is on screen. */
 
 .gaps {
   --gaps-paper: color-mix(in srgb, var(--text) 4%, var(--surface));
   --gaps-paper-2: color-mix(in srgb, var(--text) 9%, var(--surface));
-  --gaps-muted: var(--text-muted);
   --gaps-ease-out: cubic-bezier(.16, 1, .3, 1);
   --gaps-ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }
@@ -14,93 +13,97 @@
 /* Heading: second line in coral (SecHead `mark`, shared with other sections) */
 .ma-sechead__mark { display: block; color: var(--coral); }
 
-/* ---------- Head: the headline holds the start edge, the argument sits at the end ---------- */
+/* ---------- Head: centred ---------- */
 .gaps-head {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 32px;
-  align-items: end;
-  padding-block-end: clamp(24px, 3vw, 40px);
-  border-block-end: 1px solid var(--line);
+  justify-items: center;
+  gap: 18px;
+  max-width: 880px;
+  margin-inline: auto;
+  text-align: center;
 }
-.gaps-head__title { font-size: clamp(32px, 3.6vw, 52px); line-height: 1.25 !important; max-width: 22ch; }
-.gaps-head__title::after { display: none; }
-.gaps-head__lead { margin: 0; font-size: 18px; line-height: 1.7; color: var(--text-muted); max-width: 46ch; text-wrap: pretty; }
-
-/* ---------- Stage ---------- */
-.gaps-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(40px, 6vw, 96px);
+.gaps-head__kicker {
+  display: inline-flex;
   align-items: center;
-  padding-block-start: clamp(36px, 5vw, 64px);
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--coral) 12%, transparent);
+  color: var(--coral);
+  font-size: 13px;
+  font-weight: 700;
 }
-.gaps-pain-col { display: grid; gap: 36px; align-content: center; min-width: 0; }
+.gaps-head__kicker svg { width: 15px; height: 15px; color: currentColor; }
+.gaps-head__title { margin: 0; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.2 !important; text-wrap: balance; }
+.gaps-head__title::after { display: none; }
+.gaps-head__lead { margin: 0; font-size: 18px; line-height: 1.75; color: var(--text-muted); max-width: 60ch; text-wrap: pretty; }
 
-/* Switch: plain words with a coral underline that draws in */
-.gaps-switch {
+/* ---------- Board ---------- */
+.gaps-board {
+  margin-block-start: clamp(36px, 5vw, 60px);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius-card) + 12px);
+  background: var(--gaps-paper);
+  padding: clamp(10px, 1.2vw, 14px);
+}
+
+/* Bar: segmented switch on one side, progress on the other */
+.gaps-board__bar {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 4px 4px 14px;
+}
+.gaps-switch {
+  display: inline-flex;
+  gap: 4px;
   width: auto;
-  padding-block-end: 14px;
-  border-block-end: 1px solid var(--line);
-  background: none;
-  border-radius: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
 }
 .gaps-switch .gaps-switch__tab {
-  position: relative;
   flex: none;
   gap: 8px;
-  min-height: 44px;
-  padding: 0;
+  min-height: 42px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 0;
-  background: none !important;
-  box-shadow: none !important;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
   font: inherit;
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: color .12s var(--gaps-ease-out);
+  transition: color .15s var(--gaps-ease-out), background-color .2s var(--gaps-ease-out);
 }
-.gaps-switch .gaps-switch__tab svg { width: 18px; height: 18px; color: currentColor; }
-.gaps-switch .gaps-switch__tab::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 2px;
-  height: 2px;
-  background: var(--coral);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform .22s var(--gaps-ease-in-out);
-}
-.gaps-switch .gaps-switch__tab:hover { color: var(--text); }
+.gaps-switch .gaps-switch__tab svg { width: 17px; height: 17px; color: currentColor; }
+.gaps-switch .gaps-switch__tab:hover { color: var(--text); background: var(--gaps-paper); }
 .gaps-switch .gaps-switch__tab:active { transform: translateY(1px); }
-.gaps-switch .gaps-switch__tab[data-state="on"] { color: var(--text); }
-.gaps-switch .gaps-switch__tab[data-state="on"]::after { transform: scaleX(1); }
-.gaps-switch .gaps-switch__tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-
-/* Progress: one segment per gap; a finished gap's segment fills while it holds */
-.gaps-progress { display: grid; gap: 4px; }
-.gaps-progress__bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.gaps-progress__seg {
-  position: relative;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+.gaps-switch .gaps-switch__tab[data-state="on"] { color: #fff; background: var(--ink); }
+:root[data-theme="dark"] .gaps-switch .gaps-switch__tab[data-state="on"] { color: var(--ink); background: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .gaps-switch .gaps-switch__tab[data-state="on"] { color: var(--ink); background: #fff; }
 }
+.gaps-switch .gaps-switch__tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Progress: label, one segment per gap, pause */
+.gaps-progress { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; max-width: 460px; }
+.gaps-progress__label { flex: none; font-size: 13px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.gaps-progress__bar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.gaps-progress__seg { position: relative; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
 .gaps-progress__seg::before,
 .gaps-progress__seg i {
   content: "";
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
+  height: 4px;
+  margin-top: -2px;
   border-radius: 999px;
 }
 .gaps-progress__seg::before { background: var(--line); transition: background-color .12s var(--gaps-ease-out); }
@@ -113,58 +116,119 @@
 [dir="ltr"] .gaps-progress__seg i { transform-origin: left; }
 .gaps-progress__seg.is-full i { transform: scaleX(1); }
 .gaps-progress__seg.is-holding i { animation: gaps-hold var(--hold, 2600ms) linear forwards; }
-.gaps-stage[data-paused="true"] .gaps-progress__seg.is-holding i { animation-play-state: paused; }
+.gaps-board[data-paused="true"] .gaps-progress__seg.is-holding i { animation-play-state: paused; }
 .gaps-progress__seg:hover::before { background: var(--text-muted); }
 .gaps-progress__seg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 @keyframes gaps-hold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-.gaps-progress__row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.gaps-progress__label { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .gaps-play {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
   color: var(--text-muted);
   cursor: pointer;
-  transition: color .12s var(--gaps-ease-out);
+  transition: color .12s var(--gaps-ease-out), border-color .12s var(--gaps-ease-out);
 }
 .gaps-play svg { width: 14px; height: 14px; color: currentColor; }
-.gaps-play:hover { color: var(--text); }
+.gaps-play:hover { color: var(--text); border-color: var(--text-muted); }
 .gaps-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* The pain: one at a time, sliding up out of the way of the next */
-.gaps-pain-wrap { display: grid; min-height: 15rem; align-items: start; overflow: hidden; }
-.gaps-pain { grid-area: 1 / 1; display: grid; gap: 16px; }
-.gaps-pain h3 {
-  margin: 0;
-  font-size: clamp(28px, 2.8vw, 44px);
-  line-height: 1.3;
-  font-weight: 700;
-  color: var(--text);
-  max-width: 16ch;
-  text-wrap: balance;
-}
-.gaps-pain p { margin: 0; font-size: 20px; line-height: 1.6; color: var(--text-muted); max-width: 32ch; text-wrap: pretty; }
-.gaps-pain.is-outcome h3 { font-size: clamp(34px, 3.6vw, 56px); color: var(--coral); }
-
-/* ---------- Journey: one opportunity through four moments, each in its own channel ---------- */
-.gaps-journey-col { display: grid; gap: 12px; margin: 0; min-width: 0; }
-.gaps-journey {
+/* Body: ink panel + journey */
+.gaps-board__body {
   display: grid;
-  gap: 18px;
-  padding: clamp(18px, 2.4vw, 28px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(10px, 1.2vw, 14px);
+}
+.gaps-board__body > .gaps-journey-col {
+  padding: clamp(18px, 2.2vw, 26px);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--gaps-paper);
+  border-radius: calc(var(--radius-card) + 4px);
+  background: var(--surface);
   transition: border-color .4s var(--gaps-ease-out);
 }
-.gaps-journey.is-lost { border-color: color-mix(in srgb, var(--coral) 45%, var(--line)); }
+.gaps-board__body > .gaps-journey-col:has(.is-lost) { border-color: color-mix(in srgb, var(--coral) 45%, var(--line)); }
+
+/* The ink panel: dark in both themes, the gap as a statement, the meter at its foot */
+.gaps-pain-panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 28px;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: calc(var(--radius-card) + 4px);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--coral) 22%, transparent), transparent 60%),
+    var(--ink);
+  color: #fff;
+  transition: background-color .4s var(--gaps-ease-out);
+}
+:root[data-theme="dark"] .gaps-pain-panel { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.gaps-pain-panel.is-outcome {
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--coral) 45%, transparent), transparent 65%),
+    var(--ink);
+}
+.gaps-pain-wrap { display: grid; min-height: 17rem; align-items: start; overflow: hidden; }
+.gaps-pain { grid-area: 1 / 1; display: grid; align-content: start; gap: 14px; }
+.gaps-pain__num {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: clamp(44px, 4.4vw, 64px);
+  line-height: 1;
+  font-weight: 800;
+  color: var(--coral);
+  font-variant-numeric: tabular-nums;
+}
+.gaps-pain__num small { margin-inline-start: 10px; font-size: .36em; font-weight: 700; color: rgba(255, 255, 255, .45); }
+.gaps-pain__num svg { width: 1em; height: 1em; color: var(--coral) !important; }
+.gaps-pain__stage {
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, .75);
+}
+.gaps-pain h3 {
+  margin: 0;
+  font-size: clamp(26px, 2.5vw, 38px);
+  line-height: 1.35;
+  font-weight: 700;
+  color: #fff;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.gaps-pain p { margin: 0; font-size: 18px; line-height: 1.65; color: rgba(255, 255, 255, .68); max-width: 34ch; text-wrap: pretty; }
+.gaps-pain.is-outcome h3 { font-size: clamp(32px, 3.2vw, 48px); color: #fff; }
+
+/* Meter: falls at every gap, green → yellow → coral */
+.gaps-meter { --tone: var(--green); display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .14); }
+.gaps-meter[data-tone="mid"] { --tone: var(--yellow); }
+.gaps-meter[data-tone="low"] { --tone: var(--coral); }
+.gaps-meter__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: rgba(255, 255, 255, .68); }
+.gaps-meter__row b { font-size: 28px; font-weight: 800; color: var(--tone); font-variant-numeric: tabular-nums; transition: color .4s var(--gaps-ease-out); }
+.gaps-meter__track { position: relative; height: 8px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .12); }
+.gaps-meter__track i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tone);
+  transform: scaleX(var(--level, 1));
+  transform-origin: right;
+  transition: transform .9s var(--gaps-ease-out), background-color .4s var(--gaps-ease-out);
+}
+[dir="ltr"] .gaps-meter__track i { transform-origin: left; }
+
+/* ---------- Journey: one opportunity through four moments, each in its own channel ---------- */
+.gaps-journey-col { display: grid; gap: 10px; align-content: start; margin: 0; min-width: 0; }
+.gaps-journey { display: grid; gap: 16px; }
 .gaps-journey__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
 .gaps-journey__title { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--text); }
 .gaps-journey__title svg { width: 18px; height: 18px; color: var(--coral); }
@@ -182,25 +246,7 @@
   white-space: nowrap;
 }
 .gaps-channel svg { width: 15px; height: 15px; color: var(--coral); }
-.gaps-journey__caption { font-size: 14px; color: var(--text-muted); }
-
-/* Meter: falls at every gap, green → yellow → coral */
-.gaps-meter { --tone: var(--green); display: grid; gap: 8px; }
-.gaps-meter[data-tone="mid"] { --tone: var(--yellow); }
-.gaps-meter[data-tone="low"] { --tone: var(--coral); }
-.gaps-meter__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--text-muted); }
-.gaps-meter__row b { font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-.gaps-meter__track { position: relative; height: 8px; overflow: hidden; border-radius: 999px; background: var(--gaps-paper-2); }
-.gaps-meter__track i {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--tone);
-  transform: scaleX(var(--level, 1));
-  transform-origin: right;
-  transition: transform .9s var(--gaps-ease-out), background-color .4s var(--gaps-ease-out);
-}
-[dir="ltr"] .gaps-meter__track i { transform-origin: left; }
+.gaps-journey__caption { font-size: 12px; line-height: 1.7; color: var(--text-muted); }
 
 /* The four moments, joined by a rail */
 .gaps-moments { position: relative; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -284,25 +330,32 @@
 }
 .gaps-journey__end svg { width: 18px; height: 18px; flex: none; }
 
-.gaps-stage[data-paused="true"] .gaps-moment.is-current .gaps-moment__dot { animation-play-state: paused; }
+.gaps-board[data-paused="true"] .gaps-moment.is-current .gaps-moment__dot { animation-play-state: paused; }
 :root[data-theme="dark"] .gaps-journey svg.lucide { color: inherit; }
 :root[data-theme="dark"] .gaps-journey__title svg,
 :root[data-theme="dark"] .gaps-channel svg { color: var(--coral); }
 :root[data-theme="dark"] .gaps-moment.is-current .gaps-moment__dot svg { color: var(--ink); }
 
-/* ---------- Close line ---------- */
+/* ---------- Close line: a coral banner ---------- */
 .gaps__close {
-  margin: clamp(40px, 5vw, 64px) 0 0;
-  padding-top: 30px;
-  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: clamp(18px, 2.4vw, 26px) clamp(20px, 3vw, 36px);
+  border: 1px solid color-mix(in srgb, var(--coral) 30%, transparent);
+  border-radius: calc(var(--radius-card) + 8px);
+  background: color-mix(in srgb, var(--coral) 9%, var(--surface));
   text-align: center;
-  font-size: 30px;
+  font-size: clamp(20px, 2.2vw, 28px);
   line-height: 1.5;
   font-weight: 700;
   color: var(--text);
   text-wrap: balance;
 }
-.gaps__close span { color: var(--coral); }
+.gaps__close svg { width: 24px; height: 24px; flex: none; color: var(--coral) !important; }
+.gaps__close em { font-style: normal; color: var(--coral); }
 
 /* The close line hands over to the section that follows: both sections' paddings used to
    stack into one 224px void, so the follow-on section keeps only one section's rhythm. */
@@ -310,20 +363,20 @@
 
 /* ---------- Narrow ---------- */
 @media (max-width: 960px) {
-  .gaps-head { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .gaps-stage { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .gaps-pain-col { gap: 16px; }
-  .gaps-pain-wrap { min-height: 9rem; }
-  .gaps-pain h3 { font-size: 25px; }
-  .gaps-pain.is-outcome h3 { font-size: 32px; }
+  .gaps-board__body { grid-template-columns: minmax(0, 1fr); }
+  .gaps-board__bar { flex-direction: column; align-items: stretch; }
+  .gaps-switch { align-self: center; }
+  .gaps-progress { max-width: none; flex-basis: auto; }
+  .gaps-pain-wrap { min-height: 13rem; }
+  .gaps-pain h3 { font-size: 24px; }
+  .gaps-pain.is-outcome h3 { font-size: 30px; }
   .gaps-pain p { font-size: 16px; }
+  .gaps-head__lead { font-size: 16px; }
   .gaps-moment { padding: 10px; gap: 10px; }
   .gaps-moments::before { inset-inline-start: 27px; }
-  .gaps__close { font-size: 22px; padding-top: 24px; }
 }
-@media (max-width: 400px) {
-  .gaps-switch { gap: 16px; }
-  .gaps-switch .gaps-switch__tab { font-size: 16px; }
+@media (max-width: 420px) {
+  .gaps-switch .gaps-switch__tab { padding: 0 12px; font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

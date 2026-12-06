@@ -3,6 +3,7 @@ import { ArrowUpLeft, Loader2, Play } from 'lucide-react'
 import type Hls from 'hls.js'
 import { video } from '../../content/ar'
 import { mergeTrainers } from '../../lib/experts'
+import { markBehavior, track } from '../../lib/tracking'
 import type { TrainerCard } from '../../lib/experts'
 import { Avatar } from '../../ui/Avatar'
 
@@ -44,6 +45,8 @@ export function HeroVideoFrame() {
   const [started, setStarted] = useState(false)
   const [ready, setReady] = useState(false)
   const [blocked, setBlocked] = useState(false)
+  // One video_play / video_50 per page view (the video loops and resumes on scroll).
+  const trackedRef = useRef({ play: false, half: false })
 
   const play = (unmute = false) => {
     const player = videoRef.current
@@ -159,6 +162,19 @@ export function HeroVideoFrame() {
                 setReady(true)
                 play(true)
               }}
+              onPlay={() => {
+                if (trackedRef.current.play) return
+                trackedRef.current.play = true
+                track('video_play', { video: 'hero' })
+              }}
+              onTimeUpdate={(event) => {
+                if (trackedRef.current.half) return
+                const { currentTime, duration } = event.currentTarget
+                if (!Number.isFinite(duration) || duration <= 0 || currentTime / duration < 0.5) return
+                trackedRef.current.half = true
+                track('video_50', { video: 'hero' })
+                markBehavior('video_watched')
+              }}
               aria-label={video.title}
             />
           ) : null}
@@ -207,6 +223,7 @@ export function HeroVideoSpeakers() {
                 href={person.profile}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => track('expert_click', { expert: person.name })}
                 aria-label={`الملف الشخصي لـ${person.name} على منصة ماستري — يفتح في تبويب جديد`}
               >
                 <Avatar initial={person.initial} tone={person.tone} size={36} photo={person.photo} alt="" />

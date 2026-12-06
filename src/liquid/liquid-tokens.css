@@ -1,0 +1,217 @@
+/* ───────── Type: Alexandria for headings and bold, IBM Plex Sans Arabic for everything else ─────────
+   Both self-hosted (/fonts). "LQ Text" is one weight-aware family: weights up to 549 draw from
+   IBM Plex, 550 and up from Alexandria. So any regular text in the reused sections lands in Plex
+   and any bold text in Alexandria, without listing their classes. Swissra is not used here. */
+@font-face {
+  font-family: "LQ Alexandria";
+  src: url("/fonts/Alexandria-500-900.woff2") format("woff2");
+  font-weight: 500 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "LQ Text";
+  src: url("/fonts/IBMPlexSansArabic-Light.woff2") format("woff2");
+  font-weight: 100 349; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "LQ Text";
+  src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
+  font-weight: 350 449; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "LQ Text";
+  src: url("/fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");
+  font-weight: 450 549; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "LQ Text";
+  src: url("/fonts/Alexandria-500-900.woff2") format("woff2");
+  font-weight: 550 900; font-style: normal; font-display: swap;
+}
+
+/* eMastery Liquid Glass — tokens, copied from the design system's tokens.css.
+   Scoped to `.lq-page` (the /sample_liqude route) and prefixed `--lq-`, because the live kit
+   already uses --ink, --success, --space-* and --radius-* with other meanings.
+   Dark is the default; the site toggle sets data-theme="light" on <html>.
+   `.lq-dark` re-applies the dark values to one band inside a light page (the Jisr rhythm). */
+
+.lq-page,
+.lq-page .lq-dark {
+  --lq-brand-coral: #ff6555;
+  --lq-brand-coral-light: #fd6759;
+  --lq-brand-coral-deep: #ad3127;
+  --lq-brand-coral-strong: #c83830;
+  --lq-brand-coral-ink: #5d2c27;
+  --lq-brand-coral-soft: #f08878;
+  --lq-bg-000: #000000;
+  --lq-bg-100: #0b0b0c;
+  --lq-surface-solid: #151517;
+  --lq-surface-raised: #1c1c1e;
+  --lq-line-solid: #232323;
+  --lq-glass-fill: rgba(255, 255, 255, 0.08);
+  --lq-glass-fill-hover: rgba(255, 255, 255, 0.13);
+  --lq-glass-fill-heavy: rgba(255, 255, 255, 0.18);
+  --lq-glass-border: rgba(255, 255, 255, 0.12);
+  /* Dark tint under the white glass fill, so text stays legible over the bright ribbons. */
+  --lq-glass-tint: rgba(8, 10, 12, 0.42);
+  --lq-glass-border-strong: rgba(255, 255, 255, 0.22);
+  /* css.glass recipe — shared by buttons and cards */
+  --lq-cg-fill: rgba(233, 233, 233, 0.07);
+  --lq-cg-fill-hover: rgba(233, 233, 233, 0.12);
+  --lq-cg-border: rgba(233, 233, 233, 0.2);
+  --lq-cg-border-hover: rgba(233, 233, 233, 0.32);
+  --lq-cg-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  --lq-cg-blur: blur(7.6px);
+  --lq-cg-radius: 16px;
+  --lq-glass-specular: rgba(255, 255, 255, 0.22);
+  --lq-glass-bevel: rgba(255, 255, 255, 0.10);
+  --lq-glass-depth: rgba(0, 0, 0, 0.45);
+  --lq-ink: #f8f8f8;
+  --lq-ink-2: #b6b7ba;
+  --lq-ink-3: #8c8d91;
+  --lq-accent-text: #ff6555;
+  --lq-on-coral: #ffffff;
+  --lq-chrome-100: #ffffff;
+  --lq-chrome-200: #e6e8ec;
+  --lq-chrome-400: #a7abb3;
+  --lq-chrome-600: #5b5f67;
+  --lq-chrome-900: #2a2d33;
+  --lq-success: #26b86e;
+  --lq-focus-ring: rgba(255, 255, 255, 0.55);
+  /* Minimalist depth: the 1px specular edge carries the glass; drop shadows are ultra-diffuse (≤ .04). */
+  --lq-shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --lq-shadow-glass-hover: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --lq-shadow-cta: none;
+  /* Glass buttons (Button.svg + Liquid Glass anatomy): fill that lets the scene through, a top sheen
+     (specular), a hairline rim that fades at the caps, a bright top edge / dark bottom edge (depth),
+     a lift shadow, and a label with a soft text shadow so it holds over bright ribbons. */
+  /* Buttons: the .button-wrap glass recipe (light pill glass, conic rim, sweeping shine, soft under-shadow) */
+  --lq-btn-blur: blur(clamp(1px, 0.125em, 4px));
+  --lq-btn-fill: linear-gradient(-75deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+  --lq-btn-fill-hover: var(--lq-btn-fill);
+  --lq-btn-ink: #f2f2f2;
+  --lq-btn-text-shadow: 0 0.25em 0.05em rgba(0, 0, 0, 0.35);
+  --lq-btn-text-shadow-hover: 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.4);
+  --lq-btn-rim-dark: rgba(0, 0, 0, 0.5);
+  --lq-btn-rim-base: rgba(255, 255, 255, 0.5);
+  --lq-btn-shine: rgba(255, 255, 255, 0.5);
+  --lq-btn-shadow: inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05), inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5), 0 0.25em 0.125em -0.125em rgba(0, 0, 0, 0.2), inset 0 0 0.1em 0.25em rgba(255, 255, 255, 0.2), 0 0.5em 1em -0.25em rgba(0, 0, 0, 0.25);
+  --lq-btn-shadow-hover: inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05), inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5), 0 0.15em 0.05em -0.1em rgba(0, 0, 0, 0.25), inset 0 0 0.05em 0.1em rgba(255, 255, 255, 0.5), 0 0.35em 0.6em -0.25em rgba(0, 0, 0, 0.25);
+  --lq-btn-shadow-press: inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05), inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5), 0 0.125em 0.125em -0.125em rgba(0, 0, 0, 0.2), inset 0 0 0.1em 0.25em rgba(255, 255, 255, 0.2), 0 0.225em 0.05em 0 rgba(0, 0, 0, 0.05), 0 0.25em 0 0 rgba(255, 255, 255, 0.35), inset 0 0.25em 0.05em 0 rgba(0, 0, 0, 0.15);
+  --lq-btn-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0) 52%);
+  /* CTA: coral light pooled inside the frost (soft radial pools read as light seen through blur, not paint). */
+  --lq-btn-coral-fill: var(--lq-btn-sheen),
+    radial-gradient(70% 140% at 88% 0%, rgba(255, 128, 108, 0.85), rgba(255, 101, 85, 0) 70%),
+    radial-gradient(55% 120% at 10% 100%, rgba(255, 170, 140, 0.45), rgba(255, 170, 140, 0) 72%),
+    radial-gradient(90% 170% at 50% 65%, rgba(200, 56, 48, 0.55), rgba(200, 56, 48, 0) 78%),
+    rgba(255, 255, 255, 0.04);
+  --lq-btn-coral-fill-hover: var(--lq-btn-sheen),
+    radial-gradient(75% 150% at 88% 0%, rgba(255, 140, 118, 0.95), rgba(255, 101, 85, 0) 72%),
+    radial-gradient(60% 130% at 10% 100%, rgba(255, 180, 150, 0.55), rgba(255, 170, 140, 0) 74%),
+    radial-gradient(95% 180% at 50% 65%, rgba(200, 56, 48, 0.68), rgba(200, 56, 48, 0) 80%),
+    rgba(255, 255, 255, 0.06);
+  --lq-btn-coral-ink: #ffffff;
+  --lq-btn-coral-rim: rgba(255, 205, 195, 0.75);
+  --lq-btn-coral-shadow: inset 0 1px 0 rgba(255, 225, 215, 0.60), inset 0 -1px 0 rgba(60, 10, 5, 0.35), 0 8px 26px rgba(255, 101, 85, 0.28);
+  --lq-btn-coral-shadow-hover: inset 0 1px 0 rgba(255, 235, 228, 0.75), inset 0 -1px 0 rgba(60, 10, 5, 0.35), 0 12px 34px rgba(255, 101, 85, 0.40);
+  /* CTA = neutral glass for now (coral recipe kept above as --lq-btn-coral-*; point these back to restore it). */
+  --lq-btn-primary-fill: var(--lq-btn-fill);
+  --lq-btn-primary-fill-hover: var(--lq-btn-fill-hover);
+  --lq-btn-primary-ink: var(--lq-btn-ink);
+  --lq-btn-primary-rim: var(--lq-btn-rim-base);
+  --lq-btn-primary-shadow: var(--lq-btn-shadow);
+  --lq-btn-primary-shadow-hover: var(--lq-btn-shadow-hover);
+
+  --lq-space-2: 8px;
+  --lq-space-3: 12px;
+  --lq-space-4: 16px;
+  --lq-space-6: 24px;
+  --lq-space-8: 32px;
+  --lq-space-12: 48px;
+  --lq-space-16: 64px;
+  --lq-space-24: 96px;
+  --lq-radius-sm: 10px;
+  --lq-radius-md: 16px;
+  --lq-radius-lg: 24px;
+  --lq-radius-xl: 32px;
+  --lq-radius-pill: 999px;
+  --lq-blur-frosted: 16px;
+  --lq-blur-heavy: 20px;
+  --lq-glass-saturate: 140%;
+  --lq-font-heading: "LQ Alexandria", "IBM Plex Sans Arabic", sans-serif;
+  --lq-font-display: var(--lq-font-heading);
+  --lq-font-body: "LQ Text", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --lq-font-numeric: var(--lq-font-heading);
+  /* Minimalist motion: one calm ease-out, no overshoot. */
+  --lq-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Light: Lumofy-style warm off-white canvas, near-opaque white cards with a hairline edge. */
+[data-theme="light"] .lq-page {
+  --lq-bg-000: #f7f6f3;
+  --lq-bg-100: #fbfbfa;
+  --lq-surface-solid: #ffffff;
+  --lq-surface-raised: #f8f5f3;
+  --lq-line-solid: #ddd5cf;
+  --lq-glass-fill: rgba(255, 255, 255, 0.72);
+  --lq-glass-fill-hover: rgba(255, 255, 255, 0.88);
+  --lq-glass-fill-heavy: rgba(255, 255, 255, 0.94);
+  --lq-glass-border: rgba(22, 18, 19, 0.07);
+  --lq-glass-tint: transparent;
+  --lq-glass-border-strong: rgba(22, 18, 19, 0.14);
+  /* css.glass recipe on the light canvas: same blur/radius/shadow; fill and edge lifted so they show on cream */
+  --lq-cg-fill: rgba(255, 255, 255, 0.45);
+  --lq-cg-fill-hover: rgba(255, 255, 255, 0.62);
+  --lq-cg-border: rgba(22, 18, 19, 0.10);
+  --lq-cg-border-hover: rgba(22, 18, 19, 0.18);
+  --lq-cg-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+  --lq-glass-specular: rgba(255, 255, 255, 0.85);
+  --lq-glass-bevel: rgba(255, 255, 255, 0.55);
+  --lq-glass-depth: rgba(70, 35, 25, 0.10);
+  --lq-ink: #161213;
+  --lq-ink-2: #4a4345;
+  --lq-ink-3: #6b6365;
+  --lq-accent-text: #ad3127;
+  --lq-success: #137a45;
+  --lq-focus-ring: rgba(22, 18, 19, 0.55);
+  --lq-shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(70, 35, 25, 0.04);
+  --lq-shadow-glass-hover: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(70, 35, 25, 0.04);
+  /* Same glass on the light canvas: milky pill, dark ink (no text shadow), dark hairline rim, soft lift. */
+  /* Buttons: the .button-wrap glass recipe (light pill glass, conic rim, sweeping shine, soft under-shadow) */
+  --lq-btn-blur: blur(clamp(1px, 0.125em, 4px));
+  --lq-btn-fill: linear-gradient(-75deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+  --lq-btn-fill-hover: var(--lq-btn-fill);
+  --lq-btn-ink: #323232;
+  --lq-btn-text-shadow: 0 0.25em 0.05em rgba(0, 0, 0, 0.1);
+  --lq-btn-text-shadow-hover: 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.12);
+  --lq-btn-rim-dark: rgba(0, 0, 0, 0.5);
+  --lq-btn-rim-base: rgba(255, 255, 255, 0.5);
+  --lq-btn-shine: rgba(255, 255, 255, 0.5);
+  --lq-btn-shadow: inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05), inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5), 0 0.25em 0.125em -0.125em rgba(0, 0, 0, 0.2), inset 0 0 0.1em 0.25em rgba(255, 255, 255, 0.2), 0 0.5em 1em -0.25em rgba(0, 0, 0, 0.12);
+  --lq-btn-shadow-hover: inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05), inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5), 0 0.15em 0.05em -0.1em rgba(0, 0, 0, 0.25), inset 0 0 0.05em 0.1em rgba(255, 255, 255, 0.5), 0 0.35em 0.6em -0.25em rgba(0, 0, 0, 0.14);
+  --lq-btn-shadow-press: inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05), inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5), 0 0.125em 0.125em -0.125em rgba(0, 0, 0, 0.2), inset 0 0 0.1em 0.25em rgba(255, 255, 255, 0.2), 0 0.225em 0.05em 0 rgba(0, 0, 0, 0.05), 0 0.25em 0 0 rgba(255, 255, 255, 0.75), inset 0 0.25em 0.05em 0 rgba(0, 0, 0, 0.15);
+  --lq-btn-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.25) 48%, rgba(255, 255, 255, 0) 52%);
+  /* CTA: deep coral base so white text keeps >= 4.5:1, with lighter coral pooled at the top-right. */
+  --lq-btn-coral-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(70% 140% at 88% 0%, rgba(240, 110, 92, 0.95), rgba(240, 110, 92, 0) 70%),
+    radial-gradient(60% 130% at 10% 100%, rgba(140, 34, 28, 0.55), rgba(140, 34, 28, 0) 72%),
+    rgba(173, 49, 39, 0.88);
+  --lq-btn-coral-fill-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(75% 150% at 88% 0%, rgba(245, 120, 100, 1), rgba(240, 110, 92, 0) 72%),
+    radial-gradient(60% 130% at 10% 100%, rgba(140, 34, 28, 0.6), rgba(140, 34, 28, 0) 72%),
+    rgba(173, 49, 39, 0.95);
+  --lq-btn-coral-ink: #ffffff;
+  --lq-btn-coral-rim: rgba(255, 255, 255, 0.60);
+  --lq-btn-coral-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(90, 20, 15, 0.30), 0 8px 22px rgba(173, 49, 39, 0.26);
+  --lq-btn-coral-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(90, 20, 15, 0.30), 0 12px 30px rgba(173, 49, 39, 0.34);
+  /* CTA = neutral glass for now (coral recipe kept above as --lq-btn-coral-*; point these back to restore it). */
+  --lq-btn-primary-fill: var(--lq-btn-fill);
+  --lq-btn-primary-fill-hover: var(--lq-btn-fill-hover);
+  --lq-btn-primary-ink: var(--lq-btn-ink);
+  --lq-btn-primary-rim: var(--lq-btn-rim-base);
+  --lq-btn-primary-shadow: var(--lq-btn-shadow);
+  --lq-btn-primary-shadow-hover: var(--lq-btn-shadow-hover);
+}
+
+/* The body sits outside .lq-page: match its ground so overscroll never flashes the old surface. */
+body.lq-body { background: #000; }
+[data-theme="light"] body.lq-body { background: #f7f6f3; }

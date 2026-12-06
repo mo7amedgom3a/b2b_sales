@@ -18,7 +18,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { ai, demoPeople } from '../content/ar'
+import { ai, demoPeople, visibleAiTabs } from '../content/ar'
 import { formatNumber } from '../lib/format'
 import { cn } from '../lib/cx'
 import { useDemoSequence } from '../motion/useDemoSequence'
@@ -27,6 +27,7 @@ import { useStackScroll } from '../motion/useStackScroll'
 import { TypewriterChars } from '../motion/TypewriterText'
 import { Avatar } from '../ui/Avatar'
 import { LearnMore } from '../ui/LearnMore'
+import { markBehavior, track } from '../lib/tracking'
 import { SecHead } from '../ui/SecHead'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -536,9 +537,9 @@ export function AI({ sectionIndex = '07' }: { sectionIndex?: string } = {}) {
         <SecHead index={sectionIndex} title={ai.title} lead={ai.lead} icon={Bot} />
 
         <div className="aix-stack" ref={stackRef}>
-          {ai.tabs.map((tab, index) => (
+          {visibleAiTabs.map((tab, index) => (
             <div className="aix-stack__item" style={{ '--i': index } as CSSProperties} key={tab.id}>
-              <AiStackCard tab={tab} index={index} total={ai.tabs.length} />
+              <AiStackCard tab={tab} index={index} total={visibleAiTabs.length} />
             </div>
           ))}
         </div>
@@ -563,9 +564,17 @@ function AiStackCard({ tab, index, total }: { tab: Tab; index: number; total: nu
   const mockProps = { paused, onCycle, onProgress }
   const Icon = tabIcons[tab.id]
   const titleId = `aix-card-${tab.id}`
+  // The cards have no tabs any more: the first click inside a card's demo counts as opening it.
+  const clickedRef = useRef(false)
+  const onCardClick = () => {
+    if (clickedRef.current) return
+    clickedRef.current = true
+    track('ai_tab_click', { tab: tab.id })
+    markBehavior('visited_ai')
+  }
 
   return (
-    <article className="aix-stage aix-stack__card" ref={ref} aria-labelledby={titleId}>
+    <article className="aix-stage aix-stack__card" ref={ref} aria-labelledby={titleId} onClickCapture={onCardClick}>
       <div className="aix-stack__tag">
         <span className="aix-stack__icon" aria-hidden="true">
           <Icon />

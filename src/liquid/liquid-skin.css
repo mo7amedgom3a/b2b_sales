@@ -1,0 +1,207 @@
+/* Liquid Glass skin for the homepage sections reused on /sample_liqude.
+   The sections keep their markup and CSS; inside `.lq-page` the kit tokens are remapped to the
+   glass tokens, and the card-like blocks get the glass slab treatment. Nothing here can reach `/`. */
+
+/* ───────── Kit tokens → glass tokens (re-declared on dark bands so they resolve dark there) ───────── */
+.lq-page,
+.lq-page .lq-dark {
+  /* --surface stays opaque (the ground): the kit also uses it as text on inverted buttons. */
+  --surface: var(--lq-bg-000);
+  --surface-alt: transparent;
+  --text: var(--lq-ink);
+  --text-muted: var(--lq-ink-2);
+  --line: var(--lq-glass-border);
+  --line-strong: var(--lq-glass-border-strong);
+  --accent: var(--lq-brand-coral);
+  --on-accent: var(--lq-on-coral);
+  --focus: var(--lq-focus-ring);
+  --fill-soft: var(--lq-glass-fill);
+  --fill-soft-hover: var(--lq-glass-fill-hover);
+  --radius-card: var(--lq-radius-lg);
+  --radius-soft: var(--lq-radius-md);
+  /* The kit's stacks (Swissra + MA Digits, Neue Montreal, Plex) all become LQ Text, which is
+     weight-aware: regular → IBM Plex, bold → Alexandria. Headings are set to Alexandria below. */
+  --font-arabic: var(--lq-font-body);
+  --font-body: var(--lq-font-body);
+  --font-display: var(--lq-font-heading);
+  --font-sans: var(--lq-font-body);
+  --font-plex: var(--lq-font-body);
+  --gaps-paper: var(--lq-glass-fill);
+  --gaps-paper-2: var(--lq-glass-fill-hover);
+}
+
+.lq-page :is(h1, h2, h3, h4, h5, h6) { font-family: var(--lq-font-heading); }
+.lq-page :where(p, li) { font-family: var(--font-body); }
+
+/* ───────── Sections: transparent over the scene ───────── */
+.lq-page .section,
+.lq-page .section--band { background: transparent; }
+/* Reference rhythm: generous macro-whitespace between sections */
+.lq-page .section { padding-block: clamp(80px, 10vw, 140px); }
+
+/* Section heads: Alexandria title, coral rule kept */
+.lq-page .ma-sechead__title {
+  font-family: var(--lq-font-heading); font-weight: 700;
+  font-size: clamp(30px, 3.4vw, 48px); line-height: 1.25; letter-spacing: -0.01em;
+}
+/* No decorative rule under titles (neither reference uses one) */
+.lq-page .ma-sechead__title::after { display: none; }
+.lq-page .ma-sechead__lead { font-size: 17px; line-height: 1.6; }
+.lq-page .ma-sechead__mark { color: var(--lq-accent-text); }
+.lq-page .glass-text { color: inherit; }
+
+/* ───────── The glass slab, on every card-like block ───────── */
+.lq-page :is(
+  .ma-card, .how-step, .delivery-card, .builder, .mock, .dash, .story-results, .testimonial,
+  .plan, .addon, .form-card, .orbit-preview, .aix-stage, .product-card, .trail__card,
+  .how-pillars__item, .gaps-stage, .cmp-tile, .aix-tile, .founder, .fmatrix,
+  .demo, .cmp-stage
+) {
+  /* css.glass */
+  background: var(--lq-cg-fill);
+  -webkit-backdrop-filter: var(--lq-cg-blur); backdrop-filter: var(--lq-cg-blur);
+  border: 1px solid var(--lq-cg-border);
+  border-radius: var(--lq-cg-radius);
+  box-shadow: var(--lq-cg-shadow);
+}
+.lq-page :is(.ma-card, .how-step, .delivery-card, .plan, .addon, .product-card, .cmp-tile, .aix-tile, .how-pillars__item) {
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.lq-page :is(.ma-card, .delivery-card, .plan, .addon, .product-card, .cmp-tile, .aix-tile, .how-pillars__item):hover {
+  background: var(--lq-cg-fill-hover); border-color: var(--lq-cg-border-hover);
+}
+/* Big panels keep the same 16px css.glass radius */
+/* The gap being told right now: a brighter inner slab */
+.lq-page .gaps-moment.is-current { background: var(--lq-glass-fill-heavy); }
+/* Pricing: the featured plan is the coral lens */
+.lq-page .plan--featured {
+  border-color: transparent;
+  /* Sits inside the coral 1px wrapper: a solid base under the glass tint, or the coral shows through. */
+  background: linear-gradient(var(--lq-glass-fill-hover), var(--lq-glass-fill-hover)), var(--lq-bg-100);
+}
+/* The featured plan's spinning multicolour ring → one still 1px coral line (no gradient, no glow) */
+.lq-page .plan-glow {
+  padding: 1px;
+  border-radius: calc(var(--lq-radius-lg) + 1px);
+  background: var(--lq-brand-coral);
+  animation: none;
+}
+.lq-page .plan-glow::after { display: none; }
+
+/* Homepage glows (rainbow under-glow, spinning conic video ring) → flat: one 1px line, no blur */
+.lq-page .focus-glow::before { display: none; }
+.lq-page :is(.hero-video__glow, .video-glow) {
+  padding: 1px;
+  background: var(--lq-glass-border-strong);
+  animation: none;
+}
+.lq-page :is(.hero-video__glow, .video-glow)::after { display: none; }
+/* GlassText's sheen sweep is decoration: off. */
+.lq-page .glass-sheen { display: none !important; }
+
+/* FAQ: no boxes, hairline separators only (Jisr, Lumofy, minimalist) */
+.lq-page .faq-item { background: transparent; border: 0; border-bottom: 1px solid var(--lq-glass-border); border-radius: 0; box-shadow: none; margin: 0; }
+.lq-page .faq-item__trigger { background: transparent; }
+
+/* Nested surfaces that used the opaque ground: frosted inner well instead of a black box */
+.lq-page :is(.dash__kpi, .mock__prompt, .aix-prompt, .orbit-node, .orbit__core, .ai-tab, .chip, .dim__toggle, .path-course__step, .train-row__chip) {
+  background: var(--lq-glass-fill);
+  border-color: var(--lq-glass-border);
+}
+.lq-page .ai-tab[data-state="active"] { background: var(--lq-glass-fill-heavy); }
+.lq-page .chip[aria-pressed="true"] { background: var(--lq-ink); color: var(--lq-bg-000); }
+
+/* ───────── Buttons: css.glass (both kits: em-btn on the rebuilt parts, ma-btn in the sections) ─────────
+   Same recipe as the cards: 7% light fill, 7.6px blur, 1px light edge, 16px radius, soft 30px shadow. */
+.lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare) {
+  position: relative;
+  border-radius: var(--lq-cg-radius);
+  font-family: var(--lq-font-display); font-weight: 500;
+  color: var(--lq-ink); text-shadow: none;
+  background: var(--lq-cg-fill);
+  -webkit-backdrop-filter: var(--lq-cg-blur); backdrop-filter: var(--lq-cg-blur);
+  border: 1px solid var(--lq-cg-border);
+  box-shadow: var(--lq-cg-shadow);
+  transition: background-color .2s ease, border-color .2s ease, transform .16s ease;
+}
+.lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare) svg { color: currentColor; }
+/* Trailing chevron (from Button.svg): points to the inline end (left in RTL) */
+.lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare, .is-loading, :has(svg))::after {
+  content: ""; flex: none; width: .62em; height: 1em; margin-inline-start: .45em; pointer-events: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 41'%3E%3Cpolygon points='25.4 3.7 22 0 0 20.5 22 41 25.4 37.2 7.3 20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 41'%3E%3Cpolygon points='25.4 3.7 22 0 0 20.5 22 41 25.4 37.2 7.3 20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .2s ease;
+}
+.lq-page [dir="ltr"] :is(.em-btn, .ma-btn):not(.ma-btn--bare, .is-loading, :has(svg))::after { transform: scaleX(-1); }
+@media (hover: hover) {
+  .lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare):hover { background: var(--lq-cg-fill-hover); border-color: var(--lq-cg-border-hover); }
+  .lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare, .is-loading, :has(svg)):hover::after { transform: translateX(-3px); }
+}
+.lq-page .ma-btn.is-hover:not(.ma-btn--bare) { background: var(--lq-cg-fill-hover); border-color: var(--lq-cg-border-hover); }
+.lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare):active { transform: scale(.97); }
+.lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare):focus-visible { outline: 2px solid var(--lq-focus-ring); outline-offset: 3px; }
+.lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare):disabled { opacity: .55; box-shadow: none; transform: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .lq-page :is(.em-btn, .ma-btn) { transition: none; }
+  .lq-page :is(.em-btn, .ma-btn):active { transform: none; }
+}
+
+/* ───────── Inputs: pill glass wells ───────── */
+.lq-page :is(.ma-input, .ma-select),
+.lq-page .form-card :is(.ma-input, .ma-select) {
+  border-radius: var(--lq-radius-pill);
+  padding-inline: 20px;
+  background: var(--lq-glass-fill);
+  border: 1px solid var(--lq-glass-border);
+  color: var(--lq-ink);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+.lq-page textarea.ma-input { border-radius: var(--lq-radius-md); }
+.lq-page :is(.ma-input, .ma-select):focus {
+  outline: none;
+  background: var(--lq-glass-fill-hover);
+  border-color: var(--lq-glass-border-strong);
+  box-shadow: 0 0 0 3px var(--lq-glass-fill);
+}
+.lq-page .ma-input::placeholder { color: var(--lq-ink-3); }
+.lq-page .country-select__list { background: var(--lq-surface-solid); border-color: var(--lq-glass-border); border-radius: var(--lq-radius-md); }
+
+/* Hero email capture (reused HeroEmailCta) */
+.lq-page .hero__email { display: flex; gap: 8px; padding: 6px; border-radius: var(--lq-radius-pill); background: var(--lq-glass-fill); border: 1px solid var(--lq-glass-border); -webkit-backdrop-filter: blur(16px) saturate(var(--lq-glass-saturate)); backdrop-filter: blur(16px) saturate(var(--lq-glass-saturate)); box-shadow: var(--lq-shadow-glass); flex-wrap: wrap; }
+.lq-page .hero__email-input { flex: 1 1 180px; min-height: 48px; border: 0; background: transparent; box-shadow: none; }
+.lq-page .hero__email-input:focus { box-shadow: none; background: transparent; }
+.lq-page .hero__email-btn { min-height: 48px; }
+.lq-page .hero__email-error { flex-basis: 100%; margin: 0; padding-inline: 16px 0; color: var(--lq-accent-text); font-size: 14px; }
+@media (max-width: 599px) {
+  .lq-page .hero__email { border-radius: var(--lq-radius-xl); flex-direction: column; align-items: stretch; }
+  .lq-page .hero__email-input { flex: 0 0 auto; }
+}
+
+/* ───────── Tags → glass badges ───────── */
+.lq-page .ma-tag {
+  border-radius: var(--lq-radius-pill);
+  background: var(--lq-glass-fill); color: var(--lq-ink); border: 1px solid var(--lq-glass-border);
+}
+.lq-page .ma-tag--coral { background: var(--lq-brand-coral); color: #fff; border-color: transparent; }
+
+/* ───────── Footer: plain, on the dark band (LiquidPage wraps it in .lq-dark) ───────── */
+.lq-page .footer { background: transparent; border-top: 0; padding-block: clamp(56px, 7vw, 96px) var(--lq-space-8); }
+.lq-page .footer .logo-tile { background: var(--lq-glass-fill-hover); border-color: var(--lq-glass-border); border-radius: var(--lq-radius-sm); }
+.lq-page .footer .ma-logo { color: var(--lq-brand-coral); }
+
+/* ───────── Fallbacks ───────── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lq-page :is(.ma-card, .how-step, .delivery-card, .builder, .mock, .dash, .story-results, .testimonial, .plan, .addon, .form-card, .aix-stage),
+  .lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare, .em-btn--primary, .ma-btn--primary) { background: var(--lq-surface-solid); }
+  .lq-page :is(.em-btn--primary, .ma-btn--primary):not(.ma-btn--bare) { background: var(--lq-surface-raised); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lq-page :is(.ma-card, .how-step, .delivery-card, .builder, .mock, .dash, .story-results, .testimonial, .plan, .addon, .form-card, .aix-stage),
+  .lq-page :is(.em-btn, .ma-btn):not(.ma-btn--bare, .em-btn--primary, .ma-btn--primary) {
+    background: var(--lq-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .lq-page :is(.em-btn--primary, .ma-btn--primary):not(.ma-btn--bare) { background: var(--lq-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lq-page .lq-backdrop { background-image: none; }
+}

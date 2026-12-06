@@ -10,7 +10,7 @@ import { Reveal } from '../../motion/Reveal'
 import { Booking } from '../../sections/Booking'
 import { DemoResult } from '../../sections/demo/DemoTable'
 import { CompareCard } from '../../sections/how/compare/CompareCard'
-import { compareIcons, scenes } from '../../sections/how/compare/registry'
+import { compareIcons, HIDDEN_COMPARE_ROWS, scenes } from '../../sections/how/compare/registry'
 import { SectionJump } from '../../ui/SectionJump'
 import type { JumpItem } from '../../ui/SectionJump'
 
@@ -122,7 +122,9 @@ export default function HowPage() {
 
       <TopicGroupHead id="compare" kicker={copy.compareGroup.kicker} title={how.compareTitle} lead={copy.compareGroup.lead} />
       {how.compare.map(([dim, traditional, mastery], index) => {
+        if (HIDDEN_COMPARE_ROWS.includes(index)) return null
         const Icon = compareIcons[index]
+        const shown = how.compare.slice(0, index).filter((_, i) => !HIDDEN_COMPARE_ROWS.includes(i)).length
         return (
           <TopicSection
             key={dim}
@@ -130,8 +132,8 @@ export default function HowPage() {
             kicker={dim}
             kickerIcon={Icon}
             title={mastery}
-            flip={index % 2 === 1}
-            band={index % 2 === 0}
+            flip={shown % 2 === 1}
+            band={shown % 2 === 0}
             figure={<SceneOnView index={index} />}
           >
             <p className="tp-was">
