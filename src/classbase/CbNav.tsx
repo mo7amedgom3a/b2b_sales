@@ -14,7 +14,7 @@ export function CbNav() {
   const headerRef = useRef<HTMLElement>(null)
   const { open, mounted, top, toggle, close } = useMobileMenu(headerRef)
   const active = useActiveSection(SECTION_IDS)
-  const { theme, toggle: toggleTheme } = useTheme()
+  const { theme, toggle: toggleTheme } = useTheme({ storageKey: 'cb-theme', fallback: 'light' })
 
   return (
     <header className="cb-header" ref={headerRef}>
