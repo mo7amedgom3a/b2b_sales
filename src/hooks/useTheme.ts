@@ -5,7 +5,7 @@ export type Theme = 'light' | 'dark'
 type ThemeOptions = {
   /** localStorage key; a page with its own default keeps its own key so `/` is unaffected. */
   storageKey?: string
-  /** Theme when nothing is stored: 'system' follows prefers-color-scheme. */
+  /** Theme when nothing is stored: light by default (client, 2026-12-08); 'system' follows prefers-color-scheme. */
   fallback?: Theme | 'system'
 }
 
@@ -17,7 +17,7 @@ function getInitialTheme(storageKey: string, fallback: Theme | 'system'): Theme 
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export function useTheme({ storageKey = 'ma-theme', fallback = 'system' }: ThemeOptions = {}) {
+export function useTheme({ storageKey = 'ma-theme', fallback = 'light' }: ThemeOptions = {}) {
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme(storageKey, fallback))
 
   useEffect(() => {
