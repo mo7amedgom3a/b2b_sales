@@ -17,16 +17,29 @@ function getInitialTheme(storageKey: string, fallback: Theme | 'system'): Theme 
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export function useTheme({ storageKey = 'ma-theme', fallback = 'light' }: ThemeOptions = {}) {
+/**
+ * `ma-theme-v2`: the old `ma-theme` key was written on every visit, so it holds the OS
+ * theme of anyone who came before light became the default (2026-12-08). Only a click on
+ * the toggle is saved now. Keep index.html's pre-paint script on the same key.
+ */
+export function useTheme({ storageKey = 'ma-theme-v2', fallback = 'light' }: ThemeOptions = {}) {
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme(storageKey, fallback))
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    window.localStorage.setItem(storageKey, theme)
-  }, [theme, storageKey])
+  }, [theme])
 
   return {
     theme,
-    toggle: () => setTheme((current) => (current === 'light' ? 'dark' : 'light')),
+    toggle: () =>
+      setTheme((current) => {
+        const next = current === 'light' ? 'dark' : 'light'
+        try {
+          window.localStorage.setItem(storageKey, next)
+        } catch {
+          /* private mode: the choice lasts for this page only */
+        }
+        return next
+      }),
   }
 }
