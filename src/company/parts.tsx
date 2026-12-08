@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { MessageCircle, Phone, Mail } from 'lucide-react'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import type { Rep } from './api'
+import { initials, whatsappLink } from './format'
+
+const YEAR = new Date().getFullYear()
+
+/** Types the text once (one text node, so Arabic stays connected); instant under reduced motion. */
+export function TypeIn({ text, className, delay = 350 }: { text: string; className?: string; delay?: number }) {
+  const reduce = usePrefersReducedMotion()
+  const [typed, setTyped] = useState({ text, count: 0 })
+  const count = reduce ? text.length : typed.text === text ? typed.count : 0
+  useEffect(() => {
+    if (reduce) return
+    let timer = 0
+    const start = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        setTyped((prev) => {
+          const n = prev.text === text ? prev.count : 0
+          if (n >= text.length) {
+            window.clearInterval(timer)
+            return prev
+          }
+          return { text, count: n + 1 }
+        })
+      }, Math.max(28, Math.min(70, 1100 / Math.max(text.length, 1))))
+    }, delay)
+    return () => {
+      window.clearTimeout(start)
+      window.clearInterval(timer)
+    }
+  }, [text, reduce, delay])
+  const done = count >= text.length
+  return (
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.slice(0, count)}
+        <span className={done ? 'cp-caret is-done' : 'cp-caret'} />
+      </span>
+    </span>
+  )
+}
+
+export function RepCard({ rep, message, tone = 'dark' }: { rep: Rep; message: string; tone?: 'dark' | 'light' }) {
+  const wa = whatsappLink(rep.whatsapp ?? rep.phone, message)
+  return (
+    <div className={`cp-rep cp-rep--${tone}`}>
+      <div className="cp-rep__who">
+        <span className="cp-rep__avatar" aria-hidden="true">
+          {initials(rep.name)}
+        </span>
+        <div>
+          <div className="cp-rep__label">{rep.title || 'خبير المبيعات'} المسؤول عن حسابكم</div>
+          <div className="cp-rep__name">{rep.name}</div>
+        </div>
+      </div>
+      <div className="cp-rep__actions">
+        {wa ? (
+          <a className="cp-btn cp-btn--coral" href={wa} target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={17} aria-hidden="true" /> واتساب
+          </a>
+        ) : null}
+        {rep.phone ? (
+          <a className="cp-btn cp-btn--ghost" href={`tel:${rep.phone.replace(/[^\d+]/g, '')}`}>
+            <Phone size={17} aria-hidden="true" /> اتصال
+          </a>
+        ) : null}
+        {!wa && !rep.phone && rep.email ? (
+          <a className="cp-btn cp-btn--ghost" href={`mailto:${rep.email}`}>
+            <Mail size={17} aria-hidden="true" /> البريد
+          </a>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+export function Shell({ children, tag }: { children: ReactNode; tag: string }) {
+  return (
+    <div className="cp" dir="rtl">
+      <header className="cp-top">
+        <div className="cp-wrap cp-top__inner">
+          <span className="cp-top__brand">
+            <svg className="ma-logo" width="132" height="15" role="img" aria-label="Mastery Academy">
+              <use href="#ma-logo" />
+            </svg>
+            <span className="cp-top__sub">أكاديمية المبيعات · الأعمال</span>
+          </span>
+          <span className="cp-top__tag">{tag}</span>
+        </div>
+      </header>
+      <main id="main">{children}</main>
+      <footer className="cp-foot">
+        <div className="cp-wrap cp-foot__inner">
+          <span>ماستري أكاديمي | الأعمال · جميع الحقوق محفوظة {YEAR}</span>
+          <span>هذه الصفحة خاصة بكم ولا تُشارك علنًا</span>
+        </div>
+      </footer>
+    </div>
+  )
+}

@@ -15,14 +15,18 @@ export const onRequest = async ({ request }: { request: Request }): Promise<Resp
   const url = new URL(request.url)
   const upstream = new URL(url.pathname + url.search, UPSTREAM)
 
+  // Personalized company pages (/api/v1/crm/pages/{hash}) are private to whoever holds the link
+  // and a revoked or refreshed page must change at once: never cache them at the edge.
+  const personal = url.pathname.startsWith('/api/v1/crm/pages/')
   const response = await fetch(upstream.toString(), {
     method: request.method,
     headers: { Accept: request.headers.get('Accept') ?? 'application/json' },
-    cf: { cacheTtl: 300, cacheEverything: true },
+    ...(personal ? {} : { cf: { cacheTtl: 300, cacheEverything: true } }),
   } as RequestInit)
 
   const headers = new Headers(response.headers)
   headers.delete('set-cookie')
-  headers.set('Cache-Control', 'public, max-age=300')
+  headers.set('Cache-Control', personal ? 'private, no-store' : 'public, max-age=300')
+  if (personal) headers.set('X-Robots-Tag', 'noindex, nofollow')
   return new Response(response.body, { status: response.status, headers })
 }

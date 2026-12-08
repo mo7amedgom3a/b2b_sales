@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "currency": "SAR", "unit_price": 1188, "vat_pct": 15,
+    "min_users": 5, "max_users": 500,
+    "tiers": [{"min": 5, "pct": 15}, {"min": 15, "pct": 20}, {"min": 50, "pct": 25}, {"min": 100, "pct": 30}],
+    "years": [{"years": 1, "pct": 0}, {"years": 2, "pct": 5}, {"years": 3, "pct": 10}],
+    "max_discount_pct": 40, "rep_max_pct": 10
+  },
+  "cases": [
+    {"name": "pdf_quote_4111", "users": 15, "years": 1, "rep": 0,
+     "expect": {"pct": 20, "gross": 17820, "discount": 3564, "net": 14256, "vat": 2138.4, "total": 16394.4, "total_display": 16395, "per_user_month": 79.2}},
+    {"name": "below_min_users", "users": 4, "years": 1, "rep": 0,
+     "expect": {"pct": 0, "gross": 4752, "discount": 0, "net": 4752, "vat": 712.8, "total": 5464.8, "total_display": 5465, "per_user_month": 99}},
+    {"name": "tier1_edge", "users": 14, "years": 1, "rep": 0,
+     "expect": {"pct": 15, "gross": 16632, "discount": 2494.8, "net": 14137.2, "vat": 2120.58, "total": 16257.78, "total_display": 16258, "per_user_month": 84.15}},
+    {"name": "tier3_two_years_rep5", "users": 50, "years": 2, "rep": 5,
+     "expect": {"pct": 35, "gross": 118800, "discount": 41580, "net": 77220, "vat": 11583, "total": 88803, "total_display": 88803, "per_user_month": 64.35}},
+    {"name": "cap_40", "users": 120, "years": 3, "rep": 10,
+     "expect": {"pct": 40, "gross": 427680, "discount": 171072, "net": 256608, "vat": 38491.2, "total": 295099.2, "total_display": 295100, "per_user_month": 59.4}},
+    {"name": "rep_over_max_clamped", "users": 15, "years": 1, "rep": 25,
+     "expect": {"pct": 30, "gross": 17820, "discount": 5346, "net": 12474, "vat": 1871.1, "total": 14345.1, "total_display": 14346, "per_user_month": 69.3}}
+  ]
+}

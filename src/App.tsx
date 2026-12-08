@@ -12,6 +12,18 @@ const DirectLanding = lazy(() => import('./landings/DirectLanding'))
 const LiquidPage = lazy(() => import('./liquid/LiquidPage'))
 /** Style sample: the homepage in the Classbase editorial-monochrome look (not indexed). */
 const ClassbasePage = lazy(() => import('./classbase/ClassbasePage'))
+/** Personalized company pages: /{slug}/{hash} (offer) and /{slug}/{hash}/onboarding (never indexed). */
+const CompanyPage = lazy(() => import('./company/CompanyPage'))
+
+/** `/{slug}/{12-char hash}[/onboarding]` → the hash and page kind, else null. */
+function companyRoute(path: string): { hash: string; kind: 'offer' | 'onboarding' } | null {
+  const parts = path.split('/').filter(Boolean)
+  if (parts.length === 2 && /^[A-Za-z0-9]{12}$/.test(parts[1])) return { hash: parts[1], kind: 'offer' }
+  if (parts.length === 3 && parts[2] === 'onboarding' && /^[A-Za-z0-9]{12}$/.test(parts[1])) {
+    return { hash: parts[1], kind: 'onboarding' }
+  }
+  return null
+}
 
 /** Indexed topic pages (see src/config/pages.json); each is its own chunk. */
 const topicRoutes: Record<string, ReturnType<typeof lazy>> = {
@@ -125,6 +137,15 @@ export default function App() {
     return (
       <Suspense fallback={<LandingFallback />}>
         <ClassbasePage />
+      </Suspense>
+    )
+  }
+
+  const company = companyRoute(path)
+  if (company) {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <CompanyPage hash={company.hash} kind={company.kind} />
       </Suspense>
     )
   }
