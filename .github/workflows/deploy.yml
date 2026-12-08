@@ -68,7 +68,7 @@ jobs:
 
       # Runtime secrets of the Pages Functions live in the Pages project, not in this build.
       # Sync them there from the repo secrets: the backend intake (URL + key) and the Bitrix
-      # fallback (support team's Bitrix24 app proxy).
+      # fallback (support team's Bitrix24 app proxy), and the REST Countries token.
       - name: Sync Pages Functions secrets
         if: github.event_name != 'pull_request'
         env:
@@ -76,6 +76,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BITRIX24_FALLBACK_WEBHOOK_URL: ${{ secrets.BITRIX24_FALLBACK_WEBHOOK_URL }}
           CRM_INTAKE_KEY: ${{ secrets.CRM_INTAKE_KEY }}
+          REST_COUNTRY_TOKEN: ${{ secrets.REST_COUNTRY_TOKEN }}
         run: |
           # BACKEND_URL is a plain [vars] entry in wrangler.toml: a secret with the same name
           # makes the Functions publish fail ("Binding name already in use"). Drop it if present.
@@ -84,7 +85,7 @@ jobs:
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
             --data '{"deployment_configs":{"production":{"env_vars":{"BACKEND_URL":null}}}}' > /dev/null
           # Leads go to the backend first (stored + CRM journey), then the Bitrix fallbacks.
-          for name in CRM_INTAKE_KEY BITRIX24_FALLBACK_WEBHOOK_URL; do
+          for name in CRM_INTAKE_KEY BITRIX24_FALLBACK_WEBHOOK_URL REST_COUNTRY_TOKEN; do
             value="${!name}"
             if [ -n "$value" ]; then
               printf '%s' "$value" | npx wrangler pages secret put "$name" --project-name mastery-b2b-sales
