@@ -4,7 +4,6 @@ import {
   Building2,
   IdCard,
   Mail,
-  Package,
   PenLine,
   Phone,
   Target,
@@ -68,7 +67,7 @@ const fieldIcons = {
   jobTitle: IdCard,
   sector: Briefcase,
   sectorOther: PenLine,
-  plan: Package,
+  plan: Users,
 } as const
 
 /**

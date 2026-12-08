@@ -47,13 +47,16 @@ export const SECTORS = [
 ] as const
 
 /**
- * Packages for the booking forms (label is what reaches the CRM). The visitor picks
- * one first, then types a team size inside its range (client, 2026-12-02).
+ * «عدد موظفي المبيعات وخدمة العملاء» bands for the booking forms (label is what reaches
+ * the CRM). Since 2026-12-08 the form asks the team size only, no package names, and
+ * offers «أقل من 10». Values keep the old package ids so the data-plan CTAs on /pricing
+ * still pre-select a band; the backend segments by `salesEmployees` when the label is new.
  */
 export const PLANS = [
-  { value: 'start', label: 'باقة انطلاق (10 – 49 موظفاً)', min: 10, max: 49 },
-  { value: 'growth', label: 'باقة نمو (50 – 99 موظفاً)', min: 50, max: 99 },
-  { value: 'lead', label: 'باقة ريادة (100 موظف فأكثر)', min: 100, max: 100000 },
+  { value: 'under10', label: 'أقل من 10 موظفين', min: 1, max: 9 },
+  { value: 'start', label: '10 – 49 موظفاً', min: 10, max: 49 },
+  { value: 'growth', label: '50 – 99 موظفاً', min: 50, max: 99 },
+  { value: 'lead', label: '100 موظف فأكثر', min: 100, max: 100000 },
 ] as const
 
 type Option = { readonly value: string; readonly label: string }
@@ -446,13 +449,13 @@ export function validateBooking(
 
   const plan = form.plan.trim()
   if (plan || planRequired) {
-    if (!plan) errors.plan = 'اختر الباقة التي تناسبك.'
-    else if (!planById(plan)) errors.plan = 'اختر باقة من القائمة.'
+    if (!plan) errors.plan = 'اختر عدد موظفي المبيعات وخدمة العملاء.'
+    else if (!planById(plan)) errors.plan = 'اختر عدداً من القائمة.'
     else if (/^\d+$/.test(sales)) {
       // The team size must sit inside the package's range (the server checks it too).
       const picked = planById(plan)
       const value = Number(sales)
-      if (picked && (value < picked.min || value > picked.max)) errors.salesEmployees = 'العدد خارج نطاق الباقة.'
+      if (picked && (value < picked.min || value > picked.max)) errors.salesEmployees = 'العدد خارج النطاق المختار.'
     }
   }
 
@@ -625,7 +628,7 @@ export function buildLeadFields(
     ADDRESS_COUNTRY_CODE: payload.country,
     UF_CRM_1763654826992: range?.label ?? '',
     COMMENTS: [
-      payload.plan ? `الباقة: ${payload.plan}` : `عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم: ${payload.salesEmployees}`,
+      payload.plan ? `عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم: ${payload.plan}` : `عدد موظفي المبيعات / خدمة العملاء المطلوب تدريبهم: ${payload.salesEmployees}`,
       payload.sector ? `القطاع: ${payload.sector}` : '',
       payload.jobTitle ? `المسمى الوظيفي: ${payload.jobTitle}` : '',
       payload.challenge ? `أبرز تحدٍ يريد حله: ${payload.challenge}` : '',

@@ -34,7 +34,8 @@ export const homeSections: SectionEntry[] = [
   { key: 'story', visible: true, numbered: true, Component: named(() => import('../sections/SuccessStory'), 'SuccessStory') },
   // Hidden: expert count already sits in Proof's stats.
   { key: 'trainers', visible: false, numbered: true, Component: named(() => import('../sections/Trainers'), 'Trainers') },
-  { key: 'pricing', visible: true, numbered: true, Component: named(() => import('../sections/Pricing'), 'Pricing') },
+  // Hidden (client, 2026-12-08): no prices on the home page; /pricing still has them.
+  { key: 'pricing', visible: false, numbered: true, Component: named(() => import('../sections/Pricing'), 'Pricing') },
   { key: 'faq', visible: true, numbered: true, Component: named(() => import('../sections/Faq'), 'Faq') },
   { key: 'booking', visible: true, numbered: false, Component: named(() => import('../sections/Booking'), 'Booking') },
 ]

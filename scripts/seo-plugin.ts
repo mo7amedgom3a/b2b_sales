@@ -66,7 +66,7 @@ export function buildJsonLd(siteUrl: string) {
       .filter((feature) => feature.included)
       .map((feature) => feature.label)
       .join('، '),
-    url: `${home}#pricing`,
+    url: `${siteUrl}/pricing`,
   }))
 
   return {

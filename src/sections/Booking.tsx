@@ -66,7 +66,7 @@ const fieldIcons = {
   country: Globe,
   sector: Briefcase,
   sectorOther: PenLine,
-  plan: Package,
+  plan: Users,
   website: Link2,
   jobTitle: IdCard,
   challenge: Goal,

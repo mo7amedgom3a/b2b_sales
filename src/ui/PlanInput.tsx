@@ -9,7 +9,7 @@ type PlanInputProps = {
   onChange: (value: string) => void
 }
 
-/** The package the visitor wants (pre-selected from the team size until they pick one). */
+/** The sales + customer-service team size band (a /pricing plan CTA pre-selects one). */
 export function PlanInput({ id, value, invalid, describedBy, onChange }: PlanInputProps) {
   return (
     <select
