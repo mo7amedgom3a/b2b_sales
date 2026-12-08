@@ -1,6 +1,7 @@
 import { readAttribution, readLastTouch } from './attribution'
 import { EMAIL_PATTERN } from './booking'
-import { identifyVisitor, readBehavior } from './tracking'
+import { isPrerender } from './prerender'
+import { TOPIC_BEHAVIOR, identifyVisitor, readBehavior, readIdentity } from './tracking'
 
 const VISITOR_SENT_KEY = 'mastery.visitor.sent.v1'
 
@@ -46,6 +47,55 @@ export function identifyKnownVisitor(rawEmail: string, source: 'hero' = 'hero'):
           window.localStorage.setItem(VISITOR_SENT_KEY, JSON.stringify([...sent, key].slice(-20)))
         } catch {
           /* storage blocked: may send again next time */
+        }
+      })
+      .catch(() => {
+        /* tracking is best effort */
+      })
+  } catch {
+    /* tracking is best effort */
+  }
+}
+
+const VISIT_SENT_KEY = 'mastery.visit.sent.v1'
+
+function today(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+/**
+ * A visitor we already know (hero email or booking) opened a topic page (/pricing, /paths, /how,
+ * /ai): tell the backend once per page per day. It scores intent and, for a lead who has not
+ * booked yet and is back on /pricing, asks the rep to call (A06). Fire-and-forget, never throws.
+ */
+export function reportTopicVisit(): void {
+  try {
+    if (isPrerender) return
+    const page = window.location.pathname.replace(/\/+$/, '') || '/'
+    if (!TOPIC_BEHAVIOR[page]) return
+    const email = readIdentity()
+    if (!email || !EMAIL_PATTERN.test(email)) return
+    let sent: Record<string, string> = {}
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(VISIT_SENT_KEY) ?? '{}') as unknown
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) sent = parsed as Record<string, string>
+    } catch {
+      sent = {}
+    }
+    const day = today()
+    if (sent[page] === day) return
+    void fetch('/api/visitors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email, source: 'page', page, behavior: readBehavior() }),
+      keepalive: true,
+    })
+      .then((response) => {
+        if (!response.ok) return
+        try {
+          window.localStorage.setItem(VISIT_SENT_KEY, JSON.stringify({ ...sent, [page]: day }))
+        } catch {
+          /* storage blocked: may send again */
         }
       })
       .catch(() => {

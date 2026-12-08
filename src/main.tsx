@@ -9,9 +9,11 @@ import App from './App.tsx'
 import { installAnchorScroll } from './lib/anchorScroll'
 import { captureAttribution } from './lib/attribution'
 import { markTopicVisit } from './lib/tracking'
+import { reportTopicVisit } from './lib/knownVisitor'
 
 captureAttribution()
 markTopicVisit()
+reportTopicVisit()
 installAnchorScroll()
 
 createRoot(document.getElementById('root')!).render(

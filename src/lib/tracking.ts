@@ -29,12 +29,44 @@ export function trackLead(source: string): void {
  * Tracking never affects the booking result.
  */
 export function identifyVisitor(email: string): void {
+  rememberIdentity(email)
   try {
     if (typeof window.vgo !== 'function' || !email) return
     window.vgo('setEmail', email.trim())
     window.vgo('process')
   } catch {
     /* tracking is best effort */
+  }
+}
+
+const IDENTITY_KEY = 'mastery.identity.v1'
+const IDENTITY_TTL_MS = 90 * 24 * 60 * 60 * 1000
+
+/** The email this browser gave us (hero box or booking), kept 90 days for first-party visit signals. */
+function rememberIdentity(email: string): void {
+  try {
+    const value = email.trim()
+    if (!value) return
+    window.localStorage.setItem(IDENTITY_KEY, JSON.stringify({ email: value, expires: Date.now() + IDENTITY_TTL_MS }))
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** The remembered email, or null (none, expired or storage blocked). */
+export function readIdentity(): string | null {
+  try {
+    const raw = window.localStorage.getItem(IDENTITY_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { email?: unknown; expires?: unknown } | null
+    if (!parsed || typeof parsed.email !== 'string') return null
+    if (typeof parsed.expires === 'number' && parsed.expires < Date.now()) {
+      window.localStorage.removeItem(IDENTITY_KEY)
+      return null
+    }
+    return parsed.email
+  } catch {
+    return null
   }
 }
 
@@ -119,7 +151,7 @@ export function markBehavior(code: string): void {
 }
 
 /** Topic pages that count as a visit signal (`visited_how`, …). */
-const TOPIC_BEHAVIOR: Record<string, string> = {
+export const TOPIC_BEHAVIOR: Record<string, string> = {
   '/how': 'visited_how',
   '/ai': 'visited_ai',
   '/paths': 'visited_paths',

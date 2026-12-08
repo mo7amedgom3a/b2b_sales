@@ -4,22 +4,32 @@ import type { LeadEnv } from './leads.ts'
 
 export type VisitorPayload = {
   email: string
-  source: 'hero'
+  source: 'hero' | 'page'
+  page?: string
   attribution?: Attribution
   lastTouch?: Attribution
   behavior?: string[]
 }
 
+/** Topic pages a known visitor's return is reported for (src/lib/knownVisitor.ts). */
+const TOPIC_PAGES = new Set(['/pricing', '/paths', '/how', '/ai'])
+
 export type VisitorResult =
   | { ok: true; via: 'backend' | 'skipped' }
   | { ok: false; error: 'bad_request' }
 
-/** Validates the hero «known visitor» body; throws on anything the page would not send. */
+/** Validates the hero «known visitor» body, or a known visitor's topic-page visit; throws on
+ * anything the page would not send. */
 export function parseVisitorPayload(raw: unknown): VisitorPayload {
   if (!raw || typeof raw !== 'object') throw new Error('INVALID_VISITOR')
   const record = raw as Record<string, unknown>
   const email = typeof record.email === 'string' ? record.email.trim() : ''
   if (!email || email.length > 254 || !EMAIL_PATTERN.test(email)) throw new Error('INVALID_VISITOR')
+  if (record.source === 'page') {
+    const page = typeof record.page === 'string' ? record.page : ''
+    if (!TOPIC_PAGES.has(page)) throw new Error('INVALID_VISITOR')
+    return { email, source: 'page', page, behavior: parseBehavior(record.behavior) }
+  }
   return {
     email,
     source: 'hero',
