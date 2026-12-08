@@ -7,10 +7,12 @@ import './styles/components.css'
 import './index.css'
 import App from './App.tsx'
 import { installAnchorScroll } from './lib/anchorScroll'
+import { installChunkReload } from './lib/chunkReload'
 import { captureAttribution } from './lib/attribution'
 import { markTopicVisit } from './lib/tracking'
 import { reportTopicVisit } from './lib/knownVisitor'
 
+installChunkReload()
 captureAttribution()
 markTopicVisit()
 reportTopicVisit()
