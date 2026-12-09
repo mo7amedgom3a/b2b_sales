@@ -6,6 +6,10 @@
  * it, mirroring the Vite dev/preview proxy. Read-only: GET/HEAD only.
  */
 const UPSTREAM = 'https://api.v3.emasteryacademy.com'
+// The ops dashboard saves the site config on the B2B backend (mounted at /_b2b until the
+// cutover), so that one path is read from there; everything else stays on the main API.
+const SITE_CONFIG_PATH = '/api/v1/b2b/site-config'
+const SITE_CONFIG_UPSTREAM = 'https://api.v3.emasteryacademy.com/_b2b'
 
 export const onRequest = async ({ request }: { request: Request }): Promise<Response> => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -13,13 +17,16 @@ export const onRequest = async ({ request }: { request: Request }): Promise<Resp
   }
 
   const url = new URL(request.url)
-  const upstream = new URL(url.pathname + url.search, UPSTREAM)
+  const upstream =
+    url.pathname === SITE_CONFIG_PATH
+      ? new URL(SITE_CONFIG_UPSTREAM + url.pathname + url.search)
+      : new URL(url.pathname + url.search, UPSTREAM)
 
   // Personalized company pages (/api/v1/crm/pages/{hash}) are private to whoever holds the link
   // and a revoked or refreshed page must change at once: never cache them at the edge.
   const personal = url.pathname.startsWith('/api/v1/crm/pages/')
   // The dashboard's site config (pixels, section order) should show up within a minute.
-  const ttl = url.pathname === '/api/v1/b2b/site-config' ? 60 : 300
+  const ttl = url.pathname === SITE_CONFIG_PATH ? 60 : 300
   const response = await fetch(upstream.toString(), {
     method: request.method,
     headers: { Accept: request.headers.get('Accept') ?? 'application/json' },
