@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { API_BASE } from './api'
 import { isPrerender } from './prerender'
+import { PREVIEW_MESSAGE, PREVIEW_READY, isSitePreview, previewOriginAllowed } from './preview'
 import { EMPTY_SITE_CONFIG, parseSiteConfig } from './siteConfigCore'
 import type { SiteConfig } from './siteConfigCore'
 
@@ -13,7 +14,9 @@ const PATH = '/api/v1/b2b/site-config'
 const STORAGE_KEY = 'ma-site-config:v1'
 const TIMEOUT_MS = 1500
 
-let current: SiteConfig = readStored() ?? EMPTY_SITE_CONFIG
+let current: SiteConfig = (isSitePreview ? null : readStored()) ?? EMPTY_SITE_CONFIG
+// In the dashboard preview the draft wins over the fetched (saved) config.
+let previewing = false
 let started: Promise<SiteConfig> | null = null
 const listeners = new Set<() => void>()
 
@@ -29,6 +32,10 @@ function readStored(): SiteConfig | null {
 
 function set(next: SiteConfig, raw: unknown): void {
   current = next
+  if (isSitePreview) {
+    listeners.forEach((listener) => listener())
+    return
+  }
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(raw))
   } catch {
@@ -52,7 +59,7 @@ export function loadSiteConfig(): Promise<SiteConfig> {
       })
       if (!response.ok) return current
       const raw: unknown = await response.json()
-      set(parseSiteConfig(raw), raw)
+      if (!previewing) set(parseSiteConfig(raw), raw)
     } catch {
       /* API down or slow: keep the build defaults / the stored answer */
     } finally {
@@ -76,4 +83,17 @@ function subscribe(listener: () => void): () => void {
 /** Re-renders when the boot fetch lands. The server/prerender snapshot is always the defaults. */
 export function useSiteConfig(): SiteConfig {
   return useSyncExternalStore(subscribe, () => current, () => EMPTY_SITE_CONFIG)
+}
+
+/** Dashboard preview: apply each draft the parent frame posts; tell it when we are listening. */
+export function installSitePreview(): void {
+  if (!isSitePreview) return
+  window.addEventListener('message', (event: MessageEvent) => {
+    if (!previewOriginAllowed(event.origin)) return
+    const data = event.data as { type?: unknown; config?: unknown } | null
+    if (!data || data.type !== PREVIEW_MESSAGE) return
+    previewing = true
+    set(parseSiteConfig(data.config), data.config)
+  })
+  window.parent.postMessage({ type: PREVIEW_READY }, '*')
 }

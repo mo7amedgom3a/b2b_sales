@@ -1,3 +1,4 @@
+import { isSitePreview } from './preview'
 import { BEHAVIOR_MAX, BEHAVIOR_PATTERN } from './booking'
 import { isPrerender } from './prerender'
 
@@ -78,8 +79,8 @@ export type TrackParams = Record<string, string | number | boolean>
  * ActiveCampaign needs nothing here: its site tracking already records the page views.
  */
 export function track(name: string, params: TrackParams = {}): void {
-  // The build-time snapshot (scripts/prerender.mjs) is not a visitor.
-  if (isPrerender) return
+  // The build-time snapshot (scripts/prerender.mjs) and the dashboard preview are not visitors.
+  if (isPrerender || isSitePreview) return
   try {
     window.dataLayer = window.dataLayer || []
     window.dataLayer.push({ event: name, ...params })

@@ -12,12 +12,19 @@ import { captureAttribution } from './lib/attribution'
 import { markTopicVisit } from './lib/tracking'
 import { reportTopicVisit } from './lib/knownVisitor'
 import { installPixels } from './lib/pixels'
+import { isSitePreview } from './lib/preview'
+import { installSitePreview } from './lib/siteConfig'
 
 installChunkReload()
-captureAttribution()
-installPixels()
-markTopicVisit()
-reportTopicVisit()
+if (isSitePreview) {
+  // Ops dashboard preview: drafts by postMessage, no pixels or beacons.
+  installSitePreview()
+} else {
+  captureAttribution()
+  installPixels()
+  markTopicVisit()
+  reportTopicVisit()
+}
 installAnchorScroll()
 
 createRoot(document.getElementById('root')!).render(

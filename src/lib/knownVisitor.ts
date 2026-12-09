@@ -1,3 +1,4 @@
+import { isSitePreview } from './preview'
 import { readAttribution, readLastTouch } from './attribution'
 import { EMAIL_PATTERN } from './booking'
 import { isPrerender } from './prerender'
@@ -21,6 +22,7 @@ function sentVisitors(): string[] {
  * tracking to the email. Never throws and never delays the hand-off to the booking form.
  */
 export function identifyKnownVisitor(rawEmail: string, source: 'hero' = 'hero'): void {
+  if (isSitePreview) return
   try {
     const email = rawEmail.trim()
     if (!email || email.length > 254 || !EMAIL_PATTERN.test(email)) return
