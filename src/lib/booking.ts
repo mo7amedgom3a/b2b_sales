@@ -379,7 +379,10 @@ export function prepareBooking(
   const complete: BookingForm = {
     ...form,
     phone: composePhone(dial, form.phone),
-    employees: plan ? (employeesBandFor(plan.min)?.value ?? '') : '',
+    // The company band (Bitrix «عدد الموظفين») from the sales-team floor: a company with
+    // 10+ sales staff has more than 10 employees, so 10 → «11 – 30», 50 → «51 – 100»,
+    // 100 → «101 – 500» (min itself would land one band low on every boundary).
+    employees: plan ? (employeesBandFor(plan.min + 1)?.value ?? '') : '',
     salesEmployees: plan ? String(plan.min) : '',
   }
   const errors = validateBooking(complete, { goalsRequired: goals })
