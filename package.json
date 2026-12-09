@@ -15,7 +15,8 @@
     "seo:lighthouse": "lhci autorun --config=lighthouserc.cjs",
     "seo:check": "npm run build && npm run seo:validate && npm run seo:lighthouse",
     "og:render": "node scripts/og/render.mjs",
-    "test:pricing": "node --experimental-strip-types --no-warnings scripts/test-pricing.mjs"
+    "test:pricing": "node --experimental-strip-types --no-warnings scripts/test-pricing.mjs",
+    "test:site-config": "node --experimental-strip-types --no-warnings --test scripts/test-site-config.mjs"
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",

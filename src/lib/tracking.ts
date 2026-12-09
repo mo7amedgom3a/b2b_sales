@@ -2,7 +2,7 @@ import { BEHAVIOR_MAX, BEHAVIOR_PATTERN } from './booking'
 import { isPrerender } from './prerender'
 
 /**
- * Conversion events for the ad pixels loaded in index.html (Meta Pixel via
+ * Conversion events for the ad pixels loaded by src/lib/pixels.ts (Meta Pixel via
  * VITE_META_PIXEL_IDS, Google tag via VITE_GTAG_IDS). Each call is a no-op when its
  * pixel is not loaded, and tracking never affects the booking result.
  */
@@ -25,7 +25,7 @@ export function trackLead(source: string): void {
 
 /**
  * Ties this browser's ActiveCampaign site-tracking history to the contact the backend
- * creates for the booking (index.html loads `vgo` when VITE_AC_ACCOUNT_ID is set).
+ * creates for the booking (src/lib/pixels.ts loads `vgo` when an AC account id is set).
  * Tracking never affects the booking result.
  */
 export function identifyVisitor(email: string): void {

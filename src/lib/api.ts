@@ -8,7 +8,7 @@ export const SITE_URL = 'https://www.emasteryacademy.com'
 const isProductionSite =
   typeof window !== 'undefined' && window.location.origin === SITE_URL
 
-const API_BASE = isProductionSite ? 'https://api.v3.emasteryacademy.com' : ''
+export const API_BASE = isProductionSite ? 'https://api.v3.emasteryacademy.com' : ''
 const cache = new Map<string, Promise<unknown>>()
 
 async function getJson<T>(path: string): Promise<T> {

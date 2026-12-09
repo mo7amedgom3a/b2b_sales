@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { homeSections } from './config/sections'
+import { useSiteConfig } from './lib/siteConfig'
+import { applySiteSections, numberSections } from './lib/siteConfigCore'
 import { track } from './lib/tracking'
 import { useScrollFx } from './motion/useScrollFx'
 
@@ -48,14 +50,6 @@ function useSectionViews(rootRef: RefObject<HTMLDivElement | null>) {
   }, [rootRef])
 }
 
-/** Visible sections with their running SecHead number ('01', '02', …), fixed at load. */
-const visible = homeSections
-  .filter((section) => section.visible)
-  .map((section, _, list) => {
-    const position = list.filter((item) => item.numbered).indexOf(section)
-    return { ...section, sectionIndex: position >= 0 ? String(position + 1).padStart(2, '0') : undefined }
-  })
-
 /**
  * Everything below the hero is one deferred chunk, so the first paint only pays for the hero.
  * Each section is its own lazy chunk; there is deliberately no Suspense here, so the page
@@ -64,6 +58,9 @@ const visible = homeSections
  */
 export default function Below() {
   const rootRef = useRef<HTMLDivElement>(null)
+  // Build order first (prerender + first paint), then the dashboard's order once it arrives.
+  const { sections } = useSiteConfig()
+  const visible = useMemo(() => numberSections(applySiteSections(homeSections, sections)), [sections])
   useScrollFx(rootRef)
   useSectionViews(rootRef)
 

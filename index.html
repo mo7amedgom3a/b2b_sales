@@ -51,62 +51,12 @@
     <!-- JSON-LD graph built from src/content/ar.ts by scripts/seo-plugin.ts -->
     <!--seo:jsonld-->
 
-    <!-- Meta Pixel (VITE_META_PIXEL_IDS, comma-separated) and Google tag (VITE_GTAG_IDS,
-         comma-separated G-/AW- ids). Each is skipped when its ids are not set and during the
-         prerender snapshot. Bookings send Lead / generate_lead from src/lib/tracking.ts. -->
-    <script>
-      (function (w, d, ids) {
-        if (!ids || ids.charAt(0) === '%' || w.__PRERENDER__) return
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(w, d,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        ids.split(',').forEach(function (id) {
-          id = id.trim()
-          if (id) w.fbq('init', id)
-        })
-        w.fbq('track', 'PageView')
-      })(window, document, '%VITE_META_PIXEL_IDS%')
-    </script>
-    <script>
-      (function (w, d, ids) {
-        if (!ids || ids.charAt(0) === '%' || w.__PRERENDER__) return
-        var list = ids.split(',').map(function (id) { return id.trim() }).filter(Boolean)
-        if (!list.length) return
-        var s = d.createElement('script')
-        s.async = true
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(list[0])
-        d.head.appendChild(s)
-        w.dataLayer = w.dataLayer || []
-        w.gtag = function () { w.dataLayer.push(arguments) }
-        w.gtag('js', new Date())
-        list.forEach(function (id) { w.gtag('config', id) })
-      })(window, document, '%VITE_GTAG_IDS%')
-    </script>
+    <!-- Meta Pixel, Google tag and ActiveCampaign site tracking load at runtime from
+         src/lib/pixels.ts (dashboard site config, else VITE_META_PIXEL_IDS / VITE_GTAG_IDS /
+         VITE_AC_ACCOUNT_ID). -->
   </head>
   <body class="ma-page">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- ActiveCampaign Site Tracking (VITE_AC_ACCOUNT_ID). Skipped when the id is not set and
-         during the prerender snapshot. Bookings call vgo('setEmail') in src/lib/submitBooking.ts. -->
-    <script>
-      (function (w, d, account) {
-        if (!account || account.charAt(0) === '%' || w.__PRERENDER__) return
-        w.visitorGlobalObjectAlias = 'vgo'
-        w.vgo = w.vgo || function () { (w.vgo.q = w.vgo.q || []).push(arguments) }
-        w.vgo.l = new Date().getTime()
-        var s = d.createElement('script')
-        s.src = 'https://diffuser-cdn.app-us1.com/diffuser/diffuser.js'
-        s.async = true
-        d.body.appendChild(s)
-        w.vgo('setAccount', account)
-        w.vgo('setTrackByDefault', true)
-        w.vgo('process')
-      })(window, document, '%VITE_AC_ACCOUNT_ID%')
-    </script>
   </body>
 </html>

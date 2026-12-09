@@ -11,9 +11,11 @@ import { installChunkReload } from './lib/chunkReload'
 import { captureAttribution } from './lib/attribution'
 import { markTopicVisit } from './lib/tracking'
 import { reportTopicVisit } from './lib/knownVisitor'
+import { installPixels } from './lib/pixels'
 
 installChunkReload()
 captureAttribution()
+installPixels()
 markTopicVisit()
 reportTopicVisit()
 installAnchorScroll()
