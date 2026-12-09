@@ -116,6 +116,12 @@ function firstTouchStorage(): Storage | null {
   return storageFor('local') ?? storageFor('session')
 }
 
+/** A touch that names a channel: campaign params, a click id or an external referrer. */
+function isAttributable(value: Attribution): boolean {
+  const record = value as Record<string, unknown>
+  return [...CAMPAIGN_PARAMS, ...CLICK_IDS, 'referrer'].some((key) => typeof record[key] === 'string' && record[key] !== '')
+}
+
 /** Call once at startup: records the first touch (once per 90 days) and refreshes the last touch. */
 export function captureAttribution(): void {
   try {
@@ -129,8 +135,13 @@ export function captureAttribution(): void {
       captured_at: new Date().toISOString(),
     }
 
+    // First touch = the first *attributable* visit: a direct one (no campaign params, click
+    // id or external referrer, e.g. a typed URL or a shared company page link) is replaced
+    // by the first campaign / referral visit, so ads are not credited to "direct".
     const first = firstTouchStorage()
-    if (!readStored(first, FIRST_KEY)) writeStored(first, FIRST_KEY, readLegacy() ?? record)
+    const stored = readStored(first, FIRST_KEY)
+    if (!stored) writeStored(first, FIRST_KEY, readLegacy() ?? record)
+    else if ((hasCampaign || referrer) && !isAttributable(stored)) writeStored(first, FIRST_KEY, record)
 
     // A plain internal navigation (no campaign, no external referrer) keeps the last touch.
     const session = storageFor('session')
