@@ -5,22 +5,35 @@
  * page calls `/api/...` on its own host (see src/lib/api.ts) and this forwards
  * it, mirroring the Vite dev/preview proxy. Read-only: GET/HEAD only.
  */
-const UPSTREAM = 'https://api.v3.emasteryacademy.com'
-// The ops dashboard saves the site config on the B2B backend (mounted at /_b2b until the
-// cutover), so that one path is read from there; everything else stays on the main API.
-const SITE_CONFIG_PATH = '/api/v1/b2b/site-config'
-const SITE_CONFIG_UPSTREAM = 'https://api.v3.emasteryacademy.com/_b2b'
+// Upstreams come from Pages variables, so the B2B cutover is a variable change, not a deploy.
+//   CATALOG_UPSTREAM      the B2C API: catalog, search, everything not listed below
+//   B2B_UPSTREAM          Sales Academy paths (/api/v1/b2b/*, /api/v1/crm/*): the B2B backend
+//   SITE_CONFIG_UPSTREAM  the dashboard's site config, already on the B2B backend
+type Env = { CATALOG_UPSTREAM?: string; B2B_UPSTREAM?: string; SITE_CONFIG_UPSTREAM?: string }
 
-export const onRequest = async ({ request }: { request: Request }): Promise<Response> => {
+const DEFAULT_CATALOG = 'https://api.v3.emasteryacademy.com'
+const DEFAULT_B2B = 'https://api.b2b.emasteryacademy.com'
+const DEFAULT_SITE_CONFIG = 'https://api.b2b.emasteryacademy.com'
+const SITE_CONFIG_PATH = '/api/v1/b2b/site-config'
+
+const base = (value: string | undefined, fallback: string) => (value?.trim() || fallback).replace(/\/+$/, '')
+
+/** Which API serves this path (an upstream may carry a path prefix, e.g. https://api.v3…/_b2b). */
+export function upstreamFor(pathname: string, env: Env): string {
+  if (pathname === SITE_CONFIG_PATH) return base(env.SITE_CONFIG_UPSTREAM, DEFAULT_SITE_CONFIG)
+  if (pathname.startsWith('/api/v1/b2b/') || pathname.startsWith('/api/v1/crm/')) {
+    return base(env.B2B_UPSTREAM, DEFAULT_B2B)
+  }
+  return base(env.CATALOG_UPSTREAM, DEFAULT_CATALOG)
+}
+
+export const onRequest = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
   }
 
   const url = new URL(request.url)
-  const upstream =
-    url.pathname === SITE_CONFIG_PATH
-      ? new URL(SITE_CONFIG_UPSTREAM + url.pathname + url.search)
-      : new URL(url.pathname + url.search, UPSTREAM)
+  const upstream = new URL(upstreamFor(url.pathname, env ?? {}) + url.pathname + url.search)
 
   // Personalized company pages (/api/v1/crm/pages/{hash}) are private to whoever holds the link
   // and a revoked or refreshed page must change at once: never cache them at the edge.

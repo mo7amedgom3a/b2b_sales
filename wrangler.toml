@@ -7,4 +7,9 @@ compatibility_date = "2026-11-01"
 # the /docs page is documentation, not an endpoint. Secrets (CRM_INTAKE_KEY,
 # REST_COUNTRY_TOKEN, BITRIX24_WEBHOOK_URL) belong in Pages secrets, not here.
 [vars]
-BACKEND_URL = "https://api.v3.emasteryacademy.com"
+# Lead intake, visitor and page-view posts go to the B2B backend (own server since the
+# 2026-12-10 cutover). api.v3 still forwards these paths, for old links and cached pages.
+BACKEND_URL = "https://api.b2b.emasteryacademy.com"
+CATALOG_UPSTREAM = "https://api.v3.emasteryacademy.com"
+B2B_UPSTREAM = "https://api.b2b.emasteryacademy.com"
+SITE_CONFIG_UPSTREAM = "https://api.b2b.emasteryacademy.com"
