@@ -6,6 +6,7 @@ import { HeroEmailCta } from './HeroEmailCta'
 import { HeroRotator } from './HeroRotator'
 import { HeroVideoFrame, HeroVideoSpeakers } from './HeroVideo'
 import { HeroVisual } from './HeroVisual'
+import { SectionCta } from '../../ui/SectionCta'
 
 /**
  * One pinned stage. First screen: the claim, the CTA and the whole product
@@ -132,6 +133,7 @@ export function Hero() {
             </div>
             <div className="ma-container hero__speakers">
               <HeroVideoSpeakers />
+              <SectionCta place="hero_film" className="section-cta--hero" />
             </div>
           </div>
         </div>

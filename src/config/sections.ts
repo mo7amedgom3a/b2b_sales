@@ -37,5 +37,12 @@ export const homeSections: SectionEntry[] = [
   // Hidden (client, 2026-12-08): no prices on the home page; /pricing still has them.
   { key: 'pricing', visible: false, numbered: true, Component: named(() => import('../sections/Pricing'), 'Pricing') },
   { key: 'faq', visible: true, numbered: true, Component: named(() => import('../sections/Faq'), 'Faq') },
+  // Moved down from the proof band (manager, 2026-12-13).
+  {
+    key: 'accreditations',
+    visible: true,
+    numbered: false,
+    Component: named(() => import('../sections/proof/AccreditationsBand'), 'AccreditationsBand'),
+  },
   { key: 'booking', visible: true, numbered: false, Component: named(() => import('../sections/Booking'), 'Booking') },
 ]

@@ -15,6 +15,11 @@ type Options = {
   onStep: (index: number) => void
   /** Reuse a ref the block already has (e.g. its in-view ref) as the pinned element. */
   pinRef?: RefObject<HTMLElement | null>
+  /**
+   * False keeps the plain tabs (timer + tap) on every screen, as on phones.
+   * The home How and Compare blocks pass false (2026-12-13: no scroll-pinned tabs).
+   */
+  scrollDriven?: boolean
 }
 
 /**
@@ -27,7 +32,7 @@ type Options = {
  *
  * Render: <div ref={trackRef} style={trackStyle}><div ref={pinRef} style={pinStyle}>…</div></div>
  */
-export function useScrollSteps<T extends HTMLElement = HTMLDivElement>({ count, onStep, pinRef: sharedPin }: Options) {
+export function useScrollSteps<T extends HTMLElement = HTMLDivElement>({ count, onStep, pinRef: sharedPin, scrollDriven = true }: Options) {
   const reduce = useReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
   const ownPin = useRef<T>(null)
@@ -76,7 +81,7 @@ export function useScrollSteps<T extends HTMLElement = HTMLDivElement>({ count, 
   }, [pinRef])
 
   // Only the screen decides (never the content), so the layout cannot flip mid-scroll.
-  const enabled = wide && !reduce && box.pinH > 0 && count > 1
+  const enabled = scrollDriven && wide && !reduce && box.pinH > 0 && count > 1
   const stepPx = Math.round(box.vh * STEP_VH)
   const distance = stepPx * count
   // A tab taller than the room under the header scales the whole block down to fit.

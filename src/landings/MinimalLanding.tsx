@@ -12,6 +12,7 @@ import { LandingHero } from './LandingHero'
 import { LandingNav } from './LandingNav'
 import { SuccessBand } from './SuccessBand'
 import { useLandingMeta } from './useLandingMeta'
+import { AccreditationsBand } from '../sections/proof/AccreditationsBand'
 
 const navLinks = [
   { label: 'الفجوات', href: '#problem' },
@@ -55,6 +56,7 @@ export default function MinimalLanding() {
         <HowSection />
         <ManageAcademy />
         <SuccessBand />
+        <AccreditationsBand />
         <Booking />
       </main>
       <Footer links={footerLinks} />

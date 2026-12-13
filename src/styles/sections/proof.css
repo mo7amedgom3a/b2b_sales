@@ -16,54 +16,41 @@
 }
 .proof__sub { margin: 10px 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
 
-/* Numbers: one rounded strip, four cells split by hairlines */
+/* Numbers: plain figures, no boxes or icons (manager, 2026-12-13). A short
+   coral rule over each number; hairlines between them on wide screens. */
 .proof__stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-block-start: clamp(32px, 4vw, 48px);
-  border: 1px solid var(--line);
-  border-radius: calc(var(--radius-soft) + 8px);
-  overflow: hidden;
 }
 .proof-stat {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: clamp(22px, 2.6vw, 32px) 18px;
-  text-align: center;
-  transition: background-color .25s var(--ease-out);
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px clamp(16px, 2.4vw, 32px);
+  text-align: start;
 }
 .proof-stat + .proof-stat { border-inline-start: 1px solid var(--line); }
-.proof-stat:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
-.proof-stat__chip {
-  --tone: var(--coral);
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
-  transition: transform .25s var(--ease-out);
+.proof-stat::before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  margin-block-end: 6px;
+  border-radius: 2px;
+  background: var(--coral);
 }
-.proof-stat__chip svg { width: 18px; height: 18px; }
-.proof-stat:hover .proof-stat__chip { transform: rotate(-8deg) scale(1.08); }
-.proof-stat__chip--coral { --tone: var(--coral); }
-.proof-stat__chip--yellow { --tone: var(--yellow); }
-.proof-stat__chip--purple { --tone: var(--lilac); }
-.proof-stat__chip--sky { --tone: var(--sky); }
 .proof-stat__value {
   display: block;
   font-family: var(--font-arabic);
-  font-size: clamp(32px, 3.6vw, 48px);
+  font-size: clamp(30px, 3.2vw, 44px);
   line-height: 1;
   font-weight: 700;
   letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-.proof-stat__label { color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.proof-stat__label { color: var(--text-muted); font-size: 14px; line-height: 22px; }
 
 /* Logos: mono assets inked on light, left off-white on dark; edges fade out */
 .proof__belt {
@@ -130,14 +117,12 @@
 }
 @media (max-width: 767px) {
   .proof__belt { margin-block-start: 32px; }
-  .proof__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .proof-stat { padding: 22px 12px; }
+  .proof__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+  .proof-stat { padding: 0 4px; }
   .proof-stat + .proof-stat { border-inline-start: 0; }
-  .proof-stat:nth-child(even) { border-inline-start: 1px solid var(--line); }
-  .proof-stat:nth-child(n + 3) { border-block-start: 1px solid var(--line); }
+  .proof-stat__label { font-size: 13px; line-height: 20px; }
   .proof-logo { height: 56px; }
   .proof-logo img { max-height: 36px; max-width: 116px; }
-  .accreditations { margin-block-start: 44px; }
 }
 @media (max-width: 479px) {
   .accreditations__list { grid-template-columns: 1fr; }

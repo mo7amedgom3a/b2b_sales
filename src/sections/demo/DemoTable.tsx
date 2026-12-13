@@ -369,6 +369,8 @@ export function DemoTable({ frameClassName }: { frameClassName?: string } = {}) 
   const goToRef = useRef<(index: number) => void>(() => {})
   const scroll = useScrollSteps({
     count: heroDemoSteps.length,
+    // Plain auto-advancing tabs on every screen: no pinned scroll-through (2026-12-13).
+    scrollDriven: false,
     onStep: useCallback((index: number) => goToRef.current(index), []),
   })
   // Scene = type the question → answer. Each tab lasts one typed prompt + its read time.

@@ -24,6 +24,7 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { cn } from '../../lib/cx'
 import { GlassText } from '../../motion/GlassText'
 import { useInViewAutoplay } from '../../motion/useInViewAutoplay'
+import { SectionCta } from '../../ui/SectionCta'
 
 type Group = (typeof gaps.groups)[number]
 type GroupKey = Group['key']
@@ -341,6 +342,7 @@ export function Gaps(_props: { sectionIndex?: string } = {}) {
             {gaps.closeLead} <em>{gaps.closeMark}</em>
           </span>
         </p>
+        <SectionCta place="gaps" className="section-cta--after-close" />
       </div>
     </section>
   )

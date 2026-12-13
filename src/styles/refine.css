@@ -1,0 +1,62 @@
+/* ---------- Manager review, 2026-12-13 (loaded last) ----------
+   1. Smaller type: display titles step down, most on phones.
+   2. Section CTAs (src/ui/SectionCta.tsx).
+   3. The accreditations band, now lower on the page. */
+
+/* 1. Type scale */
+.hero__title { font-size: clamp(34px, 4.4vw, 54px); }
+.gaps-head__title { font-size: clamp(30px, 3.6vw, 48px); }
+.gaps-pain h3 { font-size: clamp(22px, 2.2vw, 32px); }
+.gaps-pain.is-outcome h3 { font-size: clamp(26px, 2.8vw, 40px); }
+.booking__title { font-size: clamp(28px, 3.4vw, 44px); }
+
+@media (max-width: 767px) {
+  body.ma-page[dir="rtl"] { font-size: 16px; line-height: 26px; }
+  .ma-sechead__title { font-size: 25px; }
+  [dir="rtl"] .ma-sechead__title { line-height: 38px; }
+  .ma-sechead__lead { font-size: 15px; line-height: 25px; }
+  .hero__title { font-size: clamp(27px, 7.6vw, 34px); }
+  .gaps-head__title { font-size: 27px; }
+  .gaps-pain h3 { font-size: 20px; }
+  .gaps-pain.is-outcome h3 { font-size: 23px; }
+  .gaps__close { font-size: 18px; }
+  .proof__label { font-size: 20px; }
+  .booking__title { font-size: 27px; }
+  .story-result__value { font-size: 26px; }
+  .hero-video__title { font-size: 22px; }
+}
+
+/* 2. Section CTA */
+.section-cta {
+  display: flex;
+  justify-content: center;
+  margin-block-start: clamp(28px, 3.6vw, 44px);
+}
+.section-cta__btn { gap: 10px; min-height: 52px; padding-inline: 28px; font-weight: 700; }
+.section-cta__btn svg { width: 18px; height: 18px; transition: transform .25s var(--ease-out); }
+.section-cta__btn:hover svg { transform: translateX(-3px); }
+.section-cta--after-close { margin-block-start: 24px; }
+/* In the hero, under the speakers; the pinned stage has little room, so it is tighter. */
+.hero__speakers { flex-direction: column; align-items: center; gap: clamp(12px, 1.8svh, 20px); }
+.section-cta--hero { margin-block-start: 0; }
+.section-cta--hero .section-cta__btn { min-height: 46px; }
+/* The film frame's height budget also has to fit the button now (was 200px for title + speakers). */
+@media (min-width: 768px) {
+  .hero__cinema .hero-video__glow {
+    --frame-w: min(1040px, calc(100vw - 48px), calc((100svh - var(--header-h) - 270px) * 16 / 9));
+  }
+}
+@media (max-width: 599px) {
+  .section-cta__btn { width: 100%; justify-content: center; }
+  .section-cta--hero { width: 100%; }
+}
+
+/* 3. Accreditations band */
+.accr-band .accreditations { margin-block-start: 0; }
+
+/* 4. Home AI section as tabs (src/sections/AI.tsx → AiTabs) */
+.aix-tabs { margin-block-start: clamp(22px, 3vw, 34px); }
+.aix-tabs__rail { max-width: 640px; margin: 0 auto clamp(16px, 2vw, 22px); }
+.aix-tabs__panel { animation: aix-tab-in .45s var(--ease-out) both; }
+@keyframes aix-tab-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .aix-tabs__panel { animation: none; } }

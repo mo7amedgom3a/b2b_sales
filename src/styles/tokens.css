@@ -18,7 +18,7 @@
   --white: #ffffff;
   --black: #000000;
   --surface: #ffffff;
-  --surface-alt: #fffeeb;
+  --surface-alt: #f5f5f7; /* neutral (manager, 2026-12-13: no yellow background) */
   --text: #17161b;
   --text-muted: rgba(23,22,27,0.64);
   --line: rgba(23,22,27,0.16);

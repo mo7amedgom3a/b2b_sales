@@ -34,9 +34,10 @@ export function CompareProcess() {
   const [run, setRun] = useState(0)
   const [held, setHeld] = useState(false)
   const holdTimer = useRef(0)
-  // Desktop: scrolling walks through the dimensions while the block stays pinned.
+  // Plain auto-advancing tabs on every screen: no pinned scroll-through (2026-12-13).
   const scroll = useScrollSteps({
     count: HOME_ROWS.length,
+    scrollDriven: false,
     pinRef: ref,
     onStep: useCallback((index: number) => {
       setHeld(false)

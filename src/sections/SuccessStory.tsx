@@ -8,6 +8,7 @@ import { Tag } from '../ui/Tag'
 import { InlineVideo } from '../ui/InlineVideo'
 import { MonoLogo } from '../ui/MonoLogo'
 import { markBehavior, track } from '../lib/tracking'
+import { SectionCta } from '../ui/SectionCta'
 
 export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } = {}) {
   const [playing, setPlaying] = useState(false)
@@ -81,10 +82,25 @@ export function SuccessStory({ sectionIndex = '09' }: { sectionIndex?: string } 
         <div className="testimonials">
           <TestimonialCarousel />
         </div>
+
+        <SectionCta place="stories" />
       </div>
     </section>
   )
 }
+
+type Testimonial = {
+  quote: string
+  name: string
+  role: string
+  initial: string
+  tone: string
+  company?: string
+  logo?: string
+}
+
+/** Typed loosely so a future entry without a company logo still gets the initials avatar. */
+const testimonials: readonly Testimonial[] = story.testimonials
 
 /**
  * «آراء عملاء آخرين»: a row of cards moved one at a time by the arrows (and by swipe or
@@ -166,20 +182,20 @@ function TestimonialCarousel() {
         aria-label={story.testimonialsTitle}
         tabIndex={0}
       >
-        {story.testimonials.map((item, index) => (
+        {testimonials.map((item, index) => (
           <article
             className="testimonial"
             key={item.name}
             aria-roledescription="slide"
-            aria-label={`${index + 1} من ${story.testimonials.length}`}
+            aria-label={`${index + 1} من ${testimonials.length}`}
           >
             <span className="testimonial__mark" aria-hidden="true">
               <Quote />
             </span>
             <p className="testimonial__quote">{item.quote}</p>
             <div className="testimonial__person">
-              {'logo' in item ? (
-                <MonoLogo className="testimonial__logo" src={item.logo} label={item.company} />
+              {item.logo ? (
+                <MonoLogo className="testimonial__logo" src={item.logo} label={item.company ?? item.name} />
               ) : (
                 <Avatar initial={item.initial} tone={item.tone} size={36} />
               )}

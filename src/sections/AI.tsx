@@ -17,18 +17,18 @@ import {
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ai, demoPeople, visibleAiTabs } from '../content/ar'
 import { formatNumber } from '../lib/format'
 import { cn } from '../lib/cx'
 import { useDemoSequence } from '../motion/useDemoSequence'
 import { useInViewAutoplay } from '../motion/useInViewAutoplay'
-import { useStackScroll } from '../motion/useStackScroll'
 import { TypewriterChars } from '../motion/TypewriterText'
 import { Avatar } from '../ui/Avatar'
 import { LearnMore } from '../ui/LearnMore'
 import { markBehavior, track } from '../lib/tracking'
 import { SecHead } from '../ui/SecHead'
+import { TabRail } from '../ui/TabRail'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const face = (n: number) => `/assets/avatars/a${String(n).padStart(2, '0')}.webp`
@@ -529,20 +529,12 @@ type Tab = (typeof ai.tabs)[number]
  * pushing it back a step (see useStackScroll). Each demo plays only while its card is on screen.
  */
 export function AI({ sectionIndex = '07' }: { sectionIndex?: string } = {}) {
-  const stackRef = useStackScroll<HTMLDivElement>()
-
   return (
     <section className="section ai aix" id="ai">
       <div className="ma-container">
         <SecHead index={sectionIndex} title={ai.title} lead={ai.lead} icon={Bot} />
 
-        <div className="aix-stack" ref={stackRef}>
-          {visibleAiTabs.map((tab, index) => (
-            <div className="aix-stack__item" style={{ '--i': index } as CSSProperties} key={tab.id}>
-              <AiStackCard tab={tab} index={index} total={visibleAiTabs.length} />
-            </div>
-          ))}
-        </div>
+        <AiTabs />
 
         <p className="ai__extra">
           <Quote size={14} aria-hidden="true" className="ai__extra-icon" />
@@ -555,38 +547,77 @@ export function AI({ sectionIndex = '07' }: { sectionIndex?: string } = {}) {
   )
 }
 
-function AiStackCard({ tab, index, total }: { tab: Tab; index: number; total: number }) {
-  const { ref, paused } = useInViewAutoplay<HTMLElement>({ threshold: 0.4 })
+const railItems = visibleAiTabs.map((tab) => ({ key: tab.id, label: tab.label, Icon: tabIcons[tab.id] }))
+
+/**
+ * The AI demos as tabs (2026-12-13: «كوتش الدرس» and «أدر أكاديميتك»). Each tab
+ * plays its demo once, its bar under the tab filling with the demo, then hands
+ * over to the next; a tap jumps straight to a tab. Plays only while on screen.
+ */
+function AiTabs() {
+  const { ref, paused } = useInViewAutoplay<HTMLDivElement>({ threshold: 0.3 })
+  const [active, setActive] = useState(0)
+  const [progress, setProgress] = useState(0)
   const [model, setModel] = useState<ModelId>('claude')
-  const onCycle = useCallback(() => {}, [])
-  const onProgress = useCallback((_value: number) => {}, [])
+  const tab = visibleAiTabs[active] ?? visibleAiTabs[0]
+
+  const onCycle = useCallback(() => {
+    setProgress(0)
+    setActive((index) => (index + 1) % visibleAiTabs.length)
+  }, [])
+  const onProgress = useCallback((value: number) => setProgress(value), [])
   const onModel = useCallback((id: ModelId) => setModel(id), [])
-  const mockProps = { paused, onCycle, onProgress }
-  const Icon = tabIcons[tab.id]
-  const titleId = `aix-card-${tab.id}`
-  // The cards have no tabs any more: the first click inside a card's demo counts as opening it.
-  const clickedRef = useRef(false)
-  const onCardClick = () => {
-    if (clickedRef.current) return
-    clickedRef.current = true
-    track('ai_tab_click', { tab: tab.id })
+  const select = (index: number) => {
+    track('ai_tab_click', { tab: visibleAiTabs[index]?.id ?? '' })
     markBehavior('visited_ai')
+    setProgress(0)
+    setActive(index)
   }
 
   return (
-    <article className="aix-stage aix-stack__card" ref={ref} aria-labelledby={titleId} onClickCapture={onCardClick}>
-      <div className="aix-stack__tag">
-        <span className="aix-stack__icon" aria-hidden="true">
-          <Icon />
-        </span>
-        {tab.label}
-        <span className="aix-stack__count" dir="ltr" aria-hidden="true">
-          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-        </span>
-      </div>
+    <div className="aix-tabs" ref={ref}>
+      {visibleAiTabs.length > 1 ? (
+        <TabRail
+          className="aix-tabs__rail"
+          id="aix"
+          label="أدوات الذكاء الاصطناعي"
+          controls="aix-panel"
+          items={railItems}
+          active={active}
+          onSelect={select}
+          timer={{ progress, paused }}
+        />
+      ) : null}
+      <AiTabPanel
+        key={tab.id}
+        tab={tab}
+        model={model}
+        mockProps={{ paused, onCycle, onProgress }}
+        onModel={onModel}
+        labelledBy={`aix-tab-${active}`}
+      />
+    </div>
+  )
+}
+
+function AiTabPanel({
+  tab,
+  model,
+  mockProps,
+  onModel,
+  labelledBy,
+}: {
+  tab: Tab
+  model: ModelId
+  mockProps: MockProps
+  onModel: (id: ModelId) => void
+  labelledBy: string
+}) {
+  return (
+    <article className="aix-stage aix-tabs__panel" id="aix-panel" role="tabpanel" aria-labelledby={labelledBy}>
       <div className="tcard-head">
         <div className="tcard-head__main">
-          <h3 className="tcard-head__title" id={titleId}>
+          <h3 className="tcard-head__title" id={`aix-card-${tab.id}`}>
             {tab.title}
             {tab.id === 'mcp' ? (
               <span className="aix-models">

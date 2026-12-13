@@ -11,6 +11,7 @@ import { DirectHero } from './DirectHero'
 import { LandingNav } from './LandingNav'
 import { SuccessBand } from './SuccessBand'
 import { useLandingMeta } from './useLandingMeta'
+import { AccreditationsBand } from '../sections/proof/AccreditationsBand'
 
 const navLinks = [
   { label: 'المنصة', href: '#platform' },
@@ -58,6 +59,7 @@ export default function DirectLanding() {
         <ManageAcademy />
         <Proof />
         <SuccessBand />
+        <AccreditationsBand />
         <CloseBand />
       </main>
       <Footer links={footerLinks} />
