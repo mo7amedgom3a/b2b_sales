@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /** How long each dashboard screen stays up (overview, users, paths). */
 export const SCREEN_MS = [9000, 6500, 6500] as const
@@ -45,30 +45,40 @@ export function wobble(base: number, tick: number, seed: number, amplitude: numb
   return Math.round(base + Math.sin(tick * 0.9 + seed * 1.7) * amplitude)
 }
 
-/** Tweens a number to its new value (ease-out cubic), like a live counter. */
-export function useTween(value: number, duration = 1100, reduce = false) {
-  const [display, setDisplay] = useState(value)
-  const from = useRef(value)
+/**
+ * Tweens a number to its new value (ease-out cubic), like a live counter, and
+ * writes it into `ref`'s element directly. The old version set React state on
+ * every animation frame, re-rendering each KPI ~60 times a second while the
+ * dashboard ticked: a steady main-thread cost on phones.
+ */
+export function useTweenText<T extends HTMLElement>(value: number, { duration = 1100, reduce = false, suffix = '' } = {}) {
+  const ref = useRef<T>(null)
+  const shown = useRef(value)
 
-  useEffect(() => {
-    if (reduce) {
-      from.current = value
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const write = (current: number) => {
+      node.textContent = `${Math.round(current).toLocaleString('en-US')}${suffix}`
+    }
+    const origin = shown.current
+    if (reduce || origin === value) {
+      shown.current = value
+      write(value)
       return
     }
     const start = performance.now()
-    const origin = from.current
     let frame = 0
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration)
       const eased = 1 - (1 - t) ** 3
-      const next = origin + (value - origin) * eased
-      from.current = next
-      setDisplay(next)
+      shown.current = origin + (value - origin) * eased
+      write(shown.current)
       if (t < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [value, duration, reduce])
+  }, [value, duration, reduce, suffix])
 
-  return Math.round(reduce ? value : display)
+  return ref
 }

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { loadGsap, MQ } from './gsap'
+import { loadGsap, MQ, requestRefresh } from './gsap'
 
 /**
  * Page-wide GSAP scroll layer for the sections below the hero.
@@ -76,7 +76,7 @@ export function useScrollFx(rootRef: RefObject<HTMLElement | null>, ready = true
           }
         })
 
-        ScrollTrigger.refresh()
+        requestRefresh()
         cleanup = () => mm.revert()
       })
       .catch(() => {

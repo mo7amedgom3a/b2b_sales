@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { heroVisual } from '../../../content/ar'
-import { SCREEN_MS, useTween, wobble } from './useDashboardCycle'
+import { SCREEN_MS, useTweenText, wobble } from './useDashboardCycle'
 
 const { dashboard } = heroVisual
 
@@ -56,21 +56,18 @@ function Kpi({ index, tick, reduce }: { index: number; tick: number; reduce: boo
   const kpi = dashboard.kpis[index]
   const isPct = 'unit' in kpi
   const target = isPct ? Math.min(96, Math.max(78, wobble(kpi.base, tick, index, 6))) : wobble(kpi.base, tick, index, 4)
-  const value = useTween(target, 1100, reduce)
+  const valueRef = useTweenText<HTMLElement>(target, { reduce, suffix: isPct ? '%' : '' })
   return (
     <div className={isPct ? 'hvd-kpi hvd-kpi--accent' : 'hvd-kpi'} style={vars({ '--i': index })}>
       <span className="hvd-kpi__label">{kpi.label}</span>
-      <b className="hvd-kpi__value" dir="ltr">
-        {value.toLocaleString('en-US')}
-        {isPct ? '%' : ''}
-      </b>
+      <b className="hvd-kpi__value" dir="ltr" ref={valueRef} />
       <span className="hvd-kpi__delta" dir="ltr">▲ {kpi.delta}</span>
     </div>
   )
 }
 
 function Gauge({ tick, reduce, grown }: { tick: number; reduce: boolean; grown: boolean }) {
-  const hours = useTween(wobble(dashboard.gauge.base, tick, 7, 40), 1100, reduce)
+  const hoursRef = useTweenText<HTMLElement>(wobble(dashboard.gauge.base, tick, 7, 40), { reduce })
   const pct = grown ? 0.62 + Math.sin(tick * 0.7) * 0.06 : 0
   return (
     <div className="hvd-panel hvd-gauge" style={vars({ '--i': 4 })}>
@@ -84,9 +81,7 @@ function Gauge({ tick, reduce, grown }: { tick: number; reduce: boolean; grown: 
           style={{ strokeDashoffset: 1 - pct }}
         />
       </svg>
-      <b className="hvd-gauge__num" dir="ltr">
-        {hours.toLocaleString('en-US')}
-      </b>
+      <b className="hvd-gauge__num" dir="ltr" ref={hoursRef} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { loadGsap } from './gsap'
+import { loadGsap, requestRefresh } from './gsap'
 
 /** Where the pile is on: wide and tall enough for a whole card to stay in view while it is stuck. */
 export const STACK_MEDIA = '(min-width: 768px) and (min-height: 600px)'
@@ -27,7 +27,7 @@ export function useStackScroll<T extends HTMLElement>({ shrink = 0.05 }: { shrin
     let cleanup = () => {}
 
     void loadGsap()
-      .then(({ gsap, ScrollTrigger }) => {
+      .then(({ gsap }) => {
         if (cancelled) return
         const mm = gsap.matchMedia()
 
@@ -57,7 +57,7 @@ export function useStackScroll<T extends HTMLElement>({ shrink = 0.05 }: { shrin
             window.cancelAnimationFrame(frame)
             // The demos grow and shrink as they play: refresh only when a sticky top moved.
             frame = window.requestAnimationFrame(() => {
-              if (place()) ScrollTrigger.refresh()
+              if (place()) requestRefresh()
             })
           })
           items.forEach((item) => observer.observe(item))
@@ -86,7 +86,7 @@ export function useStackScroll<T extends HTMLElement>({ shrink = 0.05 }: { shrin
             )
           })
 
-          const raf = window.requestAnimationFrame(() => ScrollTrigger.refresh())
+          const raf = window.requestAnimationFrame(requestRefresh)
           return () => {
             window.cancelAnimationFrame(raf)
             window.cancelAnimationFrame(frame)

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useInViewOnce } from '../hooks/useInViewOnce'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { loadGsap, MQ } from './gsap'
+import { loadGsap, MQ, requestRefresh } from './gsap'
 
 /**
  * DELIBERATE KIT EXCEPTION (human request, Nov 2026):
@@ -21,7 +21,7 @@ export function GlassText({ children, className }: { children: ReactNode; classN
     let cleanup = () => {}
 
     const run = async () => {
-      const { gsap, ScrollTrigger } = await loadGsap()
+      const { gsap } = await loadGsap()
       if (cancelled) return
 
       const el = ref.current
@@ -66,7 +66,7 @@ export function GlassText({ children, className }: { children: ReactNode; classN
           0.12,
         )
 
-      ScrollTrigger.refresh()
+      requestRefresh()
       cleanup = () => {
         timeline.scrollTrigger?.kill()
         timeline.kill()

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { hero, video } from '../../content/ar'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
-import { loadGsap } from '../../motion/gsap'
+import { loadGsap, requestRefresh } from '../../motion/gsap'
 import { HeroEmailCta } from './HeroEmailCta'
 import { HeroRotator } from './HeroRotator'
 import { HeroVideoFrame, HeroVideoSpeakers } from './HeroVideo'
@@ -25,7 +25,7 @@ export function Hero() {
     let cleanup = () => {}
 
     void loadGsap()
-      .then(({ gsap, ScrollTrigger }) => {
+      .then(({ gsap }) => {
         if (cancelled) return
         const stage = track.querySelector<HTMLElement>('.hero__stage')
         const copy = track.querySelector<HTMLElement>('.hero__copy')
@@ -61,9 +61,12 @@ export function Hero() {
           })
           gsap.set([swap, speakers], { autoAlpha: 0, y: 20 })
 
+          // Phones skip the blur: a scrubbed filter re-rasterizes the whole picture
+          // (dashboard, badges, photo) every frame, which is what made the hero stutter.
+          const recede = (amount: number) => (phone ? {} : { filter: `blur(${amount}px)` })
           timeline
-            .to(copy, { autoAlpha: 0, y: phone ? -24 : -48, scale: 0.96, filter: 'blur(7px)', duration: 0.38 }, 0)
-            .to(visual, { autoAlpha: 0, y: 16, scale: 0.94, filter: 'blur(5px)', duration: 0.38 }, 0.04)
+            .to(copy, { autoAlpha: 0, y: phone ? -24 : -48, scale: 0.96, ...recede(7), duration: 0.38 }, 0)
+            .to(visual, { autoAlpha: 0, y: 16, scale: 0.94, ...recede(5), duration: 0.38 }, 0.04)
             .fromTo(cinema, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, 0.12)
             .to(frame, { scale: 1, y: 0, duration: 1, ease: 'power2.inOut' }, 0.02)
             .fromTo(swap, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.45)
@@ -73,12 +76,12 @@ export function Hero() {
               { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' },
               0.55,
             )
-          if (glow) timeline.to(glow, { opacity: 0.35, scale: 1.2, duration: 0.8 }, 0)
+          if (glow) timeline.to(glow, phone ? { opacity: 0.35, duration: 0.8 } : { opacity: 0.35, scale: 1.2, duration: 0.8 }, 0)
           // Hold the settled film for a beat before the page moves on.
           timeline.to({}, { duration: 0.22 })
         })
 
-        ScrollTrigger.refresh()
+        requestRefresh()
         cleanup = () => mm.revert()
       })
       .catch(() => {

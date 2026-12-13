@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { topicPage, topicPages } from '../config/pages'
 import type { TopicKey } from '../config/pages'
 import { useScrollFx } from '../motion/useScrollFx'
+import { useOffscreenPause } from '../motion/useOffscreenPause'
 import { Footer } from '../sections/Footer'
 import { Sprite } from '../ui/Sprite'
 import { LandingNav } from './LandingNav'
@@ -20,6 +21,7 @@ export function TopicShell({ page, children }: { page: TopicKey; children: React
   const meta = topicPage(page)
   const rootRef = useRef<HTMLDivElement>(null)
   useScrollFx(rootRef)
+  useOffscreenPause(rootRef)
   useLandingMeta(meta.title, meta.description)
 
   return (

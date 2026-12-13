@@ -4,6 +4,7 @@ import { Footer } from '../sections/Footer'
 import { HeroVisual } from '../sections/hero/HeroVisual'
 import { Proof } from '../sections/proof/Proof'
 import { useScrollFx } from '../motion/useScrollFx'
+import { useOffscreenPause } from '../motion/useOffscreenPause'
 import { Sprite } from '../ui/Sprite'
 import { CloseBand } from './CloseBand'
 import { DirectHero } from './DirectHero'
@@ -34,6 +35,7 @@ const footerLinks = [
 export default function DirectLanding() {
   const rootRef = useRef<HTMLDivElement>(null)
   useScrollFx(rootRef)
+  useOffscreenPause(rootRef)
   useLandingMeta(
     'ماستري أكاديمي — احجز جلسة استشارية لفريقك',
     'احجز جلسة استشارية لفريق المبيعات وخدمة العملاء، واخرج بخطة تدريب واضحة ومؤشرات تقيس الأثر.',

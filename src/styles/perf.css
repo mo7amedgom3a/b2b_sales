@@ -1,0 +1,70 @@
+/* ---------- Performance layer (loaded last, after index.css) ----------
+   1. Sections scrolled out of view freeze their looping animations
+      (src/motion/useOffscreenPause.ts sets [data-offscreen]).
+   2. Phones and touch tablets get a lighter version of the effects that are
+      expensive on mobile GPUs: live blur behind glass (backdrop-filter),
+      large blurred glows, and spinning conic gradients, whose animated angle
+      repaints the element and its blurred copy on every frame. The look stays
+      the same at rest; only the costly motion and live blur are dropped. */
+
+/* 1. Off-screen sections: pause every CSS loop inside them. */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* 2. Phones and touch-first tablets. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  /* Hero picture: glass frame and badges without live blur (more opaque fill instead). */
+  .hv-frame {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+  }
+  .hvb__float {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #1c1b21f2;
+  }
+  /* The laptop and phone float inside the frame: each step repainted the frame. */
+  .hvd-laptop,
+  .hvd-phone {
+    animation: none;
+  }
+
+  /* Soft glows: the radial gradients already fade out; the extra blur pass is dropped. */
+  .hv-glow,
+  .hero__glow,
+  .booking::after,
+  .offer__aurora {
+    filter: none;
+  }
+  .offer__aurora {
+    animation: none;
+  }
+
+  /* Rotating gradient rings: static on touch devices (the gradient stays). */
+  .hero-video__glow,
+  .video-glow,
+  .plan-glow,
+  .offer-node__ring {
+    animation: none;
+  }
+
+  .offer-node__card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .04));
+  }
+}
+
+/* ---------- Text contrast (Lighthouse / WCAG AA) ----------
+   Coral text on its own pale tint measured 2.6:1; the light theme uses a deeper
+   coral for text there (4.8:1). Dimmed model names were 3.4:1 at 50% opacity. */
+:root:not([data-theme="dark"]) .gaps-head__kicker,
+:root:not([data-theme="dark"]) .gaps__close em {
+  color: color-mix(in srgb, var(--coral) 70%, #000);
+}
+.aix-models__item { opacity: .65; }
+.aix-models__item.is-active { opacity: 1; }

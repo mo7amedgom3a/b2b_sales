@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { cn } from '../lib/cx'
+import { clsx as cn } from 'clsx'
 import { useExitGhosts, useTypewriter } from './useTypewriter'
 import type { TypewriterPhase } from './useTypewriter'
 

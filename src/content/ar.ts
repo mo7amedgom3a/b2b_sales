@@ -124,10 +124,10 @@ export type DemoPerson = (typeof demoPeople)[number]
 export const accreditationsLabel = 'اعتمادات محلية ودولية'
 
 export const accreditations = [
-  { name: 'المؤسسة العامة للتدريب التقني والمهني', short: 'TVTC', src: '/assets/accreditations/tvtc.png' },
-  { name: 'المركز الوطني للتعليم الإلكتروني', short: 'NELC', src: '/assets/accreditations/nelc.png' },
-  { name: 'CPD البريطاني', short: 'CPD', src: '/assets/accreditations/cpd.png' },
-  { name: 'شهادة ISO لإدارة الجودة', short: 'ISO', src: '/assets/accreditations/iso.png' },
+  { name: 'المؤسسة العامة للتدريب التقني والمهني', short: 'TVTC', src: '/assets/accreditations/tvtc.webp', w: 228, h: 120 },
+  { name: 'المركز الوطني للتعليم الإلكتروني', short: 'NELC', src: '/assets/accreditations/nelc.webp', w: 260, h: 120 },
+  { name: 'CPD البريطاني', short: 'CPD', src: '/assets/accreditations/cpd.webp', w: 127, h: 120 },
+  { name: 'شهادة ISO لإدارة الجودة', short: 'ISO', src: '/assets/accreditations/iso.webp', w: 155, h: 120 },
 ] as const
 
 export const clientLogos = [
@@ -697,7 +697,7 @@ const trainerPeople: TrainerPerson[] = [
     role: 'شريك مؤسس والمدير التنفيذي · إتقان المبيعات والتسويق',
     initial: 'ث',
     tone: 'yellow',
-    photo: 'https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/4r3ydzma8m.webp',
+    photo: '/assets/trainers/thabet-hegazy.webp',
     founder: true,
     title: 'خبير في المبيعات والقيادة',
     bio: 'درّب أكثر من 12 ألف متدرب في أكثر من 100 منظمة عربية، ويقود أكاديمية ماستري من بريطانيا.',
@@ -710,7 +710,7 @@ const trainerPeople: TrainerPerson[] = [
     role: 'شريك مؤسس · خبير التسويق الإلكتروني',
     initial: 'س',
     tone: 'lilac',
-    photo: 'https://s3.eu-west-1.amazonaws.com/trainer.emasteryacademy.com/hbc570co9e.png',
+    photo: '/assets/trainers/sahl-mahdi.webp',
     founder: true,
     title: 'خبير في التسويق والقيادة',
     bio: 'خبير التسويق الإلكتروني والتجارة الرقمية، ومستشار تسويقي لعدد من الشركات الصغيرة والمتوسطة.',

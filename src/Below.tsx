@@ -4,6 +4,7 @@ import { homeSections } from './config/sections'
 import { useSiteConfig } from './lib/siteConfig'
 import { applySiteSections, numberSections } from './lib/siteConfigCore'
 import { track } from './lib/tracking'
+import { useOffscreenPause } from './motion/useOffscreenPause'
 import { useScrollFx } from './motion/useScrollFx'
 
 /** Section ids whose first view is tracked, keyed by the name used in the analytics spec. */
@@ -62,6 +63,7 @@ export default function Below() {
   const { sections } = useSiteConfig()
   const visible = useMemo(() => numberSections(applySiteSections(homeSections, sections)), [sections])
   useScrollFx(rootRef)
+  useOffscreenPause(rootRef)
   useSectionViews(rootRef)
 
   return (

@@ -1992,7 +1992,7 @@ a { color: inherit; }
 .footer__contact { font-size: 12px; line-height: 1.9; color: rgba(255,255,255,.78); direction: ltr; text-align: end; }
 .footer__accr { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
 .footer__accr .logo-tile { width: 76px; height: 40px; padding: 5px 7px; background: #fff; border-color: rgba(255,255,255,.2); border-radius: var(--radius-tag); }
-.footer__accr .logo-tile img { max-height: 22px; max-width: 62px; }
+.footer__accr .logo-tile img { width: auto; height: auto; max-height: 22px; max-width: 62px; }
 .footer__bottom {
   display: flex;
   flex-wrap: wrap;
@@ -3229,7 +3229,10 @@ tbody .ma-table__row { animation: ma-row-in .45s var(--ease-out) both; }
 /* ---------- Section heads, FAQ, misc icons ---------- */
 .ma-sechead__crumb { display: inline-flex; align-items: center; gap: 6px; }
 .ma-sechead__run-icon { width: 13px; height: 13px; color: var(--coral); }
-.ma-sechead__title::after { width: calc(32px + 88px * var(--line-draw, 1)); transition: width .1s linear; }
+/* Scrubbed by useScrollFx: drawn with a transform (32px → 120px), so the scroll never re-lays out the heading. */
+.ma-sechead__title::after { width: 120px; transform: scaleX(calc((32 + 88 * var(--line-draw, 1)) / 120)); transform-origin: left center; }
+[dir="rtl"] .ma-sechead__title::after { transform-origin: right center; }
+.section-head--center .ma-sechead__title::after { transform-origin: center; }
 .faq-item__q { display: inline-flex; align-items: flex-start; gap: 8px; text-align: start; }
 .faq-item__q-icon { width: 16px; height: 16px; margin-block-start: 4px; color: var(--coral); flex: none; }
 .faq-item__trigger[data-state="open"] .faq-item__q-icon { color: var(--coral); transform: scale(1.1); }

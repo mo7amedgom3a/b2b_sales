@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { loadGsap } from './gsap'
+import { loadGsap, requestRefresh } from './gsap'
 
 type Options = {
   /** Viewport width (max, px) below which the pinned pan runs. */
@@ -33,7 +33,7 @@ export function useHorizontalPan<T extends HTMLElement>({ breakpoint = 899, spee
     let cleanup = () => {}
 
     const run = async () => {
-      const { gsap, ScrollTrigger } = await loadGsap()
+      const { gsap } = await loadGsap()
       if (cancelled) return
 
       const mm = gsap.matchMedia()
@@ -71,12 +71,12 @@ export function useHorizontalPan<T extends HTMLElement>({ breakpoint = 899, spee
 
         let disposed = false
         const onLoad = () => {
-          if (!disposed) ScrollTrigger.refresh()
+          if (!disposed) requestRefresh()
         }
         window.addEventListener('load', onLoad, { once: true })
         document.fonts?.ready.then(onLoad).catch(() => {})
         const raf = window.requestAnimationFrame(() => {
-          if (!disposed) ScrollTrigger.refresh()
+          if (!disposed) requestRefresh()
         })
 
         return () => {

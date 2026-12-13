@@ -12,7 +12,7 @@ export function Accreditations() {
         {accreditations.map((item) => (
           <li className="accreditation" key={item.name}>
             <span className="accreditation__logo">
-              <img src={item.src} alt="" loading="lazy" width="92" height="42" />
+              <img src={item.src} alt="" loading="lazy" decoding="async" width={item.w} height={item.h} />
             </span>
             <span className="accreditation__body">
               <span className="accreditation__name">{item.name}</span>

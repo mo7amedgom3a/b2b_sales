@@ -5,6 +5,7 @@ import { Footer } from '../sections/Footer'
 import { Gaps } from '../sections/gaps/Gaps'
 import { Proof } from '../sections/proof/Proof'
 import { useScrollFx } from '../motion/useScrollFx'
+import { useOffscreenPause } from '../motion/useOffscreenPause'
 import { Sprite } from '../ui/Sprite'
 import { HowSection } from './HowSection'
 import { LandingHero } from './LandingHero'
@@ -34,6 +35,7 @@ const footerLinks = [
 export default function MinimalLanding() {
   const rootRef = useRef<HTMLDivElement>(null)
   useScrollFx(rootRef)
+  useOffscreenPause(rootRef)
   useLandingMeta(
     'ماستري أكاديمي — فريقك يخسر صفقات كانت لك',
     'نشخّص فجوات فريق المبيعات وخدمة العملاء، وندرّبه 15 دقيقة يومياً، ونقيس الأثر بمؤشرات واضحة. احجز جلسة استشارية.',

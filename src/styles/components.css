@@ -200,3 +200,21 @@
 
 /* ---------- Logo (inline SVG via <use href="#ma-logo"> / "#ma-mark") ---------- */
 .ma-logo { display: inline-block; vertical-align: middle; color: var(--text); --logo-mark: var(--coral); }
+
+/* ---------- Header icons (src/ui/nav-icons.tsx): hover motion in CSS ---------- */
+.nav-ico :is(circle, g, path) { transform-box: fill-box; transform-origin: center; transition: transform .3s var(--ease-out, ease-out); }
+.nav-ico__rays { transition-duration: .7s; transition-timing-function: ease-in-out; }
+.nav-ico__moon { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.nav-ico__x { transition-duration: .4s; transition-timing-function: ease-in-out; }
+@media (hover: hover) {
+  .nav-ico-hover:hover .nav-ico__core { transform: scale(1.12); }
+  .nav-ico-hover:hover .nav-ico__rays { transform: rotate(90deg); }
+  .nav-ico-hover:hover .nav-ico__moon { transform: translateY(1px) rotate(-26deg); }
+  .nav-ico-hover:hover .nav-ico__bar--top { transform: translateX(3px); }
+  .nav-ico-hover:hover .nav-ico__bar--mid { transform: scaleX(.7); }
+  .nav-ico-hover:hover .nav-ico__bar--bottom { transform: translateX(-3px); }
+  .nav-ico-hover:hover .nav-ico__x { transform: rotate(90deg); }
+}
+:focus-visible > .nav-ico-hover .nav-ico__rays { transform: rotate(90deg); }
+:focus-visible > .nav-ico-hover .nav-ico__moon { transform: translateY(1px) rotate(-26deg); }
+:focus-visible > .nav-ico-hover .nav-ico__x { transform: rotate(90deg); }

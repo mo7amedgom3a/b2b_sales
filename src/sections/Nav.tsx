@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowUpLeft, Bot, CircleHelp, Package, Route, Trophy } from 'lucide-react'
 import { navLinks, site } from '../content/ar'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { useMobileMenu } from '../hooks/useMobileMenu'
 import { useTheme } from '../hooks/useTheme'
-import { cn } from '../lib/cx'
 import { track } from '../lib/tracking'
 import { NavSheet } from '../ui/NavSheet'
-import { AnimateIcon, AnimatedMenu, AnimatedMoon, AnimatedSun, AnimatedX } from '../ui/animated-icons'
+import { CloseIcon, MenuIcon, MoonIcon, NavIconHover, SunIcon } from '../ui/nav-icons'
 
 const SECTION_IDS = ['paths', 'ai', 'stories', 'faq'] as const
 
@@ -23,21 +22,32 @@ const linkIcons = {
 export function Nav() {
   const headerRef = useRef<HTMLElement>(null)
   const { open, mounted, top, toggle: toggleMenu, close } = useMobileMenu(headerRef)
-  const [progress, setProgress] = useState(0)
+  const progressRef = useRef<HTMLDivElement>(null)
   const { theme, toggle } = useTheme()
   const active = useActiveSection(SECTION_IDS)
 
   useEffect(() => {
-    const onScroll = () => {
+    // Written straight to the bar once per frame: re-rendering the header on
+    // every scroll event was a steady cost on phones.
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const bar = progressRef.current
+      if (!bar) return
       const max = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0)
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`
     }
-    onScroll()
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
 
@@ -86,13 +96,13 @@ export function Nav() {
             title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
           >
             {theme === 'dark' ? (
-              <AnimateIcon animateOnHover>
-                <AnimatedSun size={20} />
-              </AnimateIcon>
+              <NavIconHover>
+                <SunIcon size={20} />
+              </NavIconHover>
             ) : (
-              <AnimateIcon animateOnHover>
-                <AnimatedMoon size={20} />
-              </AnimateIcon>
+              <NavIconHover>
+                <MoonIcon size={20} />
+              </NavIconHover>
             )}
           </button>
           <span className="nav__sep" aria-hidden="true" />
@@ -112,20 +122,20 @@ export function Nav() {
             aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
           >
             {open ? (
-              <AnimateIcon animateOnHover>
-                <AnimatedX size={22} />
-              </AnimateIcon>
+              <NavIconHover>
+                <CloseIcon size={22} />
+              </NavIconHover>
             ) : (
-              <AnimateIcon animateOnHover>
-                <AnimatedMenu size={22} />
-              </AnimateIcon>
+              <NavIconHover>
+                <MenuIcon size={22} />
+              </NavIconHover>
             )}
           </button>
         </div>
       </div>
 
       <div style={{ height: 2, overflow: 'hidden' }} aria-hidden="true">
-        <div className="nav__progress" style={{ transform: `scaleX(${progress})` }} />
+        <div className="nav__progress" ref={progressRef} style={{ transform: 'scaleX(0)' }} />
       </div>
 
       {mounted ? (
@@ -152,7 +162,7 @@ export function Nav() {
           </ul>
           <div className="nav__mobile-actions" style={{ '--i': navLinks.length } as CSSProperties}>
             <a
-              className={cn('ma-btn', 'ma-btn--primary', 'ma-btn--block')}
+              className="ma-btn ma-btn--primary ma-btn--block"
               href="#booking"
               onClick={() => {
                 track('nav_click', { target: 'booking' })

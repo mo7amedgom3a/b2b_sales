@@ -26,9 +26,9 @@ export function loadGsap(): Promise<Loaded> {
       // Mobile URL-bar show/hide must not re-layout every trigger.
       ScrollTrigger.config({ ignoreMobileResize: true })
       gsap.defaults({ ease: 'power3.out' })
-      const refresh = () => ScrollTrigger.refresh()
-      window.addEventListener('load', refresh, { once: true })
-      void document.fonts?.ready.then(refresh)
+      loadedTrigger = ScrollTrigger
+      window.addEventListener('load', requestRefresh, { once: true })
+      void document.fonts?.ready.then(requestRefresh)
       return { gsap, ScrollTrigger }
     })
     pending.catch(() => {
@@ -36,4 +36,19 @@ export function loadGsap(): Promise<Loaded> {
     })
   }
   return pending
+}
+
+let loadedTrigger: typeof ScrollTriggerType | null = null
+let refreshTimer = 0
+
+/**
+ * Asks for one `ScrollTrigger.refresh()` soon. Every refresh re-measures all
+ * triggers on the page (a forced layout of the whole document), and the
+ * sections used to ask for one each as they mounted: on a phone that was over
+ * a second of layout during load. Calls within 120ms share a single refresh.
+ */
+export function requestRefresh() {
+  if (!loadedTrigger) return
+  window.clearTimeout(refreshTimer)
+  refreshTimer = window.setTimeout(() => loadedTrigger?.refresh(), 120)
 }

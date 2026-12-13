@@ -6,6 +6,14 @@ import { LaptopDashboard, PhoneDashboard } from './visual/DashboardScreens'
 import { HeroBadges } from './visual/HeroBadges'
 import { useDashboardCycle } from './visual/useDashboardCycle'
 
+/**
+ * The team photo (the page's LCP image) at 720 and 1241px. It renders at ~97vw
+ * on phones (620 of the 640px narrow crop) and at most 620px wide elsewhere.
+ * Keep in step with the preload in index.html.
+ */
+const TEAM_SRCSET = '/assets/hero/hero-sales-team-720.webp 720w, /assets/hero/hero-sales-team.webp 1241w'
+const TEAM_SIZES = '(max-width: 660px) 97vw, 620px'
+
 /** The composition is drawn once at 960×520 and scaled as one piece. */
 const DESIGN = { w: 960, h: 520 } as const
 /** Under this width, crop to the central 640px (frame + team) and drop the side badges. */
@@ -67,6 +75,8 @@ export function HeroVisual({ priority = true }: { priority?: boolean } = {}) {
           <div className="hv-team">
             <img
               src="/assets/hero/hero-sales-team.webp"
+              srcSet={TEAM_SRCSET}
+              sizes={TEAM_SIZES}
               alt={heroVisual.alt}
               width="1241"
               height="634"

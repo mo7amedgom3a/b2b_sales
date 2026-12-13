@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 type Options = {
   typeMs?: number
@@ -42,7 +42,7 @@ export function useTypewriter(texts: readonly string[], options: Options = {}) {
     punctuationHoldMs = 180,
   } = options
 
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   const [index, setIndex] = useState(0)
   const [text, setText] = useState(() => (reduce ? (texts[0] ?? '') : ''))
   const [phase, setPhase] = useState<TypewriterPhase>(reduce ? 'done' : 'typing')

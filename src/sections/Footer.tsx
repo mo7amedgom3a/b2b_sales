@@ -39,7 +39,7 @@ export function Footer({
             <div className="footer__accr" aria-label={footer.accrTitle}>
               {accreditations.map((item) => (
                 <span className="logo-tile" key={item.name} title={item.name}>
-                  <img src={item.src} alt={item.name} loading="lazy" />
+                  <img src={item.src} alt={item.name} width={item.w} height={item.h} loading="lazy" decoding="async" />
                 </span>
               ))}
             </div>

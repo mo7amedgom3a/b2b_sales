@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { loadGsap } from './gsap'
+import { loadGsap, requestRefresh } from './gsap'
 
 type Options = {
   /** Viewport width (max, px) below which the cards pile up. */
@@ -35,7 +35,7 @@ export function useCardStack<T extends HTMLElement>({ breakpoint = 767, edge = 1
     let cleanup = () => {}
 
     const run = async () => {
-      const { gsap, ScrollTrigger } = await loadGsap()
+      const { gsap } = await loadGsap()
       if (cancelled) return
 
       const mm = gsap.matchMedia()
@@ -75,7 +75,7 @@ export function useCardStack<T extends HTMLElement>({ breakpoint = 767, edge = 1
           )
         })
 
-        const refresh = () => ScrollTrigger.refresh()
+        const refresh = requestRefresh
         let disposed = false
         const onLoad = () => {
           if (!disposed) refresh()
