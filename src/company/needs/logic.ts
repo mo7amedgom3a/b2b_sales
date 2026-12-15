@@ -183,13 +183,15 @@ export function cleanAnswers(doc: FormDoc, answers: Answers): { cleaned: Answers
         }
         out[q.id] = value
         break
-      case 'multi':
-        if (!Array.isArray(value) || value.some((v) => typeof v !== 'string' || !allowed.has(v))) {
+      case 'multi': {
+        const list = typeof value === 'string' ? [value] : value // answered while it was single choice
+        if (!Array.isArray(list) || list.some((v) => typeof v !== 'string' || !allowed.has(v))) {
           issues.push({ path, message: 'اختيار غير موجود' })
           continue
         }
-        out[q.id] = [...new Set(value as string[])]
+        out[q.id] = [...new Set(list as string[])]
         break
+      }
       case 'count_table': {
         if (typeof value !== 'object' || Array.isArray(value)) {
           issues.push({ path, message: 'صيغة غير صالحة' })

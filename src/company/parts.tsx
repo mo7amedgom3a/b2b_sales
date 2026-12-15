@@ -45,17 +45,38 @@ export function TypeIn({ text, className, delay = 350 }: { text: string; classNa
   )
 }
 
-export function RepCard({ rep, message, tone = 'dark' }: { rep: Rep; message: string; tone?: 'dark' | 'light' }) {
+export function RepCard({
+  rep,
+  message,
+  tone = 'dark',
+  avatar = true,
+  showEmail = false,
+}: {
+  rep: Rep
+  message: string
+  tone?: 'dark' | 'light'
+  avatar?: boolean
+  showEmail?: boolean
+}) {
   const wa = whatsappLink(rep.whatsapp ?? rep.phone, message)
   return (
     <div className={`cp-rep cp-rep--${tone}`}>
       <div className="cp-rep__who">
-        <span className="cp-rep__avatar" aria-hidden="true">
-          {initials(rep.name)}
-        </span>
+        {rep.photo_url ? (
+          <img className="cp-rep__photo" src={rep.photo_url} alt={rep.name} width={56} height={56} loading="lazy" decoding="async" />
+        ) : avatar ? (
+          <span className="cp-rep__avatar" aria-hidden="true">
+            {initials(rep.name)}
+          </span>
+        ) : null}
         <div>
-          <div className="cp-rep__label">{rep.title || 'خبير المبيعات'} المسؤول عن حسابكم</div>
+          <div className="cp-rep__label">{rep.label || `${rep.title || 'خبير المبيعات'} المسؤول عن حسابكم`}</div>
           <div className="cp-rep__name">{rep.name}</div>
+          {rep.email && showEmail ? (
+            <a className="cp-rep__email" href={`mailto:${rep.email}`} dir="ltr">
+              {rep.email}
+            </a>
+          ) : null}
         </div>
       </div>
       <div className="cp-rep__actions">

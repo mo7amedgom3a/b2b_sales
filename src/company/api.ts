@@ -3,7 +3,17 @@ import type { Answers, FormDoc } from './needs/logic'
 
 export const HASH_RE = /^[A-Za-z0-9]{12}$/
 
-export type Rep = { name: string; title?: string | null; phone?: string | null; whatsapp?: string | null; email?: string | null }
+export type Rep = {
+  name: string
+  title?: string | null
+  phone?: string | null
+  whatsapp?: string | null
+  email?: string | null
+  /** Card heading in place of «{title} المسؤول عن حسابكم» (set per page in the dashboard). */
+  label?: string | null
+  /** https://… or a site path such as /team/ebrahim-hegazi.webp */
+  photo_url?: string | null
+}
 export type Phase = { key: string; title: string; en: string; start: string; end: string }
 export type PageKind = 'offer' | 'onboarding' | 'needs'
 /** The company's own style, blended with ours (brand.ts). Colours are #RRGGBB or null. */
@@ -65,7 +75,7 @@ export type LoadResult = { ok: true; page: CompanyPage } | { ok: false; reason: 
 
 export async function loadCompanyPage(hash: string): Promise<LoadResult> {
   if (import.meta.env.DEV) {
-    const fixture = hash === 'DEMO00000003' ? await devNeedsFixture() : devFixture(hash)
+    const fixture = hash === 'DEMO00000003' || hash === 'DEMO00000004' ? await devNeedsFixture(hash === 'DEMO00000004') : devFixture(hash)
     if (fixture) return { ok: true, page: fixture }
   }
   try {
@@ -182,20 +192,23 @@ function devFixture(hash: string): CompanyPage | null {
   }
 }
 
-/** Needs page sample with SASCO's colours and the full default form (npm run dev, /sasco/DEMO00000003/needs). */
-async function devNeedsFixture(): Promise<CompanyPage> {
+/** Needs page sample with SASCO's colours and the full default form (npm run dev, /sasco/DEMO00000003/needs;
+ * DEMO00000004 = already submitted, the thank-you screen). */
+async function devNeedsFixture(submitted = false): Promise<CompanyPage> {
   const { default: vectors } = await import('./needs/needs.vectors.json')
-  const saved = (() => {
-    try {
-      return JSON.parse(localStorage.getItem('needs-draft:DEMO00000003') ?? 'null') as { answers?: Answers; step?: string } | null
-    } catch {
-      return null
-    }
-  })()
   return {
     ...(devFixture('DEMO00000001') as CompanyPage),
     kind: 'needs',
-    hash: 'DEMO00000003',
+    hash: submitted ? 'DEMO00000004' : 'DEMO00000003',
+    rep: {
+      name: 'ابراهيم حجازي',
+      title: 'مدير العمليات',
+      label: 'تواصل مع مدير العمليات في ماستري',
+      email: 'business@emasteryacademy.com',
+      phone: null,
+      whatsapp: null,
+      photo_url: '/team/ebrahim-hegazi.webp',
+    },
     slug: 'sasco',
     company: 'ساسكو',
     valid_until: null,
@@ -221,7 +234,7 @@ async function devNeedsFixture(): Promise<CompanyPage> {
         thanks_title: 'شكراً لوقتكم',
         thanks: 'سيتواصل معكم فريق ماستري أكاديمي لمراجعة الإجابات معاً وتقديم التصور المقترح للمنصة والمحتوى وأدوات التقييم.',
       },
-      response: { answers: saved?.answers ?? {}, current_step: saved?.step ?? null, status: 'new', revision: 0, submitted_at: null },
+      response: { answers: {}, current_step: null, status: submitted ? 'submitted' : 'new', revision: submitted ? 1 : 0, submitted_at: null },
     },
   }
 }

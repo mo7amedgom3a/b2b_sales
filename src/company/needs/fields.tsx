@@ -92,7 +92,8 @@ export function TextField({ q, answers, error, disabled, set }: FieldProps) {
 export function ChoiceField({ q, answers, error, disabled, set }: FieldProps) {
   const multi = q.type === 'multi'
   const raw = answers[q.id]
-  const selected = new Set(multi ? (Array.isArray(raw) ? (raw as string[]) : []) : typeof raw === 'string' ? [raw] : [])
+  // a multi question answered while it was single choice holds a string
+  const selected = new Set(Array.isArray(raw) ? (raw as string[]).map(String) : typeof raw === 'string' && raw ? [raw] : [])
   const options = [...(q.options ?? []), ...(q.other ? [{ value: OTHER, label: 'أخرى (يُرجى التحديد)' }] : [])]
   const reduce = useReducedMotion()
   const toggle = (value: string) => {

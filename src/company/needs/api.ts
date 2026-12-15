@@ -7,41 +7,16 @@ import type { Answers, Issue } from './logic'
  * Dev samples (DEMO…) never leave the browser.
  */
 
-export type SaveResult =
-  | { ok: true; revision: number }
-  | { ok: false; reason: 'conflict'; current: number }
+export type SyncResult =
+  | { ok: true; revision: number; answers: Answers; step: string | null; formStatus: 'draft' | 'submitted' }
   | { ok: false; reason: 'locked' | 'offline' | 'error' }
 
 export type SubmitResult = { ok: true } | { ok: false; reason: 'invalid'; issues: Issue[] } | { ok: false; reason: 'locked' | 'offline' | 'error' }
 
 const isDemo = (hash: string) => import.meta.env.DEV && hash.startsWith('DEMO')
-const draftKey = (hash: string) => `needs-draft:${hash}`
 
-/** Local copy of the answers: survives a lost connection or a closed tab. */
-export function keepLocal(hash: string, answers: Answers, step: string): void {
-  try {
-    localStorage.setItem(draftKey(hash), JSON.stringify({ answers, step, at: Date.now() }))
-  } catch {
-    /* private mode / quota: the server copy is enough */
-  }
-}
-
-export function readLocal(hash: string): { answers: Answers; step: string; at: number } | null {
-  try {
-    const raw = localStorage.getItem(draftKey(hash))
-    return raw ? (JSON.parse(raw) as { answers: Answers; step: string; at: number }) : null
-  } catch {
-    return null
-  }
-}
-
-export function dropLocal(hash: string): void {
-  try {
-    localStorage.removeItem(draftKey(hash))
-  } catch {
-    /* ignore */
-  }
-}
+/** Dev samples keep their shared copy in memory (a stand-in for the server). */
+const demoStore: Record<string, Answers> = {}
 
 async function post(body: Record<string, unknown>): Promise<Response> {
   return fetch('/api/needs', {
@@ -52,14 +27,37 @@ async function post(body: Record<string, unknown>): Promise<Response> {
   })
 }
 
-export async function saveDraft(hash: string, answers: Answers, step: string, baseRevision: number): Promise<SaveResult> {
-  if (isDemo(hash)) return { ok: true, revision: baseRevision + 1 }
+/**
+ * Several people at the company fill the same form, each from their own browser. The server
+ * keeps the one shared copy: we send only what changed here (`patch`, `cleared` ids) and get
+ * everyone's answers back. An empty patch is a read (nothing is written).
+ */
+export async function syncDraft(hash: string, patch: Answers, cleared: string[], step: string | null): Promise<SyncResult> {
+  if (isDemo(hash)) {
+    const merged = { ...(demoStore[hash] ?? {}), ...patch }
+    for (const id of cleared) delete merged[id]
+    demoStore[hash] = merged
+    return { ok: true, revision: 1, answers: { ...merged }, step, formStatus: hash === 'DEMO00000004' ? 'submitted' : 'draft' }
+  }
   try {
-    const res = await post({ hash, action: 'draft', answers, current_step: step, base_revision: baseRevision })
-    const data = (await res.json().catch(() => ({}))) as { revision?: number; detail?: { code?: string; current_revision?: number } }
-    if (res.ok && typeof data.revision === 'number') return { ok: true, revision: data.revision }
+    const res = await post({ hash, action: 'draft', merge: true, patch, cleared, current_step: step })
+    const data = (await res.json().catch(() => ({}))) as {
+      revision?: number
+      answers?: Answers
+      current_step?: string | null
+      form_status?: string
+      detail?: { code?: string }
+    }
+    if (res.ok && typeof data.revision === 'number') {
+      return {
+        ok: true,
+        revision: data.revision,
+        answers: data.answers ?? {},
+        step: data.current_step ?? null,
+        formStatus: data.form_status === 'submitted' ? 'submitted' : 'draft',
+      }
+    }
     if (res.status === 409 && data.detail?.code === 'locked') return { ok: false, reason: 'locked' }
-    if (res.status === 409) return { ok: false, reason: 'conflict', current: data.detail?.current_revision ?? baseRevision }
     return { ok: false, reason: 'error' }
   } catch {
     return { ok: false, reason: 'offline' }

@@ -7,6 +7,7 @@ import {
   Check,
   CloudOff,
   Download,
+  Eye,
   FileSpreadsheet,
   FileText,
   Clock3,
@@ -21,9 +22,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CompanyPage } from '../api'
 import { RepCard, TypeIn } from '../parts'
-import { dropLocal, exportUrl, keepLocal, readLocal, saveDraft, submitNeeds } from './api'
+import { MasterySocial } from '../social'
+import { exportUrl, submitNeeds, syncDraft } from './api'
 import { Field } from './fields'
-import { answerText, isVisible, progressPct, stepIssues, validateAnswers, visibleSteps } from './logic'
+import { answerText, isVisible, missingRequired, progressPct, stepIssues, validateAnswers, visibleSteps } from './logic'
 import type { Answers, Step } from './logic'
 import './needs.css'
 
@@ -38,17 +40,32 @@ const PILLARS = [
   { no: '03', title: 'مركز التقييم', text: 'قياس الجدارات والأنماط السلوكية لتوجيه التدريب نحو الفجوات الفعلية.', Icon: BarChart3 },
 ]
 
-function initialAnswers(page: CompanyPage): { answers: Answers; step: string | null } {
+/** Refresh colleagues' answers this often while the page is open and nothing is waiting to save. */
+const REFRESH_MS = 30_000
+
+const isBlank = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
+
+/** The server's shared copy is the only copy (several people at the company fill one form). */
+function initialAnswers(page: CompanyPage): { answers: Answers; step: string | null; prefill: Answers } {
   const server = page.needs?.response
   const base: Answers = { ...(server?.answers ?? {}) }
-  if (!base.company && page.company) base.company = page.company
-  if (!base.name && page.contact_name) base.name = page.contact_name
-  // A newer local copy (offline edits) wins over the server draft until it is saved.
-  const local = server?.status !== 'submitted' ? readLocal(page.hash) : null
-  if (local && (!server?.revision || Object.keys(local.answers).length >= Object.keys(base).length)) {
-    return { answers: { ...base, ...local.answers }, step: local.step || server?.current_step || null }
-  }
-  return { answers: base, step: server?.current_step ?? null }
+  const prefill: Answers = {}
+  if (server?.status === 'submitted') return { answers: base, step: server.current_step ?? null, prefill }
+  if (!base.company && page.company) prefill.company = page.company
+  if (!base.name && page.contact_name) prefill.name = page.contact_name
+  return { answers: { ...base, ...prefill }, step: server?.current_step ?? null, prefill }
+}
+
+/** Changes made in this browser that the server has not confirmed yet. */
+type Pending = { patch: Answers; cleared: Set<string> }
+const emptyPending = (): Pending => ({ patch: {}, cleared: new Set() })
+const hasPending = (p: Pending) => Object.keys(p.patch).length > 0 || p.cleared.size > 0
+
+/** Server answers with this browser's unsaved changes on top. */
+function overlay(server: Answers, p: Pending): Answers {
+  const out = { ...server, ...p.patch }
+  for (const id of p.cleared) delete out[id]
+  return out
 }
 
 export default function NeedsPage({ page, preview, previewStep }: { page: CompanyPage; preview: boolean; previewStep: string | null }) {
@@ -64,11 +81,19 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [stepError, setStepError] = useState<string | null>(null)
   const [hp, setHp] = useState('')
-  const revision = useRef(needs.response.revision)
-  const dirty = useRef(false)
+  const [revision, setRevision] = useState(needs.response.revision)
+  // A sent form stays open: colleagues can keep adding answers and send an update.
+  const [formStatus, setFormStatus] = useState<'draft' | 'submitted'>(needs.response.status === 'submitted' ? 'submitted' : 'draft')
+  // Prefilled company / contact name count as changes so the first save stores them.
+  const pending = useRef<Pending>({ patch: { ...start.prefill }, cleared: new Set() })
+  const answersRef = useRef<Answers>(start.answers)
   const inFlight = useRef<Promise<unknown> | null>(null)
   const topRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    answersRef.current = answers
+  }, [answers])
 
   const steps = useMemo(() => visibleSteps(doc, answers), [doc, answers])
   const pct = useMemo(() => progressPct(doc, answers), [doc, answers])
@@ -88,57 +113,101 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
 
   // ------------------------------------------------------------ autosave
 
-  const save = useCallback(
-    async (snapshot: Answers, step: string): Promise<void> => {
-      if (preview) return
-      keepLocal(page.hash, snapshot, step)
+  /**
+   * Sends this browser's changes (or nothing: a read) and takes the shared copy back. Changes made
+   * while the request was out stay on top; a failed save puts its changes back in the queue.
+   */
+  const sync = useCallback(
+    async (step: string | null): Promise<Answers | null> => {
+      if (preview) return null
       if (inFlight.current) await inFlight.current.catch(() => undefined)
-      setSaveState('saving')
-      const run = (async () => {
-        let result = await saveDraft(page.hash, snapshot, step, revision.current)
-        if (!result.ok && result.reason === 'conflict') {
-          // Another tab of the same company saved first: the latest edit (this one) wins.
-          revision.current = result.current
-          result = await saveDraft(page.hash, snapshot, step, revision.current)
-        }
+      const sent = pending.current
+      pending.current = emptyPending()
+      const writing = hasPending(sent) || step !== null
+      if (writing) setSaveState('saving')
+      const run = (async (): Promise<Answers | null> => {
+        const result = await syncDraft(page.hash, sent.patch, [...sent.cleared], step)
         if (result.ok) {
-          revision.current = result.revision
-          dirty.current = false
-          setSaveState('saved')
-        } else if (result.reason === 'locked') {
-          dropLocal(page.hash)
+          const merged = overlay(result.answers, pending.current)
+          answersRef.current = merged
+          setRevision(result.revision)
+          setFormStatus(result.formStatus)
+          setAnswers(merged)
+          if (writing) setSaveState('saved')
+          return merged
+        }
+        // put the unsent changes back under anything newer
+        const newer = pending.current
+        const merged: Pending = { patch: { ...sent.patch }, cleared: new Set(sent.cleared) }
+        for (const id of newer.cleared) {
+          delete merged.patch[id]
+          merged.cleared.add(id)
+        }
+        for (const [id, value] of Object.entries(newer.patch)) {
+          merged.patch[id] = value
+          merged.cleared.delete(id)
+        }
+        pending.current = merged
+        if (result.reason === 'locked') {
+          pending.current = emptyPending()
           setStage({ kind: 'done' })
-        } else setSaveState(result.reason === 'offline' ? 'offline' : 'error')
+        } else if (writing) setSaveState(result.reason === 'offline' ? 'offline' : 'error')
+        return null
       })()
       inFlight.current = run
-      await run
+      const merged = await run
       inFlight.current = null
+      return merged
     },
     [page.hash, preview],
   )
 
+  // autosave 1 s after the last change; retry every 5 s while a save keeps failing
   useEffect(() => {
-    if (!dirty.current || stage.kind === 'done') return
-    const timer = window.setTimeout(() => void save(answers, stepId), 1000)
+    if (!hasPending(pending.current) || stage.kind === 'done') return
+    const delay = saveState === 'offline' || saveState === 'error' ? 5000 : 1000
+    const timer = window.setTimeout(() => void sync(stepId), delay)
     return () => window.clearTimeout(timer)
-  }, [answers, save, stepId, stage.kind])
+  }, [answers, sync, stepId, stage.kind, saveState])
 
-  /** Save now if anything changed (downloads must include the latest edits). */
-  const flush = (): Promise<unknown> => (dirty.current ? save(answers, stepId) : (inFlight.current ?? Promise.resolve()))
+  // colleagues' answers: refresh while the page is open, and when the tab comes back into view
+  useEffect(() => {
+    if (preview || stage.kind === 'done') return
+    const refresh = () => {
+      if (document.visibilityState === 'visible' && !hasPending(pending.current) && !inFlight.current) void sync(null)
+    }
+    const timer = window.setInterval(refresh, REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [preview, stage.kind, sync])
+
+  /** Save now if anything changed (downloads and submit must include the latest edits). */
+  const flush = (): Promise<unknown> => (hasPending(pending.current) ? sync(stepId) : (inFlight.current ?? Promise.resolve()))
 
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (dirty.current && !preview) event.preventDefault()
+      if (hasPending(pending.current) && !preview) event.preventDefault()
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [preview])
 
   const set = useCallback((id: string, value: unknown) => {
-    dirty.current = true
+    const p = pending.current
+    if (isBlank(value)) {
+      delete p.patch[id]
+      p.cleared.add(id)
+    } else {
+      p.patch[id] = value
+      p.cleared.delete(id)
+    }
+    setStepError(null)
     setAnswers((prev) => {
       const next = { ...prev }
-      if (value === null || value === undefined || value === '') delete next[id]
+      if (isBlank(value)) delete next[id]
       else next[id] = value
       return next
     })
@@ -159,10 +228,11 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
   const go = (next: Stage, dir: number) => {
     setDirection(dir)
     setErrors({})
+    setStepError(null)
     setStage(next)
     scrollTop()
-    const nextId = next.kind === 'step' ? (steps[next.index]?.id ?? '') : next.kind
-    if (dirty.current || next.kind !== 'intro') void save(answers, nextId)
+    if (next.kind !== 'intro') void sync(next.kind === 'step' ? (steps[next.index]?.id ?? '') : next.kind)
+    else if (hasPending(pending.current)) void sync(null)
   }
 
   const next = () => {
@@ -170,6 +240,12 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
     const issues = stepIssues(doc, current, answers)
     if (Object.keys(issues).length) {
       setErrors(issues)
+      const missing = Object.values(issues).some((m) => m === 'هذا الحقل مطلوب')
+      setStepError(
+        missing
+          ? 'يرجى إكمال الحقول المطلوبة (المعلّمة بـ *) قبل الانتقال إلى الخطوة التالية.'
+          : 'بعض الإجابات تحتاج مراجعة. راجعوا الحقول المعلّمة باللون الأحمر.',
+      )
       window.requestAnimationFrame(() => {
         const first = document.querySelector<HTMLElement>(`[data-q="${Object.keys(issues)[0]}"]`)
         first?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
@@ -191,15 +267,16 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
       setSubmitError('هذه معاينة من لوحة التحكم: الإرسال متوقف.')
       return
     }
-    const { cleaned, issues } = validateAnswers(doc, answers, true)
+    // take everyone's latest answers first (a colleague may have filled part of the form)
+    const synced = await sync(hasPending(pending.current) ? stepId : null)
+    const latest = synced ?? answersRef.current
+    const { cleaned, issues } = validateAnswers(doc, latest, true)
     if (issues.length) {
-      const qid = issues[0].path.split('/')[2]
-      const index = steps.findIndex((s) => s.questions.some((q) => q.id === qid))
-      setSubmitError('بعض الإجابات المطلوبة ناقصة. نقلناكم إليها.')
-      if (index >= 0) {
-        go({ kind: 'step', index }, -1)
-        setErrors(Object.fromEntries(issues.map((i) => [i.path.split('/')[2], i.message])))
-      }
+      // stay on the review: the list of missing required answers is at its top
+      setSubmitError(`لم يُرسل النموذج بعد: ${issues.length} من الحقول المطلوبة فارغة أو تحتاج مراجعة. تجدونها في أعلى الصفحة.`)
+      window.requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('.nd-missing')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }),
+      )
       return
     }
     setSubmitting(true)
@@ -208,8 +285,8 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
     const result = hp ? { ok: true as const } : await submitNeeds(page.hash, cleaned, 'review')
     setSubmitting(false)
     if (result.ok || result.reason === 'locked') {
-      dirty.current = false
-      dropLocal(page.hash)
+      pending.current = emptyPending()
+      setFormStatus('submitted')
       setStage({ kind: 'done' })
       scrollTop()
       return
@@ -224,7 +301,20 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
       }
       return
     }
-    setSubmitError(result.reason === 'offline' ? 'لا يوجد اتصال بالإنترنت. إجاباتكم محفوظة على هذا الجهاز، حاولوا مرة أخرى.' : 'تعذّر الإرسال الآن. حاولوا بعد لحظات.')
+    setSubmitError(result.reason === 'offline' ? 'لا يوجد اتصال بالإنترنت. حاولوا مرة أخرى بعد عودة الاتصال.' : 'تعذّر الإرسال الآن. حاولوا بعد لحظات.')
+  }
+
+  /** Open the step holding a required answer and mark that step's missing fields. */
+  const fix = (qid: string) => {
+    const index = steps.findIndex((s) => s.questions.some((q) => q.id === qid))
+    if (index < 0) return
+    go({ kind: 'step', index }, -1)
+    setErrors(stepIssues(doc, steps[index], answersRef.current))
+    window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-q="${qid}"]`)
+      el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+      el?.querySelector<HTMLElement>('input, textarea, button')?.focus({ preventScroll: true })
+    }, reduce ? 0 : 450)
   }
 
   // ------------------------------------------------------------ render
@@ -242,14 +332,29 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
           page={page}
           steps={steps}
           pct={pct}
-          resume={Boolean(needs.response.revision || Object.keys(answers).length > 2) && pct > 0}
+          resume={Boolean(revision || Object.keys(answers).length > 2) && pct > 0}
+          downloads={revision > 0 ? <Downloads hash={page.hash} preview={preview} before={flush} /> : null}
           onStart={() => go({ kind: 'step', index: pct > 0 ? resumeIndex : 0 }, 1)}
         />
       ) : null}
 
       {stage.kind === 'step' || stage.kind === 'review' ? (
         <section className="nd-shell">
-          <ProgressBar pct={pct} saveState={preview ? 'idle' : saveState} preview={preview} />
+          <ProgressBar
+            pct={pct}
+            saveState={preview ? 'idle' : saveState}
+            preview={preview}
+            downloads={
+              <>
+                {stage.kind === 'step' ? (
+                  <button type="button" className="nd-downloads__btn nd-preview-btn" onClick={() => go({ kind: 'review' }, 1)}>
+                    <Eye size={16} aria-hidden="true" /> معاينة الإجابات
+                  </button>
+                ) : null}
+                <Downloads hash={page.hash} preview={preview} before={flush} compact />
+              </>
+            }
+          />
           <div className="cp-wrap nd-layout">
             <Rail steps={steps} answers={answers} stage={stage} onJump={(index) => go({ kind: 'step', index }, index < (stage.kind === 'step' ? stage.index : steps.length) ? -1 : 1)} onReview={() => go({ kind: 'review' }, 1)} />
             <div className="nd-main">
@@ -267,11 +372,21 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
                     <StepView step={current} index={stage.index} total={steps.length} answers={answers} errors={errors} set={set} />
                   ) : null}
                   {stage.kind === 'review' ? (
-                    <Review steps={steps} answers={answers} onEdit={(index) => go({ kind: 'step', index }, -1)} downloads={<Downloads hash={page.hash} preview={preview} before={flush} />} />
+                    <Review steps={steps} answers={answers} onEdit={(index) => go({ kind: 'step', index }, -1)} onFix={fix} downloads={<Downloads hash={page.hash} preview={preview} before={flush} />} />
                   ) : null}
                 </motion.div>
               </AnimatePresence>
 
+              {formStatus === 'submitted' ? (
+                <p className="nd-info" role="status">
+                  <BadgeCheck size={16} aria-hidden="true" /> تم إرسال هذا النموذج من قبل. ما تضيفونه الآن يُحفظ لدينا، ثم أعيدوا الإرسال من صفحة المراجعة ليصل التحديث إلى فريقنا.
+                </p>
+              ) : null}
+              {stepError && stage.kind === 'step' ? (
+                <p className="nd-alert" role="alert">
+                  {stepError}
+                </p>
+              ) : null}
               {submitError ? (
                 <p className="nd-alert" role="alert">
                   {submitError}
@@ -298,7 +413,7 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
                       onChange={(e) => setHp(e.target.value)}
                     />
                     <button type="button" className="cp-btn cp-btn--coral cp-btn--lg" onClick={() => void submit()} disabled={submitting}>
-                      {submitting ? 'جارٍ الإرسال…' : 'إرسال النموذج'} <Check size={18} aria-hidden="true" />
+                      {submitting ? 'جارٍ الإرسال…' : formStatus === 'submitted' ? 'إرسال التحديث' : 'إرسال النموذج'} <Check size={18} aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -311,14 +426,14 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
         </section>
       ) : null}
 
-      {stage.kind === 'done' ? <Done page={page} answers={answers} downloads={<Downloads hash={page.hash} preview={preview} />} /> : null}
+      {stage.kind === 'done' ? <Done page={page} answers={answers} onReview={() => go({ kind: 'review' }, 1)} /> : null}
     </div>
   )
 }
 
 // ------------------------------------------------------------------ intro
 
-function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps: Step[]; pct: number; resume: boolean; onStart: () => void }) {
+function Intro({ page, steps, pct, resume, onStart, downloads }: { page: CompanyPage; steps: Step[]; pct: number; resume: boolean; onStart: () => void; downloads: ReactNode }) {
   const copy = page.needs!.copy
   const reduce = useReducedMotion()
   const sections = useMemo(() => {
@@ -333,7 +448,6 @@ function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps
         <div className="cp-wrap">
           <div className="nd-hero__grid">
             <div>
-              <span className="cp-eyebrow nd-eyebrow">مُعدّ لـ: {page.company}</span>
               <h1 className="cp-hero__title">
                 <TypeIn className="cp-hero__company nd-hero__title" text={copy.hero_title} />
               </h1>
@@ -353,6 +467,7 @@ function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps
                   <Clock3 size={16} aria-hidden="true" /> {copy.estimated_minutes} دقيقة · {steps.length} خطوات قصيرة
                 </span>
               </div>
+              {downloads ? <div className="nd-hero__downloads">{downloads}</div> : null}
             </div>
             <motion.div
               className="nd-pillars"
@@ -374,26 +489,26 @@ function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps
               ))}
             </motion.div>
           </div>
-          {page.rep?.name ? <RepCard rep={page.rep} message={`مرحباً ${page.rep.name}، لدي سؤال حول نموذج تحليل الاحتياج لـ${page.company}.`} /> : null}
+          {page.rep?.name ? <RepCard rep={page.rep} avatar={false} showEmail message={`مرحباً ${page.rep.name}، لدي سؤال حول نموذج تحليل الاحتياج لـ${page.company}.`} /> : null}
         </div>
       </section>
 
       <section className="cp-section cp-section--cream nd-guide">
-        <div className="cp-wrap nd-guide__grid">
-          <div>
-            <p className="cp-kicker nd-kicker">قبل أن تبدأوا</p>
-            <h2 className="cp-h2">إرشادات التعبئة</h2>
+        <div className="cp-wrap">
+          <p className="cp-kicker nd-kicker">قبل أن تبدأوا</p>
+          <h2 className="cp-h2">إرشادات التعبئة</h2>
+          <div className="nd-guide__grid">
             <ul className="nd-guide__list">
               <li>
                 <Clock3 size={18} aria-hidden="true" />
                 <span>
-                  <strong>الوقت المتوقع:</strong> من {copy.estimated_minutes} دقيقة. الأسئلة المعلّمة «اختياري» يمكن تخطيها.
+                  <strong>الوقت المتوقع:</strong> من {copy.estimated_minutes} دقيقة. الحقول المعلّمة بـ <span className="nd-q__req">*</span> إلزامية، والمعلّمة «اختياري» يمكن تخطيها.
                 </span>
               </li>
               <li>
                 <Save size={18} aria-hidden="true" />
                 <span>
-                  <strong>الحفظ تلقائي:</strong> إجاباتكم تُحفظ مع كل خطوة، ويمكنكم العودة لاحقاً من الرابط نفسه على أي جهاز.
+                  <strong>الحفظ تلقائي ومشترك:</strong> تُحفظ الإجابات لدينا مع كل تعديل، ويمكن لأكثر من موظف التعبئة من الرابط نفسه على أي جهاز، وتظهر إجابات الجميع في النموذج نفسه.
                 </span>
               </li>
               <li>
@@ -409,8 +524,7 @@ function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps
                 </span>
               </li>
             </ul>
-          </div>
-          <ol className="nd-toc" aria-label="محتويات النموذج">
+            <ol className="nd-toc" aria-label="محتويات النموذج">
             {sections.map(([no, title], i) => (
               <motion.li
                 key={no}
@@ -423,7 +537,8 @@ function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps
                 <span>{title}</span>
               </motion.li>
             ))}
-          </ol>
+            </ol>
+          </div>
         </div>
       </section>
     </>
@@ -432,7 +547,7 @@ function Intro({ page, steps, pct, resume, onStart }: { page: CompanyPage; steps
 
 // ------------------------------------------------------------------ chrome
 
-function ProgressBar({ pct, saveState, preview }: { pct: number; saveState: SaveState; preview: boolean }) {
+function ProgressBar({ pct, saveState, preview, downloads }: { pct: number; saveState: SaveState; preview: boolean; downloads: ReactNode }) {
   return (
     <div className="nd-progress">
       <div className="cp-wrap nd-progress__inner">
@@ -450,7 +565,7 @@ function ProgressBar({ pct, saveState, preview }: { pct: number; saveState: Save
           ) : null}
           {!preview && saveState === 'offline' ? (
             <>
-              <CloudOff size={14} aria-hidden="true" /> محفوظ على هذا الجهاز
+              <CloudOff size={14} aria-hidden="true" /> غير متصل، سنعيد الحفظ تلقائياً
             </>
           ) : null}
           {!preview && saveState === 'error' ? (
@@ -459,6 +574,7 @@ function ProgressBar({ pct, saveState, preview }: { pct: number; saveState: Save
             </>
           ) : null}
         </span>
+        {downloads}
       </div>
     </div>
   )
@@ -574,7 +690,26 @@ function StepView({
   )
 }
 
-function Review({ steps, answers, onEdit, downloads }: { steps: Step[]; answers: Answers; onEdit: (index: number) => void; downloads: ReactNode }) {
+function Review({
+  steps,
+  answers,
+  onEdit,
+  onFix,
+  downloads,
+}: {
+  steps: Step[]
+  answers: Answers
+  onEdit: (index: number) => void
+  onFix: (qid: string) => void
+  downloads: ReactNode
+}) {
+  // required answers still empty, in form order (the backend refuses the submit without them)
+  const missing = steps.flatMap((step) =>
+    missingRequired(step.questions, answers).map((issue) => {
+      const q = step.questions.find((x) => x.id === issue.path.split('/')[2])!
+      return { q, step }
+    }),
+  )
   return (
     <div className="nd-step">
       <header className="nd-step__head">
@@ -584,9 +719,34 @@ function Review({ steps, answers, onEdit, downloads }: { steps: Step[]; answers:
         <div>
           <p className="nd-step__count">الخطوة الأخيرة</p>
           <h2 className="nd-step__title">راجعوا إجاباتكم قبل الإرسال</h2>
-          <p className="nd-step__sub">يمكنكم تعديل أي قسم بالضغط على «تعديل». لن تتمكنوا من التعديل بعد الإرسال إلا بالتواصل معنا.</p>
+          <p className="nd-step__sub">يمكنكم تعديل أي قسم بالضغط على «تعديل». وبعد الإرسال يبقى النموذج متاحاً لكم ولزملائكم لإضافة إجابات وإرسال تحديث.</p>
         </div>
       </header>
+      {missing.length ? (
+        <div className="nd-missing" role="alert">
+          <p className="nd-missing__title">
+            حقول مطلوبة لم تُعبّأ بعد ({missing.length}): أكملوها قبل الإرسال
+          </p>
+          <ul>
+            {missing.map(({ q, step }) => (
+              <li key={q.id}>
+                <span>
+                  {q.code ? <span className="nd-missing__code">{q.code}</span> : null}
+                  {q.label}
+                  <small> · {step.title}</small>
+                </span>
+                <button type="button" className="cp-link" onClick={() => onFix(q.id)}>
+                  إكمال
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="nd-ready" role="status">
+          <Check size={16} aria-hidden="true" /> كل الحقول المطلوبة مكتملة، ويمكنكم الإرسال.
+        </p>
+      )}
       {downloads}
       <div className="nd-review">
         {steps.map((step, i) => {
@@ -623,7 +783,7 @@ function Review({ steps, answers, onEdit, downloads }: { steps: Step[]; answers:
   )
 }
 
-function Done({ page, answers, downloads }: { page: CompanyPage; answers: Answers; downloads: ReactNode }) {
+function Done({ page, answers, onReview }: { page: CompanyPage; answers: Answers; onReview: () => void }) {
   const copy = page.needs!.copy
   const reduce = useReducedMotion()
   const session = typeof answers.q5_5 === 'string' ? answers.q5_5 : null
@@ -664,15 +824,20 @@ function Done({ page, answers, downloads }: { page: CompanyPage; answers: Answer
             <Clock3 size={16} aria-hidden="true" /> الوقت الذي اقترحتموه لجلسة المناقشة: <strong>{session}</strong>
           </p>
         ) : null}
-        {downloads}
-        {page.rep?.name ? <RepCard rep={page.rep} message={`مرحباً ${page.rep.name}، أرسلنا نموذج تحليل الاحتياج لـ${page.company}.`} /> : null}
+        <div className="nd-done__actions">
+          <button type="button" className="cp-btn cp-btn--ghost" onClick={onReview}>
+            <Eye size={17} aria-hidden="true" /> معاينة الإجابات أو إضافة المزيد
+          </button>
+        </div>
+        <MasterySocial />
+        {page.rep?.name ? <RepCard rep={page.rep} avatar={false} showEmail message={`مرحباً ${page.rep.name}، أرسلنا نموذج تحليل الاحتياج لـ${page.company}.`} /> : null}
       </div>
     </section>
   )
 }
 
 /** «نسخة من إجاباتكم»: PDF / Excel from the last saved answers. ``before`` flushes a pending save first. */
-function Downloads({ hash, preview, before }: { hash: string; preview: boolean; before?: () => Promise<unknown> }) {
+function Downloads({ hash, preview, before, compact = false }: { hash: string; preview: boolean; before?: () => Promise<unknown>; compact?: boolean }) {
   const [busy, setBusy] = useState<'pdf' | 'xlsx' | null>(null)
   const download = async (format: 'pdf' | 'xlsx') => {
     if (preview || busy) return
@@ -686,15 +851,17 @@ function Downloads({ hash, preview, before }: { hash: string; preview: boolean; 
     window.setTimeout(() => setBusy(null), 1500)
   }
   return (
-    <div className="nd-downloads" role="group" aria-label="تحميل نسخة من الإجابات">
-      <span className="nd-downloads__label">
-        <Download size={16} aria-hidden="true" /> نسخة من إجاباتكم
-      </span>
+    <div className={compact ? 'nd-downloads nd-downloads--compact' : 'nd-downloads'} role="group" aria-label="تحميل نسخة من الإجابات">
+      {compact ? null : (
+        <span className="nd-downloads__label">
+          <Download size={16} aria-hidden="true" /> نسخة من إجاباتكم
+        </span>
+      )}
       <button type="button" className="nd-downloads__btn" onClick={() => void download('pdf')} disabled={preview || busy !== null} title={preview ? 'غير متاح في المعاينة' : undefined}>
-        <FileText size={16} aria-hidden="true" /> {busy === 'pdf' ? 'جارٍ التجهيز…' : 'تحميل PDF'}
+        <FileText size={16} aria-hidden="true" /> {busy === 'pdf' ? 'جارٍ التجهيز…' : compact ? 'PDF' : 'تحميل PDF'}
       </button>
       <button type="button" className="nd-downloads__btn" onClick={() => void download('xlsx')} disabled={preview || busy !== null} title={preview ? 'غير متاح في المعاينة' : undefined}>
-        <FileSpreadsheet size={16} aria-hidden="true" /> {busy === 'xlsx' ? 'جارٍ التجهيز…' : 'تحميل Excel'}
+        <FileSpreadsheet size={16} aria-hidden="true" /> {busy === 'xlsx' ? 'جارٍ التجهيز…' : compact ? 'Excel' : 'تحميل Excel'}
       </button>
     </div>
   )
