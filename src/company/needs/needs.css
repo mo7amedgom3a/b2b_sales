@@ -245,3 +245,18 @@
   .nd-save { min-width: 0; }
   .nd-save span, .nd-save { font-size: 11px; }
 }
+
+/* «نسخة من إجاباتكم» — PDF / Excel downloads (review step + done screen) */
+.nd-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: clamp(14px, 2vw, 20px) clamp(16px, 3vw, 28px) 0; padding: 10px 12px; border: 1px dashed var(--nd-line); border-radius: 14px; background: var(--nd-soft); }
+.nd-downloads__label { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; font-weight: 700; font-size: 14px; color: var(--ink); }
+.nd-downloads__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--nd-line); border-radius: 999px; background: #fff; color: var(--ink); font: 700 14px var(--cp-brand-font, var(--font-arabic)); cursor: pointer; transition: border-color .2s, transform .2s; }
+.nd-downloads__btn:hover:not(:disabled) { border-color: var(--nd-brand); transform: translateY(-1px); }
+.nd-downloads__btn:focus-visible { outline: 3px solid var(--nd-brand); outline-offset: 2px; }
+.nd-downloads__btn:disabled { opacity: .55; cursor: not-allowed; }
+.nd-done .nd-downloads { margin: 22px 0 0; justify-content: center; border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); }
+.nd-done .nd-downloads__label { margin-inline-end: 0; color: #fff; }
+@media (max-width: 560px) {
+  .nd-downloads__label { width: 100%; }
+  .nd-downloads__btn { flex: 1 1 0; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .nd-downloads__btn { transition: none; } .nd-downloads__btn:hover:not(:disabled) { transform: none; } }

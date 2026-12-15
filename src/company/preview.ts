@@ -50,7 +50,7 @@ export function usePreview(page: CompanyPage | null): { page: CompanyPage | null
       next.needs = {
         ...page.needs,
         copy: { ...page.needs.copy, ...(draft.copy ?? {}) },
-        form: draft.form ?? page.needs.form,
+        form: draft.form ? { ...draft.form, steps: draft.form.steps.filter((step) => !step.hidden) } : page.needs.form,
       }
     }
     return next

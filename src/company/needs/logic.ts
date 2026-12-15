@@ -46,7 +46,16 @@ export type Question = {
   note?: string
 }
 
-export type Step = { id: string; section: string; section_title?: string; title: string; subtitle?: string; questions: Question[] }
+export type Step = {
+  id: string
+  section: string
+  section_title?: string
+  title: string
+  subtitle?: string
+  /** Hidden by the admin: the server drops these; the editor's live preview filters them. */
+  hidden?: boolean
+  questions: Question[]
+}
 export type FormDoc = { schema_version: number; title?: string; steps: Step[] }
 export type Answers = Record<string, unknown>
 export type Issue = { path: string; message: string }

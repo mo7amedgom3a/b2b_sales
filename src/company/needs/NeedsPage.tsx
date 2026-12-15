@@ -6,6 +6,9 @@ import {
   BarChart3,
   Check,
   CloudOff,
+  Download,
+  FileSpreadsheet,
+  FileText,
   Clock3,
   Library,
   Lock,
@@ -15,9 +18,10 @@ import {
   Save,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { CompanyPage } from '../api'
 import { RepCard, TypeIn } from '../parts'
-import { dropLocal, keepLocal, readLocal, saveDraft, submitNeeds } from './api'
+import { dropLocal, exportUrl, keepLocal, readLocal, saveDraft, submitNeeds } from './api'
 import { Field } from './fields'
 import { answerText, isVisible, progressPct, stepIssues, validateAnswers, visibleSteps } from './logic'
 import type { Answers, Step } from './logic'
@@ -118,6 +122,9 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
     const timer = window.setTimeout(() => void save(answers, stepId), 1000)
     return () => window.clearTimeout(timer)
   }, [answers, save, stepId, stage.kind])
+
+  /** Save now if anything changed (downloads must include the latest edits). */
+  const flush = (): Promise<unknown> => (dirty.current ? save(answers, stepId) : (inFlight.current ?? Promise.resolve()))
 
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
@@ -260,7 +267,7 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
                     <StepView step={current} index={stage.index} total={steps.length} answers={answers} errors={errors} set={set} />
                   ) : null}
                   {stage.kind === 'review' ? (
-                    <Review steps={steps} answers={answers} onEdit={(index) => go({ kind: 'step', index }, -1)} />
+                    <Review steps={steps} answers={answers} onEdit={(index) => go({ kind: 'step', index }, -1)} downloads={<Downloads hash={page.hash} preview={preview} before={flush} />} />
                   ) : null}
                 </motion.div>
               </AnimatePresence>
@@ -304,7 +311,7 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
         </section>
       ) : null}
 
-      {stage.kind === 'done' ? <Done page={page} answers={answers} /> : null}
+      {stage.kind === 'done' ? <Done page={page} answers={answers} downloads={<Downloads hash={page.hash} preview={preview} />} /> : null}
     </div>
   )
 }
@@ -567,7 +574,7 @@ function StepView({
   )
 }
 
-function Review({ steps, answers, onEdit }: { steps: Step[]; answers: Answers; onEdit: (index: number) => void }) {
+function Review({ steps, answers, onEdit, downloads }: { steps: Step[]; answers: Answers; onEdit: (index: number) => void; downloads: ReactNode }) {
   return (
     <div className="nd-step">
       <header className="nd-step__head">
@@ -580,6 +587,7 @@ function Review({ steps, answers, onEdit }: { steps: Step[]; answers: Answers; o
           <p className="nd-step__sub">يمكنكم تعديل أي قسم بالضغط على «تعديل». لن تتمكنوا من التعديل بعد الإرسال إلا بالتواصل معنا.</p>
         </div>
       </header>
+      {downloads}
       <div className="nd-review">
         {steps.map((step, i) => {
           const items = step.questions
@@ -615,7 +623,7 @@ function Review({ steps, answers, onEdit }: { steps: Step[]; answers: Answers; o
   )
 }
 
-function Done({ page, answers }: { page: CompanyPage; answers: Answers }) {
+function Done({ page, answers, downloads }: { page: CompanyPage; answers: Answers; downloads: ReactNode }) {
   const copy = page.needs!.copy
   const reduce = useReducedMotion()
   const session = typeof answers.q5_5 === 'string' ? answers.q5_5 : null
@@ -656,8 +664,38 @@ function Done({ page, answers }: { page: CompanyPage; answers: Answers }) {
             <Clock3 size={16} aria-hidden="true" /> الوقت الذي اقترحتموه لجلسة المناقشة: <strong>{session}</strong>
           </p>
         ) : null}
+        {downloads}
         {page.rep?.name ? <RepCard rep={page.rep} message={`مرحباً ${page.rep.name}، أرسلنا نموذج تحليل الاحتياج لـ${page.company}.`} /> : null}
       </div>
     </section>
+  )
+}
+
+/** «نسخة من إجاباتكم»: PDF / Excel from the last saved answers. ``before`` flushes a pending save first. */
+function Downloads({ hash, preview, before }: { hash: string; preview: boolean; before?: () => Promise<unknown> }) {
+  const [busy, setBusy] = useState<'pdf' | 'xlsx' | null>(null)
+  const download = async (format: 'pdf' | 'xlsx') => {
+    if (preview || busy) return
+    setBusy(format)
+    try {
+      await before?.()
+    } catch {
+      /* the server still has the last save */
+    }
+    window.location.assign(exportUrl(hash, format))
+    window.setTimeout(() => setBusy(null), 1500)
+  }
+  return (
+    <div className="nd-downloads" role="group" aria-label="تحميل نسخة من الإجابات">
+      <span className="nd-downloads__label">
+        <Download size={16} aria-hidden="true" /> نسخة من إجاباتكم
+      </span>
+      <button type="button" className="nd-downloads__btn" onClick={() => void download('pdf')} disabled={preview || busy !== null} title={preview ? 'غير متاح في المعاينة' : undefined}>
+        <FileText size={16} aria-hidden="true" /> {busy === 'pdf' ? 'جارٍ التجهيز…' : 'تحميل PDF'}
+      </button>
+      <button type="button" className="nd-downloads__btn" onClick={() => void download('xlsx')} disabled={preview || busy !== null} title={preview ? 'غير متاح في المعاينة' : undefined}>
+        <FileSpreadsheet size={16} aria-hidden="true" /> {busy === 'xlsx' ? 'جارٍ التجهيز…' : 'تحميل Excel'}
+      </button>
+    </div>
   )
 }

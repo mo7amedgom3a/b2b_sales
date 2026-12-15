@@ -79,3 +79,8 @@ export async function submitNeeds(hash: string, answers: Answers, step: string):
     return { ok: false, reason: 'offline' }
   }
 }
+
+/** The company's own copy of its answers (PDF or Excel), built by the backend from the last save. */
+export function exportUrl(hash: string, format: 'pdf' | 'xlsx'): string {
+  return `/api/v1/crm/pages/${encodeURIComponent(hash)}/needs/export?format=${format}`
+}
