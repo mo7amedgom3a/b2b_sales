@@ -16,7 +16,8 @@
     "seo:check": "npm run build && npm run seo:validate && npm run seo:lighthouse",
     "og:render": "node scripts/og/render.mjs",
     "test:pricing": "node --experimental-strip-types --no-warnings scripts/test-pricing.mjs",
-    "test:site-config": "node --experimental-strip-types --no-warnings --test scripts/test-site-config.mjs"
+    "test:site-config": "node --experimental-strip-types --no-warnings --test scripts/test-site-config.mjs",
+    "test:needs": "node --experimental-strip-types --no-warnings scripts/test-needs.mjs"
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",

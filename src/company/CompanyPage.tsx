@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Sprite } from '../ui/Sprite'
 import { loadCompanyPage, reportView } from './api'
-import type { CompanyPage as Page } from './api'
+import type { CompanyPage as Page, PageKind } from './api'
+import { usePreview } from './preview'
 import { Shell } from './parts'
 import './company.css'
 
 const OfferPage = lazy(() => import('./OfferPage'))
 const OnboardingPage = lazy(() => import('./OnboardingPage'))
+const NeedsPage = lazy(() => import('./needs/NeedsPage'))
 
 type State = { status: 'loading' } | { status: 'ready'; page: Page } | { status: 'missing' } | { status: 'error' }
 
@@ -42,13 +44,16 @@ function Skeleton() {
   )
 }
 
-/** /{slug}/{hash}[/onboarding]: loads the page and renders the offer or the onboarding journey. */
-export default function CompanyPage({ hash, kind }: { hash: string; kind: 'offer' | 'onboarding' }) {
+const TITLES: Record<PageKind, string> = { offer: 'عرض السعر', onboarding: 'رحلة التهيئة', needs: 'تحليل الاحتياج' }
+const TAGS: Record<PageKind, string> = { offer: 'عرض سعر مخصص', onboarding: 'رحلة التهيئة', needs: 'نموذج تحليل الاحتياج' }
+
+/** /{slug}/{hash}[/onboarding|/needs]: loads the page and renders its kind. */
+export default function CompanyPage({ hash, kind }: { hash: string; kind: PageKind }) {
   const [state, setState] = useState<State>({ status: 'loading' })
-  const page = state.status === 'ready' ? state.page : null
-  useNoIndex(
-    page ? (page.kind === 'offer' ? `عرض السعر · ${page.company}` : `رحلة التهيئة · ${page.company}`) : 'ماستري أكاديمي | الأعمال',
-  )
+  const loaded = state.status === 'ready' ? state.page : null
+  // The dashboard's editor shows unsaved brand / copy / form changes live (?ma_preview=1).
+  const { page, preview, step: previewStep } = usePreview(loaded)
+  useNoIndex(page ? `${TITLES[page.kind]} · ${page.company}` : 'ماستري أكاديمي | الأعمال')
 
   useEffect(() => {
     let alive = true
@@ -56,29 +61,29 @@ export default function CompanyPage({ hash, kind }: { hash: string; kind: 'offer
       if (!alive) return
       if (result.ok) {
         setState({ status: 'ready', page: result.page })
-        reportView(hash)
+        if (!preview) reportView(hash)
       } else setState({ status: result.reason === 'not_found' ? 'missing' : 'error' })
     })
     return () => {
       alive = false
     }
-  }, [hash])
+  }, [hash, preview])
 
   // Canonical address: the API's slug, and the path of the page's real kind.
   useEffect(() => {
     if (!page) return
-    const want = `/${page.slug}/${page.hash}${page.kind === 'onboarding' ? '/onboarding' : ''}`
+    const want = `/${page.slug}/${page.hash}${page.kind === 'offer' ? '' : `/${page.kind}`}`
     if (decodeURI(window.location.pathname.replace(/\/+$/, '')) !== decodeURI(want)) {
       window.history.replaceState(null, '', want + window.location.search)
     }
   }, [page])
 
-  const tag = (page?.kind ?? kind) === 'offer' ? 'عرض سعر مخصص' : 'رحلة التهيئة'
+  const tag = TAGS[page?.kind ?? kind]
 
   return (
     <>
       <Sprite />
-      <Shell tag={tag}>
+      <Shell tag={tag} brand={page?.brand}>
         {state.status === 'loading' ? <Skeleton /> : null}
         {state.status === 'missing' || state.status === 'error' ? (
           <section className="cp-wrap cp-missing">
@@ -94,7 +99,11 @@ export default function CompanyPage({ hash, kind }: { hash: string; kind: 'offer
           </section>
         ) : null}
         {page ? (
-          <Suspense fallback={<Skeleton />}>{page.kind === 'offer' ? <OfferPage page={page} /> : <OnboardingPage page={page} />}</Suspense>
+          <Suspense fallback={<Skeleton />}>
+            {page.kind === 'offer' ? <OfferPage page={page} /> : null}
+            {page.kind === 'onboarding' ? <OnboardingPage page={page} /> : null}
+            {page.kind === 'needs' ? <NeedsPage page={page} preview={preview} previewStep={previewStep} /> : null}
+          </Suspense>
         ) : null}
       </Shell>
     </>

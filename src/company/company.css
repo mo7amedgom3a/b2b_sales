@@ -301,3 +301,23 @@
 .cp-hbars__bar { display: block; height: 100%; border-radius: 999px; background: linear-gradient(to left, var(--coral), #ff9a6c); transform-origin: right; }
 .cp-hbars__val { font: 800 16px var(--font-body); color: #fff; text-align: end; }
 @media (max-width: 560px) { .cp-hbars__row { grid-template-columns: 1fr 40px; } .cp-hbars__name { grid-column: 1 / -1; } }
+
+/* company brand layer (brand.ts sets --cp-brand*; absent = pure Mastery) */
+.cp--branded .cp-hero { background: var(--cp-brand-ink, var(--ink)); }
+.cp--branded .cp-hero__glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--cp-brand, var(--coral)) 55%, transparent), transparent 72%); }
+.cp--branded .cp-top { background: color-mix(in srgb, var(--cp-brand-ink, var(--ink)) 94%, transparent); }
+.cp--branded main { font-family: var(--cp-brand-font, var(--font-body)); }
+.cp--branded main h1, .cp--branded main h2, .cp--branded main h3 { font-family: var(--cp-brand-font, var(--font-arabic)); }
+
+/* co-brand in the top bar */
+.cp-cobrand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.cp-cobrand__x { opacity: 0.5; font-size: 18px; line-height: 1; }
+.cp-cobrand__logo { display: inline-grid; place-items: center; height: 34px; padding: 4px 10px; border-radius: 9px; background: #fff; }
+.cp-cobrand__logo img { max-height: 26px; max-width: 120px; object-fit: contain; display: block; }
+.cp-cobrand__name { font: 700 13px var(--cp-brand-font, var(--font-arabic)); max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cp--branded .cp-top__brand { min-width: 0; }
+@media (max-width: 560px) {
+  .cp--branded .cp-top__tag { display: none; }
+  .cp-cobrand__name { max-width: 42vw; font-size: 12px; }
+}

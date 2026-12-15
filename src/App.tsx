@@ -12,15 +12,15 @@ const DirectLanding = lazy(() => import('./landings/DirectLanding'))
 const LiquidPage = lazy(() => import('./liquid/LiquidPage'))
 /** Style sample: the homepage in the Classbase editorial-monochrome look (not indexed). */
 const ClassbasePage = lazy(() => import('./classbase/ClassbasePage'))
-/** Personalized company pages: /{slug}/{hash} (offer) and /{slug}/{hash}/onboarding (never indexed). */
+/** Personalized company pages: /{slug}/{hash} (offer), /{slug}/{hash}/onboarding and /{slug}/{hash}/needs (never indexed). */
 const CompanyPage = lazy(() => import('./company/CompanyPage'))
 
-/** `/{slug}/{12-char hash}[/onboarding]` → the hash and page kind, else null. */
-function companyRoute(path: string): { hash: string; kind: 'offer' | 'onboarding' } | null {
+/** `/{slug}/{12-char hash}[/onboarding|/needs]` → the hash and page kind, else null. */
+function companyRoute(path: string): { hash: string; kind: 'offer' | 'onboarding' | 'needs' } | null {
   const parts = path.split('/').filter(Boolean)
   if (parts.length === 2 && /^[A-Za-z0-9]{12}$/.test(parts[1])) return { hash: parts[1], kind: 'offer' }
-  if (parts.length === 3 && parts[2] === 'onboarding' && /^[A-Za-z0-9]{12}$/.test(parts[1])) {
-    return { hash: parts[1], kind: 'onboarding' }
+  if (parts.length === 3 && (parts[2] === 'onboarding' || parts[2] === 'needs') && /^[A-Za-z0-9]{12}$/.test(parts[1])) {
+    return { hash: parts[1], kind: parts[2] }
   }
   return null
 }

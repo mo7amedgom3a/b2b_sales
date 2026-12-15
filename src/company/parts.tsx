@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { MessageCircle, Phone, Mail } from 'lucide-react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import type { Rep } from './api'
+import type { Brand, Rep } from './api'
+import { brandStyle, useBrandFont } from './brand'
 import { initials, whatsappLink } from './format'
 
 const YEAR = new Date().getFullYear()
@@ -78,16 +79,38 @@ export function RepCard({ rep, message, tone = 'dark' }: { rep: Rep; message: st
   )
 }
 
-export function Shell({ children, tag }: { children: ReactNode; tag: string }) {
+/** The company's logo next to ours (or its name when it has no logo yet). */
+function CoBrand({ brand }: { brand: Brand }) {
+  const [broken, setBroken] = useState(false)
+  const name = brand.company ?? ''
   return (
-    <div className="cp" dir="rtl">
+    <span className="cp-cobrand">
+      <span className="cp-cobrand__x" aria-hidden="true">
+        ×
+      </span>
+      {brand.logo_url && !broken ? (
+        <span className="cp-cobrand__logo">
+          <img src={brand.logo_url} alt={name} onError={() => setBroken(true)} decoding="async" />
+        </span>
+      ) : (
+        <span className="cp-cobrand__name">{name}</span>
+      )}
+    </span>
+  )
+}
+
+export function Shell({ children, tag, brand }: { children: ReactNode; tag: string; brand?: Brand | null }) {
+  useBrandFont(brand?.font)
+  const branded = Boolean(brand?.primary)
+  return (
+    <div className={branded ? 'cp cp--branded' : 'cp'} dir="rtl" style={brandStyle(brand)}>
       <header className="cp-top">
         <div className="cp-wrap cp-top__inner">
           <span className="cp-top__brand">
             <svg className="ma-logo" width="132" height="15" role="img" aria-label="Mastery Academy">
               <use href="#ma-logo" />
             </svg>
-            <span className="cp-top__sub">أكاديمية المبيعات · الأعمال</span>
+            {brand && (brand.logo_url || brand.company) ? <CoBrand brand={brand} /> : <span className="cp-top__sub">أكاديمية المبيعات · الأعمال</span>}
           </span>
           <span className="cp-top__tag">{tag}</span>
         </div>
