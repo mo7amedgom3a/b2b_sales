@@ -193,7 +193,7 @@ function devFixture(hash: string): CompanyPage | null {
 }
 
 /** Needs page sample with SASCO's colours and the full default form (npm run dev, /sasco/DEMO00000003/needs;
- * DEMO00000004 = already submitted, the thank-you screen). */
+ * DEMO00000004 = already submitted, the landing with the «sent» note). */
 async function devNeedsFixture(submitted = false): Promise<CompanyPage> {
   const { default: vectors } = await import('./needs/needs.vectors.json')
   return {

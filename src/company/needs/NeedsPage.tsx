@@ -75,7 +75,8 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
   const reduce = useReducedMotion()
   const start = useMemo(() => initialAnswers(page), [page.hash]) // eslint-disable-line react-hooks/exhaustive-deps
   const [answers, setAnswers] = useState<Answers>(start.answers)
-  const [stage, setStage] = useState<Stage>(needs.response.status === 'submitted' ? { kind: 'done' } : { kind: 'intro' })
+  // The link always opens on the landing, sent or not: the thank-you screen only follows a submit.
+  const [stage, setStage] = useState<Stage>({ kind: 'intro' })
   const [direction, setDirection] = useState(1)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saveState, setSaveState] = useState<SaveState>('idle')
@@ -332,6 +333,7 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
           page={page}
           steps={steps}
           pct={pct}
+          submitted={formStatus === 'submitted'}
           resume={Boolean(revision || Object.keys(answers).length > 2) && pct > 0}
           downloads={revision > 0 ? <Downloads hash={page.hash} preview={preview} before={flush} /> : null}
           onStart={() => go({ kind: 'step', index: pct > 0 ? resumeIndex : 0 }, 1)}
@@ -426,14 +428,14 @@ export default function NeedsPage({ page, preview, previewStep }: { page: Compan
         </section>
       ) : null}
 
-      {stage.kind === 'done' ? <Done page={page} answers={answers} onReview={() => go({ kind: 'review' }, 1)} /> : null}
+      {stage.kind === 'done' ? <Done page={page} answers={answers} onReview={() => go({ kind: 'review' }, 1)} onHome={() => go({ kind: 'intro' }, -1)} /> : null}
     </div>
   )
 }
 
 // ------------------------------------------------------------------ intro
 
-function Intro({ page, steps, pct, resume, onStart, downloads }: { page: CompanyPage; steps: Step[]; pct: number; resume: boolean; onStart: () => void; downloads: ReactNode }) {
+function Intro({ page, steps, pct, submitted, resume, onStart, downloads }: { page: CompanyPage; steps: Step[]; pct: number; submitted: boolean; resume: boolean; onStart: () => void; downloads: ReactNode }) {
   const copy = page.needs!.copy
   const reduce = useReducedMotion()
   const sections = useMemo(() => {
@@ -461,12 +463,17 @@ function Intro({ page, steps, pct, resume, onStart, downloads }: { page: Company
                   whileHover={reduce ? undefined : { y: -2 }}
                   whileTap={reduce ? undefined : { scale: 0.98 }}
                 >
-                  {resume ? `أكملوا من حيث توقفتم (${pct}٪)` : 'ابدأوا الآن'} <ArrowLeft size={18} aria-hidden="true" />
+                  {submitted ? 'فتح النموذج وتعديل الإجابات' : resume ? `أكملوا من حيث توقفتم (${pct}٪)` : 'ابدأوا الآن'} <ArrowLeft size={18} aria-hidden="true" />
                 </motion.button>
                 <span className="nd-hero__meta">
                   <Clock3 size={16} aria-hidden="true" /> {copy.estimated_minutes} دقيقة · {steps.length} خطوات قصيرة
                 </span>
               </div>
+              {submitted ? (
+                <p className="nd-hero__sent" role="status">
+                  <BadgeCheck size={18} aria-hidden="true" /> وصلتنا إجاباتكم، شكراً لكم. يبقى النموذج مفتوحاً لكم ولزملائكم لإضافة إجابات وإرسال تحديث.
+                </p>
+              ) : null}
               {downloads ? <div className="nd-hero__downloads">{downloads}</div> : null}
             </div>
             <motion.div
@@ -783,7 +790,7 @@ function Review({
   )
 }
 
-function Done({ page, answers, onReview }: { page: CompanyPage; answers: Answers; onReview: () => void }) {
+function Done({ page, answers, onReview, onHome }: { page: CompanyPage; answers: Answers; onReview: () => void; onHome: () => void }) {
   const copy = page.needs!.copy
   const reduce = useReducedMotion()
   const session = typeof answers.q5_5 === 'string' ? answers.q5_5 : null
@@ -827,6 +834,9 @@ function Done({ page, answers, onReview }: { page: CompanyPage; answers: Answers
         <div className="nd-done__actions">
           <button type="button" className="cp-btn cp-btn--ghost" onClick={onReview}>
             <Eye size={17} aria-hidden="true" /> معاينة الإجابات أو إضافة المزيد
+          </button>
+          <button type="button" className="cp-btn cp-btn--ghost" onClick={onHome}>
+            <ArrowRight size={17} aria-hidden="true" /> العودة إلى صفحة النموذج
           </button>
         </div>
         <MasterySocial />
