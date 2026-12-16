@@ -1,3 +1,6 @@
+# The training-needs form moved to the business site (2026-12-16); links already sent keep working.
+/:slug/:hash/needs  https://business.emasteryacademy.com/:slug/:hash/needs  301
+
 # `/minimal` and `/direct` are prerendered to dist/minimal.html and
 # dist/direct.html (scripts/prerender.mjs); Pages serves `x.html` at `/x`.
 # Anything else unmatched falls back to the root `index.html` (Pages SPA mode),

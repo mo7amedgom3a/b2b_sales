@@ -1,5 +1,4 @@
 import type { PricingRules } from './pricing'
-import type { Answers, FormDoc } from './needs/logic'
 
 export const HASH_RE = /^[A-Za-z0-9]{12}$/
 
@@ -15,6 +14,7 @@ export type Rep = {
   photo_url?: string | null
 }
 export type Phase = { key: string; title: string; en: string; start: string; end: string }
+/** `needs` pages live on business.emasteryacademy.com; CompanyPage sends them there. */
 export type PageKind = 'offer' | 'onboarding' | 'needs'
 /** The company's own style, blended with ours (brand.ts). Colours are #RRGGBB or null. */
 export type Brand = {
@@ -27,24 +27,6 @@ export type Brand = {
   logo_url: string | null
   website: string | null
 }
-export type NeedsCopy = {
-  hero_title: string
-  hero_subtitle: string
-  intro: string
-  estimated_minutes: string
-  privacy: string
-  thanks_title: string
-  thanks: string
-}
-export type NeedsResponse = {
-  answers: Answers
-  current_step: string | null
-  status: 'new' | 'draft' | 'submitted'
-  revision: number
-  submitted_at: string | null
-}
-export type NeedsBlock = { form: FormDoc; copy: NeedsCopy; response: NeedsResponse }
-
 export type CompanyPage = {
   kind: PageKind
   hash: string
@@ -67,15 +49,13 @@ export type CompanyPage = {
   } | null
   /** Every kind (null when the page has no brand yet). */
   brand?: Brand | null
-  /** Needs pages only. */
-  needs?: NeedsBlock | null
 }
 
 export type LoadResult = { ok: true; page: CompanyPage } | { ok: false; reason: 'not_found' | 'error' }
 
 export async function loadCompanyPage(hash: string): Promise<LoadResult> {
   if (import.meta.env.DEV) {
-    const fixture = hash === 'DEMO00000003' || hash === 'DEMO00000004' ? await devNeedsFixture(hash === 'DEMO00000004') : devFixture(hash)
+    const fixture = devFixture(hash)
     if (fixture) return { ok: true, page: fixture }
   }
   try {
@@ -189,52 +169,5 @@ function devFixture(hash: string): CompanyPage | null {
           template_url: '/onboarding/mastery-onboarding-data-template.xlsx',
           cs: { name: 'فريق نجاح العملاء', email: 'business@emasteryacademy.com', whatsapp: '966500000000' },
         },
-  }
-}
-
-/** Needs page sample with SASCO's colours and the full default form (npm run dev, /sasco/DEMO00000003/needs;
- * DEMO00000004 = already submitted, the landing with the «sent» note). */
-async function devNeedsFixture(submitted = false): Promise<CompanyPage> {
-  const { default: vectors } = await import('./needs/needs.vectors.json')
-  return {
-    ...(devFixture('DEMO00000001') as CompanyPage),
-    kind: 'needs',
-    hash: submitted ? 'DEMO00000004' : 'DEMO00000003',
-    rep: {
-      name: 'ابراهيم حجازي',
-      title: 'مدير العمليات',
-      label: 'تواصل مع مدير العمليات في ماستري',
-      email: 'business@emasteryacademy.com',
-      phone: null,
-      whatsapp: null,
-      photo_url: '/team/ebrahim-hegazi.webp',
-    },
-    slug: 'sasco',
-    company: 'ساسكو',
-    valid_until: null,
-    brand: {
-      company: 'الشركة السعودية لخدمات السيارات والمعدات (ساسكو)',
-      primary: '#009DA0',
-      accent: '#00838C',
-      ink: '#0E1020',
-      on_primary: '#101828',
-      font: 'ibm-plex-arabic',
-      logo_url: null,
-      website: 'https://www.sasco.com.sa/',
-    },
-    needs: {
-      form: vectors.doc as FormDoc,
-      copy: {
-        hero_title: 'نموذج تحليل الاحتياج',
-        hero_subtitle: 'منصة التعلم الإلكتروني • المحتوى التدريبي • مركز التقييم',
-        intro:
-          'يهدف هذا النموذج إلى فهم الوضع الحالي لمنظومة التدريب في شركتكم وتحديد متطلباتكم من منصة التعلم والمحتوى وأدوات التقييم بدقة، حتى نقدّم لكم حلاً مُصمَّماً على احتياجكم الفعلي، لا حلاً عاماً.',
-        estimated_minutes: '15 – 20',
-        privacy: 'تُستخدم المعلومات حصراً لإعداد العرض الفني والمالي، ولا تُشارك مع أي طرف آخر.',
-        thanks_title: 'شكراً لوقتكم',
-        thanks: 'سيتواصل معكم فريق ماستري أكاديمي لمراجعة الإجابات معاً وتقديم التصور المقترح للمنصة والمحتوى وأدوات التقييم.',
-      },
-      response: { answers: {}, current_step: null, status: submitted ? 'submitted' : 'new', revision: submitted ? 1 : 0, submitted_at: null },
-    },
   }
 }

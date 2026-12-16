@@ -7,7 +7,6 @@ import type { Plugin } from 'vite'
 import { submitLead } from './functions/_lib/leads.ts'
 import { submitVisitor } from './functions/_lib/visitors.ts'
 import { forwardPageView } from './functions/_lib/pagesView.ts'
-import { forwardNeeds, MAX_NEEDS_BODY } from './functions/_lib/needs.ts'
 import { fetchCountries } from './functions/_lib/countries.ts'
 import type { CountryRecord } from './functions/_lib/countries.ts'
 import { seo } from './scripts/seo-plugin.ts'
@@ -147,27 +146,6 @@ function localApi(mode: string): Plugin {
       return
     }
 
-    if (pathname === '/api/needs') {
-      if (req.method !== 'POST') {
-        sendJson(res, 405, { error: 'method_not_allowed' })
-        return
-      }
-      if (!sameOrigin(req)) {
-        sendJson(res, 403, { error: 'forbidden' })
-        return
-      }
-      let body: unknown
-      try {
-        body = await readJson(req, MAX_NEEDS_BODY)
-      } catch {
-        sendJson(res, 400, { error: 'bad_request' })
-        return
-      }
-      const result = await forwardNeeds(leadEnv, body, null)
-      sendJson(res, result.status, result.body)
-      return
-    }
-
     if (req.method !== 'GET') {
       sendJson(res, 405, { error: 'method_not_allowed' })
       return
@@ -194,7 +172,6 @@ function localApi(mode: string): Plugin {
       pathname !== '/api/leads' &&
       pathname !== '/api/visitors' &&
       pathname !== '/api/pages-view' &&
-      pathname !== '/api/needs' &&
       pathname !== '/api/countries'
     ) {
       next()

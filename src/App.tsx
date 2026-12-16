@@ -12,7 +12,7 @@ const DirectLanding = lazy(() => import('./landings/DirectLanding'))
 const LiquidPage = lazy(() => import('./liquid/LiquidPage'))
 /** Style sample: the homepage in the Classbase editorial-monochrome look (not indexed). */
 const ClassbasePage = lazy(() => import('./classbase/ClassbasePage'))
-/** Personalized company pages: /{slug}/{hash} (offer), /{slug}/{hash}/onboarding and /{slug}/{hash}/needs (never indexed). */
+/** Personalized company pages: /{slug}/{hash} (offer) and /{slug}/{hash}/onboarding (never indexed). */
 const CompanyPage = lazy(() => import('./company/CompanyPage'))
 
 /** `/{slug}/{12-char hash}[/onboarding|/needs]` → the hash and page kind, else null. */

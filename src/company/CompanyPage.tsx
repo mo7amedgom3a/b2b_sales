@@ -8,7 +8,9 @@ import './company.css'
 
 const OfferPage = lazy(() => import('./OfferPage'))
 const OnboardingPage = lazy(() => import('./OnboardingPage'))
-const NeedsPage = lazy(() => import('./needs/NeedsPage'))
+
+/** The training-needs form moved to the business site (public/_redirects sends its own address). */
+const NEEDS_SITE = 'https://business.emasteryacademy.com'
 
 type State = { status: 'loading' } | { status: 'ready'; page: Page } | { status: 'missing' } | { status: 'error' }
 
@@ -47,18 +49,22 @@ function Skeleton() {
 const TITLES: Record<PageKind, string> = { offer: 'عرض السعر', onboarding: 'رحلة التهيئة', needs: 'تحليل الاحتياج' }
 const TAGS: Record<PageKind, string> = { offer: 'عرض سعر مخصص', onboarding: 'رحلة التهيئة', needs: 'نموذج تحليل الاحتياج' }
 
-/** /{slug}/{hash}[/onboarding|/needs]: loads the page and renders its kind. */
+/** /{slug}/{hash}[/onboarding]: loads the page and renders its kind. */
 export default function CompanyPage({ hash, kind }: { hash: string; kind: PageKind }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const loaded = state.status === 'ready' ? state.page : null
   // The dashboard's editor shows unsaved brand / copy / form changes live (?ma_preview=1).
-  const { page, preview, step: previewStep } = usePreview(loaded)
+  const { page, preview } = usePreview(loaded)
   useNoIndex(page ? `${TITLES[page.kind]} · ${page.company}` : 'ماستري أكاديمي | الأعمال')
 
   useEffect(() => {
     let alive = true
     void loadCompanyPage(hash).then((result) => {
       if (!alive) return
+      if (result.ok && result.page.kind === 'needs') {
+        window.location.replace(`${NEEDS_SITE}/${result.page.slug}/${result.page.hash}/needs${window.location.search}`)
+        return
+      }
       if (result.ok) {
         setState({ status: 'ready', page: result.page })
         if (!preview) reportView(hash)
@@ -102,7 +108,6 @@ export default function CompanyPage({ hash, kind }: { hash: string; kind: PageKi
           <Suspense fallback={<Skeleton />}>
             {page.kind === 'offer' ? <OfferPage page={page} /> : null}
             {page.kind === 'onboarding' ? <OnboardingPage page={page} /> : null}
-            {page.kind === 'needs' ? <NeedsPage page={page} preview={preview} previewStep={previewStep} /> : null}
           </Suspense>
         ) : null}
       </Shell>

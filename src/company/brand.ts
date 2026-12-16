@@ -4,7 +4,7 @@ import type { Brand } from './api'
 
 /**
  * A company page in "Mastery × company" style: the company's colours become `--cp-brand*`
- * variables on the page root (company.css / needs.css use them for accents, rails, chips and the
+ * variables on the page root (company.css uses them for accents, rails, chips and the
  * hero wash), while Mastery keeps its coral for calls to action and its logo in the top bar.
  */
 
