@@ -60,6 +60,12 @@ export function Footer({
                 </li>
               ))}
               <li>
+                <a href="/assessments" className="footer__link">
+                  <ChevronLeft aria-hidden="true" />
+                  تقييم فريقك
+                </a>
+              </li>
+              <li>
                 <a href={ctaHref} className="footer__link footer__link--cta">
                   <CalendarCheck aria-hidden="true" />
                   {ctaLabel}

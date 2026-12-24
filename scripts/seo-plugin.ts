@@ -163,7 +163,8 @@ export function buildRobots(siteUrl: string): string {
 /** Home + the indexed topic pages (src/config/pages.json); the ad routes stay out. */
 export function buildSitemap(siteUrl: string): string {
   const today = new Date().toISOString().slice(0, 10)
-  const urls = ['/', ...topicPages.map((page) => page.path)].map((route) => {
+  // Single assessments are published from the dashboard; crawlers reach them from the list page.
+  const urls = ['/', ...topicPages.map((page) => page.path), '/assessments'].map((route) => {
     const loc = `${siteUrl}${route}`
     return `  <url>
     <loc>${loc}</loc>

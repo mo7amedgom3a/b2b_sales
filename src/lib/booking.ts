@@ -168,6 +168,8 @@ export type BookingPayload = {
   lastTouch?: Attribution
   /** Behaviour flags collected on the page (see `markBehavior` in `tracking.ts`). */
   behavior?: string[]
+  /** The visitor's assessment result: its score reaches the consultant with the booking. */
+  assessmentToken?: string
   /** Honeypot: must stay empty. */
   hp?: string
 }
@@ -236,6 +238,9 @@ export function parseAttribution(raw: unknown): Attribution | undefined {
 /** A behaviour flag code, e.g. `pricing_click_growth`. */
 export const BEHAVIOR_PATTERN = /^[a-z0-9_]{2,40}$/
 export const BEHAVIOR_MAX = 30
+
+/** The private key of an assessment result link. */
+export const ASSESSMENT_TOKEN = /^[0-9a-f]{32}$/
 
 /** Valid, deduplicated behaviour codes (at most `BEHAVIOR_MAX`), or undefined when none. */
 export function parseBehavior(raw: unknown): string[] | undefined {
@@ -587,6 +592,7 @@ export function parseBookingPayload(raw: unknown): BookingPayload {
     attribution: parseAttribution(record.attribution),
     lastTouch: parseAttribution(record.lastTouch),
     behavior: parseBehavior(record.behavior),
+    assessmentToken: ASSESSMENT_TOKEN.test(asString(record.assessmentToken)) ? asString(record.assessmentToken) : undefined,
     hp: asString(record.hp).slice(0, 200),
   }
 }

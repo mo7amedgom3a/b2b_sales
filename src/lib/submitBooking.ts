@@ -1,3 +1,4 @@
+import { readResultToken } from '../assessments/storage'
 import { readAttribution, readLastTouch } from './attribution'
 import type { BookingPayload, BookingSource } from './booking'
 import { identifyVisitor, readBehavior, track, trackLead } from './tracking'
@@ -38,6 +39,7 @@ export async function submitBooking(
         attribution: readAttribution(),
         lastTouch: readLastTouch(),
         behavior: readBehavior(),
+        assessmentToken: readResultToken(),
       }),
       signal: controller.signal,
     })

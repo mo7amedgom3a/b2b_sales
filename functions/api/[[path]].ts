@@ -35,11 +35,13 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
   const url = new URL(request.url)
   const upstream = new URL(upstreamFor(url.pathname, env ?? {}) + url.pathname + url.search)
 
-  // Personalized company pages (/api/v1/crm/pages/{hash}) are private to whoever holds the link
+  // Personalized company pages (/api/v1/crm/pages/{hash}) and assessment results are private to whoever holds the link
   // and a revoked or refreshed page must change at once: never cache them at the edge.
-  const personal = url.pathname.startsWith('/api/v1/crm/pages/')
-  // The dashboard's site config (pixels, section order) should show up within a minute.
-  const ttl = url.pathname === SITE_CONFIG_PATH ? 60 : 300
+  const personal =
+    url.pathname.startsWith('/api/v1/crm/pages/') || url.pathname.startsWith('/api/v1/crm/assessments/results/')
+  // What the dashboard publishes (site config, assessments) should show up within a minute.
+  const live = url.pathname === SITE_CONFIG_PATH || url.pathname.startsWith('/api/v1/crm/assessments')
+  const ttl = live ? 60 : 300
   const response = await fetch(upstream.toString(), {
     method: request.method,
     headers: { Accept: request.headers.get('Accept') ?? 'application/json' },

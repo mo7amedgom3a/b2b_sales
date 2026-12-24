@@ -3,6 +3,7 @@ import { Nav } from './sections/Nav'
 import { Hero } from './sections/hero/Hero'
 import { Footer } from './sections/Footer'
 import { Sprite } from './ui/Sprite'
+import { scrollToElement } from './lib/scroll'
 import { isPrerender } from './lib/prerender'
 
 const Below = lazy(() => import('./Below'))
@@ -14,6 +15,9 @@ const LiquidPage = lazy(() => import('./liquid/LiquidPage'))
 const ClassbasePage = lazy(() => import('./classbase/ClassbasePage'))
 /** Personalized company pages: /{slug}/{hash} (offer) and /{slug}/{hash}/onboarding (never indexed). */
 const CompanyPage = lazy(() => import('./company/CompanyPage'))
+
+/** Quizzes published from the dashboard: list, quiz and private result (see src/assessments). */
+const AssessmentsRoute = lazy(() => import('./assessments/AssessmentsRoute'))
 
 /** `/{slug}/{12-char hash}[/onboarding|/needs]` → the hash and page kind, else null. */
 function companyRoute(path: string): { hash: string; kind: 'offer' | 'onboarding' | 'needs' } | null {
@@ -44,10 +48,20 @@ function BelowFallback() {
   )
 }
 
+/** A link from another page to a section («/#booking»): the section mounts after the browser looked for it. */
+function OpenAtHash() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    const target = id ? document.getElementById(id) : null
+    if (target) scrollToElement(target)
+  }, [])
+  return null
+}
+
 /** The current main landing page. */
 function HomePage() {
-  // The prerender snapshot renders every section at once.
-  const [showBelow, setShowBelow] = useState(isPrerender)
+  // The prerender snapshot renders every section at once; a «/#booking» link needs its section now.
+  const [showBelow, setShowBelow] = useState(() => isPrerender || window.location.hash.length > 1)
 
   useEffect(() => {
     if (isPrerender) return
@@ -72,6 +86,7 @@ function HomePage() {
         {showBelow ? (
           <Suspense fallback={<BelowFallback />}>
             <Below />
+            <OpenAtHash />
           </Suspense>
         ) : (
           <BelowFallback />
@@ -137,6 +152,15 @@ export default function App() {
     return (
       <Suspense fallback={<LandingFallback />}>
         <ClassbasePage />
+      </Suspense>
+    )
+  }
+
+  // Before companyRoute: an assessment slug may look like a 12-character company hash.
+  if (path === '/assessments' || path.startsWith('/assessments/')) {
+    return (
+      <Suspense fallback={<LandingFallback />}>
+        <AssessmentsRoute path={path} />
       </Suspense>
     )
   }

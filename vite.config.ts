@@ -5,6 +5,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
 import { submitLead } from './functions/_lib/leads.ts'
+import { MAX_ASSESSMENT_BODY, forwardAssessment } from './functions/_lib/assessments.ts'
 import { submitVisitor } from './functions/_lib/visitors.ts'
 import { forwardPageView } from './functions/_lib/pagesView.ts'
 import { fetchCountries } from './functions/_lib/countries.ts'
@@ -15,6 +16,7 @@ type Next = (error?: unknown) => void
 
 const MAX_BODY = 20_000
 const MAX_VISITOR_BODY = 4_000
+const ASSESSMENT_PATH = /^\/api\/assessments\/([^/]+)\/([^/]+)$/
 
 function sendJson(
   res: ServerResponse,
@@ -57,7 +59,7 @@ async function readJson(req: IncomingMessage, max = MAX_BODY): Promise<unknown> 
  * Local stand-in for the Pages Functions in `functions/api/`.
  *
  * `npm run dev` / `npm run preview` keep working without Wrangler: this
- * middleware serves `/api/leads`, `/api/visitors` and `/api/countries` with the same handlers and
+ * middleware serves `/api/leads`, `/api/visitors`, `/api/assessments/*` and `/api/countries` with the same handlers and
  * reads the secrets from `.env.local`. Everything else under `/api` still goes
  * to the catalog API through the proxy below.
  */
@@ -129,6 +131,28 @@ function localApi(mode: string): Plugin {
       return
     }
 
+    const assessment = ASSESSMENT_PATH.exec(pathname)
+    if (assessment) {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { error: 'method_not_allowed' })
+        return
+      }
+      if (!sameOrigin(req)) {
+        sendJson(res, 403, { error: 'forbidden' })
+        return
+      }
+      let body: unknown
+      try {
+        body = await readJson(req, MAX_ASSESSMENT_BODY)
+      } catch {
+        sendJson(res, 400, { error: 'bad_request' })
+        return
+      }
+      const reply = await forwardAssessment(leadEnv, assessment[1], assessment[2], body, req.socket.remoteAddress ?? null)
+      sendJson(res, reply.status, reply.body)
+      return
+    }
+
     if (pathname === '/api/pages-view') {
       if (req.method !== 'POST') {
         sendJson(res, 405, { error: 'method_not_allowed' })
@@ -172,7 +196,8 @@ function localApi(mode: string): Plugin {
       pathname !== '/api/leads' &&
       pathname !== '/api/visitors' &&
       pathname !== '/api/pages-view' &&
-      pathname !== '/api/countries'
+      pathname !== '/api/countries' &&
+      !ASSESSMENT_PATH.test(pathname)
     ) {
       next()
       return
