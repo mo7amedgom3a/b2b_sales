@@ -23,7 +23,8 @@ if (isSitePreview) {
   installSitePreview()
 } else {
   captureAttribution()
-  installPixels()
+  // An assessment result link is private: its address must not reach the ad platforms.
+  if (!/^\/assessments\/[^/]+\/r\//.test(window.location.pathname)) installPixels()
   markTopicVisit()
   reportTopicVisit()
 }
