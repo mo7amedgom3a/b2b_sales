@@ -7,6 +7,9 @@ type BitrixResponse = {
   error_description?: string
 }
 
+/** Responsible person in Bitrix: Hossam Anwar. Same as the backend's CRM_ASSIGNEE_USER_IDS. */
+const LEAD_OWNER_ID = 16
+
 export type CreatedLead = {
   /** Bitrix lead id. */
   id: number
@@ -24,7 +27,7 @@ export async function createBitrixLead(
   payload: BookingPayload,
   options: { fallback?: boolean } = {},
 ): Promise<CreatedLead> {
-  const fields = buildLeadFields(payload, options)
+  const fields = { ...buildLeadFields(payload, options), ASSIGNED_BY_ID: LEAD_OWNER_ID }
   const url = `${webhook.replace(/\/+$/, '')}/crm.lead.add.json`
 
   const controller = new AbortController()
