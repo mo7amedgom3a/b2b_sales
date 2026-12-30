@@ -7,8 +7,8 @@ type BitrixResponse = {
   error_description?: string
 }
 
-/** Responsible person in Bitrix: Hossam Anwar. Same as the backend's CRM_ASSIGNEE_USER_IDS. */
-const LEAD_OWNER_ID = 16
+/** Responsible person in Bitrix: Ebrahim. Same as the backend's CRM_ASSIGNEE_USER_IDS. */
+const LEAD_OWNER_ID = 14
 
 export type CreatedLead = {
   /** Bitrix lead id. */
